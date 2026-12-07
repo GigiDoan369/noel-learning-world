@@ -10,7 +10,7 @@ let auth, db, sdk, pending=0;
 window.addEventListener('beforeunload',e=>{if(user&&(pending>0||blocked)){e.preventDefault();e.returnValue='';}});
 const busy = on => {window.MKBusy=on; $('accountBack').disabled=on; $('accountBtn').disabled=on; $('signOut').disabled=on; $('linkParent').disabled=on; $('importGuest').disabled=on;};
 const reference = uid => sdk.doc(db,'players',uid);
-const isEmpty = s => !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp;
+const isEmpty = s => !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
 function cloudFailure(e){blocked=true;status('Cloud sync stopped · local copy retained');notice('Sync stopped: '+errText(e)+'. Export your Quest Journal before reloading cloud progress.');toggle('retrySync',true);}
 function push(snapshot, email=parentEmail){
  if(!user || !onlineReady || blocked)return Promise.resolve(false);
@@ -76,7 +76,7 @@ function renderParent(d,out){
  add('p','Last cloud update: '+(d.updatedAt?.toDate()?.toLocaleString()||'Unknown'));
  const table=add('table','');const head=add('tr','',table);['Realm','Best','Attempts','Accuracy'].forEach(v=>add('th',v,head));
  M.zones.forEach(z=>{const r=add('tr','',table);const a=log.filter(x=>x.realm===z[1]);[z[1],s.best[z[0]]===undefined?'—':s.best[z[0]]+'%',s.attempts[z[0]]||0,a.length?Math.round(100*a.filter(x=>x.correct).length/a.length)+'%':'—'].forEach(v=>add('td',v,r));});
- add('h3','Daily activity');const days=new Map();for(const x of log){const day=new Date(x.time).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});const v=days.get(day)||[0,0];v[0]++;if(x.correct)v[1]++;days.set(day,v)};if(!days.size)add('p','No activity recorded.');for(const [day,v] of [...days].reverse())add('p',`${day}: ${v[1]}/${v[0]} correct · ${Math.round(v[1]*100/v[0])}%`);add('h3','Incorrect answers');const mistakes=log.filter(x=>!x.correct).reverse();if(!mistakes.length)add('p','No incorrect answers recorded.');
+ add('h3','Building progress');add('p',`${Object.values(s.world?.built||{}).filter(Boolean).length}/3 projects completed · ${s.world?.wood||0} wood · ${s.world?.stone||0} stone`);add('h3','Daily activity');const days=new Map();for(const x of log){const day=new Date(x.time).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'});const v=days.get(day)||[0,0];v[0]++;if(x.correct)v[1]++;days.set(day,v)};if(!days.size)add('p','No activity recorded.');for(const [day,v] of [...days].reverse())add('p',`${day}: ${v[1]}/${v[0]} correct · ${Math.round(v[1]*100/v[0])}%`);add('h3','Incorrect answers');const mistakes=log.filter(x=>!x.correct).reverse();if(!mistakes.length)add('p','No incorrect answers recorded.');
  mistakes.forEach(x=>{const row=add('details','');add('summary',x.realm+' · '+x.question,row);add('p',`Answer: ${x.answer} | Correct: ${x.correctAnswer} | ${new Date(x.time).toLocaleString()}`,row);});
  const btn=add('button','Export student CSV');btn.onclick=()=>{const fields=['time','realm','question','answer','correctAnswer','correct'];const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[fields.join(','),...log.map(x=>fields.map(k=>esc(x[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='math-kingdom-student.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 }
