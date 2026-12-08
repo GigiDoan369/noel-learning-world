@@ -1,0 +1,279 @@
+/* Language Legends | Văn Map module | drop-in for /ngu-van/ */
+(()=>{
+'use strict';
+const host=document.getElementById('home');
+const MK=window.MK;
+if(!host||!MK||document.getElementById('vanmap')) return;
+
+const style=document.createElement('style');
+style.textContent=`
+#vanmap{border:1px solid #8f9a63;border-radius:18px;padding:16px;margin:16px 0;background:linear-gradient(180deg,#fffdf4,#f5f8eb);box-shadow:0 8px 26px rgba(0,0,0,.06);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#vanmap *{box-sizing:border-box}
+#vanmap .vm-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+#vanmap h2{margin:0;font-size:1.25rem}
+#vanmap p{margin:.35rem 0 0;color:#556}
+#vanmap .vm-quotes{font-size:.92rem;color:#635;padding:.6rem .8rem;border-left:4px solid #b7b36f;background:#fffbe6;border-radius:12px;max-width:520px}
+#vanmap .vm-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#vanmap button{border:0;border-radius:12px;padding:10px 12px;background:#e7edd2;color:#283018;font-weight:700;cursor:pointer}
+#vanmap button.primary{background:#7b9150;color:#fff}
+#vanmap button.ghost{background:#eef1e5;color:#425030}
+#vanmap button.active{outline:2px solid #718646;outline-offset:2px}
+#vanmap button:disabled{opacity:.55;cursor:not-allowed}
+#vanmap .vm-layout{display:grid;grid-template-columns:1.18fr .92fr;gap:16px}
+#vanmap .vm-map{position:relative;min-height:420px;border-radius:18px;padding:18px;background:radial-gradient(circle at 20% 20%,#f2f7d7,#d9e3b1 38%,#b0c386 100%);overflow:hidden}
+#vanmap .vm-map:before,#vanmap .vm-map:after{content:"";position:absolute;inset:auto auto 0 0;border-radius:50%;filter:blur(1px);opacity:.28}
+#vanmap .vm-map:before{width:280px;height:140px;background:#6a8453;left:-40px;bottom:-30px}
+#vanmap .vm-map:after{width:220px;height:120px;background:#f5eaa5;right:-30px;top:-28px}
+#vanmap .vm-node{position:absolute;transform:translate(-50%,-50%);width:118px;min-height:74px;border-radius:18px;background:rgba(255,255,255,.9);backdrop-filter:blur(6px);padding:8px 9px;box-shadow:0 8px 18px rgba(0,0,0,.10);display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center;color:#30401b}
+#vanmap .vm-node small{display:block;font-weight:600;color:#59694b}
+#vanmap .vm-node .icon{font-size:1.15rem}
+#vanmap .vm-node.done{background:#f5f9df;border:2px solid #87a04f}
+#vanmap .vm-node.locked{opacity:.6;filter:saturate(.7)}
+#vanmap .vm-path{position:absolute;height:4px;background:rgba(70,95,43,.3);transform-origin:left center;border-radius:99px}
+#vanmap .vm-panel{border-radius:18px;background:#fff;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.05);min-height:420px;display:flex;flex-direction:column}
+#vanmap .vm-badge{display:inline-block;padding:.22rem .55rem;border-radius:999px;font-size:.8rem;background:#edf2df;color:#51603b;font-weight:700}
+#vanmap .vm-title{margin:10px 0 6px;font-size:1.15rem}
+#vanmap .vm-desc{color:#465;line-height:1.4}
+#vanmap .vm-list{display:grid;gap:8px;margin:12px 0}
+#vanmap .vm-list button{text-align:left;background:#f5f7ef;color:#2f3d24;font-weight:700}
+#vanmap .vm-quest{margin-top:auto;border-top:1px solid #e7eadc;padding-top:12px}
+#vanmap .vm-status{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f6f7f2;color:#485}
+#vanmap .vm-mini{margin-top:12px;padding:12px;border-radius:14px;background:#f8fbef;border:1px solid #e3ead0}
+#vanmap .vm-mini h4{margin:0 0 8px}
+#vanmap .vm-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#vanmap .vm-choice,.vm-chip{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #dfe8c4;font-weight:700;cursor:pointer}
+#vanmap .vm-choice.good{background:#e4f4d8;border-color:#8ebb69}
+#vanmap .vm-choice.bad{background:#fde0d8;border-color:#d99482}
+#vanmap .vm-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#vanmap input[type=text]{width:100%;padding:10px 12px;border:1px solid #d9dfca;border-radius:12px;font:inherit}
+#vanmap .vm-card{padding:10px 12px;border:1px solid #dde5c8;border-radius:12px;background:#fff}
+#vanmap .vm-note{font-size:.9rem;color:#6b755f}
+#vanmap .vm-story-steps{display:grid;gap:6px;margin:10px 0}
+#vanmap .vm-story-step{padding:9px 10px;border-radius:12px;background:#fff;border:1px solid #dbe3c5}
+#vanmap .vm-story-step.done{background:#eef6dc;border-color:#8fb362}
+#vanmap .vm-foot{margin-top:12px;font-size:.9rem;color:#667}
+@media (max-width:920px){#vanmap .vm-layout{grid-template-columns:1fr}#vanmap .vm-panel{min-height:unset}#vanmap .vm-map{min-height:380px}}
+`;
+document.head.append(style);
+
+const areas=[
+ {id:'vocab',name:'Rừng ngôn từ',icon:'🌳',tag:'Từ vựng · từ láy · Hán Việt',x:17,y:22,zone:3,desc:'Rèn vốn từ theo chủ đề, tìm từ nối tiếp, săn từ láy và phân loại Hán Việt.'},
+ {id:'sentence',name:'Xưởng câu chữ',icon:'⚙️',tag:'Ghép câu · diễn đạt',x:50,y:18,zone:2,desc:'Ghép các mảnh câu để tạo câu hoàn chỉnh, mở rộng câu và luyện diễn đạt rõ ràng.'},
+ {id:'detective',name:'Làng bí ẩn',icon:'🔎',tag:'Đọc hiểu · suy luận',x:79,y:27,zone:0,desc:'Tìm bằng chứng trong văn bản, suy luận nhân vật và trả lời sát đề đọc hiểu.'},
+ {id:'poetry',name:'Thung lũng thi ca',icon:'🎐',tag:'Thơ · biện pháp tu từ',x:68,y:54,zone:4,desc:'Nhận diện hình ảnh thơ, phép so sánh, nhân hóa và ghép nhịp điệu.'},
+ {id:'memory',name:'Thư viện ký ức',icon:'📚',tag:'Tác phẩm · chi tiết',x:45,y:49,zone:1,desc:'Ghi nhớ tác phẩm, nhân vật, từ khóa và mở dần các mảnh ghép kiến thức.'},
+ {id:'logic',name:'Thành phố lý lẽ',icon:'🏛️',tag:'Lập luận · cảm thụ',x:24,y:56,zone:5,desc:'Luyện nêu ý kiến, giải thích vì sao và chọn chi tiết hỗ trợ lập luận.'},
+ {id:'story',name:'Vương quốc kể chuyện',icon:'🏕️',tag:'Sáng tác · tự luận',x:49,y:78,zone:6,desc:'Ghép cốt truyện, học thuộc bài văn và viết lại trải nghiệm theo mạch hợp lý.'}
+];
+const edges=[[0,1],[1,2],[1,4],[4,3],[4,5],[4,6]];
+const key='nl_vanmap_v1';
+const blank=()=>({done:{},best:{},laNga:{steps:[false,false,false,false,false,false],drafts:[]},notes:[]});
+let state=load();
+let selected=areas[0].id;
+let mapMode='exam';
+
+function load(){
+  try{return {...blank(),...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return blank()}
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{status('Không thể lưu tiến độ trên thiết bị này.')}}
+function $(q,root=document){return root.querySelector(q)}
+function h(tag,attrs={},html=''){const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='class')el.className=v;else if(k==='html')el.innerHTML=v;else el.setAttribute(k,v)}if(html)el.innerHTML=html;return el}
+function status(msg){$('#vm-status').textContent=msg}
+function zoneScore(i){try{const s=MK.get();const z=MK.zones?.[i];return z?(s.best?.[z[0]]||0):0}catch{return 0}}
+function zoneReady(i){return zoneScore(i)>=80}
+function storyMastery(){return state.laNga.steps.filter(Boolean).length}
+function areaObj(id){return areas.find(a=>a.id===id)||areas[0]}
+
+const panel=h('section',{id:'vanmap'});
+panel.innerHTML=`
+  <div class="vm-head">
+    <div>
+      <h2>LANGUAGE LEGENDS · THE LOST WORDS</h2>
+      <p>Bản đồ Ngữ văn mới: học bằng mini-game, giữ nguyên game cũ và dữ liệu hiện có.</p>
+    </div>
+    <div class="vm-quotes"><div><b>Exam Mode</b>: ưu tiên ôn tập · <b>Adventure Mode</b>: mở rộng vốn từ và diễn đạt.</div></div>
+  </div>
+  <div class="vm-toolbar">
+    <button id="vm-adventure">Adventure Mode</button>
+    <button id="vm-exam" class="active">Exam Mode</button>
+    <button id="vm-legacy" class="ghost">Mở bài luyện hiện có</button>
+    <button id="vm-reset" class="ghost">Reset tiến độ map mới</button>
+  </div>
+  <div class="vm-layout">
+    <div class="vm-map">
+      <div id="vm-paths"></div>
+      <div id="vm-nodes"></div>
+    </div>
+    <aside class="vm-panel">
+      <span id="vm-tag" class="vm-badge"></span>
+      <div id="vm-title" class="vm-title"></div>
+      <div id="vm-desc" class="vm-desc"></div>
+      <div id="vm-mini"></div>
+      <div id="vm-list" class="vm-list"></div>
+      <div class="vm-quest">
+        <div class="vm-note">Bài luyện cũ giữ nguyên điểm thưởng. Mini-game mới lưu riêng trên thiết bị.</div>
+        <div class="vm-row" id="vm-actions"></div>
+      </div>
+      <div id="vm-status" class="vm-status">Sẵn sàng khám phá.</div>
+    </aside>
+  </div>
+  <div class="vm-foot">Gợi ý gameplay: đọc hiểu bằng chứng → kéo thả câu → học thuộc La Ngà → quay về luyện bộ câu hỏi hiện có.</div>
+`;
+host.prepend(panel);
+
+$('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode()};
+$('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
+$('#vm-legacy',panel).onclick=()=>openLegacy(areaObj(selected).zone);
+$('#vm-reset',panel).onclick=()=>{if(confirm('Xóa tiến độ của Văn Map mới? Dữ liệu game cũ vẫn được giữ nguyên.')){state=blank();save();render()}};
+
+function openLegacy(i){
+  try{if(window.MKBusy){status('Đang đồng bộ tài khoản, hãy thử lại.');return;}status('Đang mở bài luyện hiện có...'); MK.openQuest?.(i)}
+  catch{status('Không mở được nhiệm vụ cũ.')}}
+
+function toggleMode(){
+  $('#vm-adventure',panel).classList.toggle('active',mapMode==='adventure');
+  $('#vm-exam',panel).classList.toggle('active',mapMode==='exam');
+  status(mapMode==='exam'?'Chế độ ôn thi: bài mẫu ôn tập và trình bày câu trả lời; chưa có đề cương chính thức.':'Chế độ phiêu lưu: mở rộng từ vựng, diễn đạt và cảm thụ.');
+  renderMini();
+}
+
+function makePaths(){
+  const wrap=$('#vm-paths',panel);wrap.replaceChildren();
+  edges.forEach(([a,b])=>{
+    const A=areas[a],B=areas[b];
+    const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
+    const line=h('div',{class:'vm-path'});
+    line.style.width=len+'%';
+    line.style.left=A.x+'%';
+    line.style.top=A.y+'%';
+    line.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+    wrap.append(line);
+  });
+}
+function makeNodes(){
+  const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
+  areas.forEach((a,idx)=>{
+    const done=zoneReady(a.zone)||state.done[a.id]|| (a.id==='story'&&storyMastery()===6);
+    const b=h('button',{class:`vm-node${done?' done':''}${false?' locked':''}`});
+    b.style.left=a.x+'%';b.style.top=a.y+'%';
+    b.innerHTML=`<span class="icon">${a.icon}</span><strong>${a.name}</strong><small>${a.tag}</small>`;
+    b.onclick=()=>{selected=a.id;render()};
+    wrap.append(b);
+  });
+}
+
+function tasksFor(a){
+  const lib={
+    vocab:[['Nối từ theo chủ đề','Chọn đúng từ bắt đầu bằng tiếng cuối của từ trước.'],['Săn từ láy','Phân biệt từ láy và từ ghép.'],['Phân loại Hán Việt','Ghép nghĩa gần đúng.']],
+    sentence:[['Ghép câu kể chuyện','Sắp xếp các mảnh câu theo thứ tự.'],['Mở rộng câu','Thêm trạng ngữ và từ gợi tả.'],['Mad Libs','Điền tính từ, động từ, danh từ sáng tạo.']],
+    detective:[['Tìm bằng chứng','Chọn câu chứa chi tiết trả lời.'],['Đoán nhân vật','Dựa trên dấu hiệu để suy luận.'],['Câu trả lời mẫu','Tập trả lời theo khuôn lấy điểm.']],
+    poetry:[['Nhận diện tu từ','Tìm câu có phép so sánh.'],['Nhận diện tu từ','So sánh, nhân hóa, điệp từ.'],['Ghép nhịp điệu','Tìm nhịp gần đúng của câu thơ.']],
+    memory:[['Bingo từ khóa','Đánh dấu khi nghe gợi ý.'],['Lật mảnh ghép','Mở tranh bằng cách trả lời đúng.'],['Thẻ nhân vật','Ghép tác phẩm với nhân vật.']],
+    logic:[['Ý kiến của em','Chọn câu có ý kiến và lí do.'],['Chi tiết hỗ trợ','Chọn bằng chứng cho lập luận.'],['Đồng ý / Không đồng ý','Tập bảo vệ quan điểm.']],
+    story:[['Hành trình La Ngà','Tự đánh dấu các bước ôn tập.'],['Kho từ gợi ý La Ngà','Ôn từ khóa từng đoạn.'],['Viết nhanh 3 câu','Tập viết đoạn ngắn có cảm xúc.']]
+  };
+  return lib[a.id]||[];
+}
+
+function render(){makePaths();makeNodes();renderInfo();renderMini()}
+function renderInfo(){
+  const a=areaObj(selected);
+  $('#vm-tag',panel).textContent=a.tag;
+  $('#vm-title',panel).textContent=`${a.icon} ${a.name}`;
+  $('#vm-desc',panel).textContent=a.desc;
+  const list=$('#vm-list',panel);list.replaceChildren();
+  tasksFor(a).filter((_,i)=>i===0).forEach(([name,desc],i)=>{
+    const b=h('button',{},`<div>${name}</div><small>${desc}</small>`);
+    b.onclick=()=>runMini(a.id,i);
+    list.append(b);
+  });
+  const actions=$('#vm-actions',panel);actions.replaceChildren();
+  const z=zoneScore(a.zone);
+  actions.append(actionBtn('Làm mini-game ở đây',()=>runMini(a.id,0),'primary'));
+  actions.append(actionBtn(`Mở bài luyện cũ (${z||0}%)`,()=>openLegacy(a.zone),'ghost'));
+  if(a.id==='story')actions.append(actionBtn(`Tiến độ La Ngà: ${storyMastery()}/6`,()=>renderMini('story'),'ghost'));
+}
+function actionBtn(text,fn,cls=''){const b=h('button',{class:cls},text);b.onclick=fn;return b}
+
+function renderMini(force){
+  const a=areaObj(force||selected);
+  const box=$('#vm-mini',panel);box.replaceChildren();
+  if(a.id==='vocab')box.append(vocabMini());
+  else if(a.id==='sentence')box.append(sentenceMini());
+  else if(a.id==='detective')box.append(detectiveMini());
+  else if(a.id==='poetry')box.append(poetryMini());
+  else if(a.id==='memory')box.append(memoryMini());
+  else if(a.id==='logic')box.append(logicMini());
+  else if(a.id==='story')box.append(storyMini());
+}
+
+function reward(id,score=1,msg='Hoàn thành mini-game.'){
+  state.done[id]=true;
+  state.best[id]=Math.max(score,state.best[id]||0);
+  save();
+  status(msg);
+  makeNodes();
+}
+
+function runMini(id,index){ selected=id; renderMini(id); status('Mini-game đã mở ở panel bên phải.'); }
+
+function vocabMini(){
+  const wrap=h('div',{class:'vm-mini'}); const chain=[['mưa','rào'],['rào','rạt'],['rạt','rào']];
+  wrap.innerHTML=`<h4>🌳 Nối từ theo chủ đề</h4><div class="vm-note">Hãy chọn từ nối hợp lý cho cụm <b>mưa ___</b>. ${mapMode==='exam'?'Ưu tiên từ đúng nghĩa, dễ dùng trong văn miêu tả.':'Có thể thử những từ giàu nhạc điệu.'}</div>`;
+  const row=h('div',{class:'vm-grid3'});
+  [['rào','Cụm từ chỉ một trận mưa lớn'],['đẹp','Không nối đúng theo chủ đề'],['xanh','Không hợp ngữ cảnh']].forEach(([t,n],i)=>{
+    const b=h('button',{class:'vm-choice'},t);b.onclick=()=>{b.classList.add(i===0?'good':'bad'); if(i===0)reward('vocab',100,'Đúng rồi. “mưa rào” là cụm từ hợp lý và giàu hình ảnh.'); else status('Chưa đúng. Hãy chọn từ vừa nối được, vừa đúng ngữ cảnh.');};row.append(b)
+  });
+  wrap.append(row); return wrap;
+}
+function sentenceMini(){
+  const wrap=h('div',{class:'vm-mini'});
+  wrap.innerHTML=`<h4>⚙️ Ghép câu kể chuyện</h4><div class="vm-note">Sắp xếp ba mảnh để thành câu kể tự nhiên.</div>`;
+  const prompt=h('div',{class:'vm-card'},'1) “Buổi sáng ở La Ngà,” · 2) “em cùng gia đình đi dạo bên hồ” · 3) “trong không khí mát lành.”');
+  const input=h('input',{type:'text',placeholder:'Ví dụ: 1-2-3'});
+  const btn=actionBtn('Kiểm tra',()=>{const v=input.value.replace(/\s/g,''); if(v==='1-2-3'||v==='123'){reward('sentence',100,'Ghép đúng rồi. Câu kể đủ thời gian, hoạt động và bối cảnh.')} else status('Thử lại theo mạch: hoàn cảnh → hoạt động → cảm giác.');},'primary');
+  wrap.append(prompt,input,btn); return wrap;
+}
+function detectiveMini(){
+  const wrap=h('div',{class:'vm-mini'});
+  wrap.innerHTML=`<h4>🔎 Thám tử đọc hiểu</h4><div class="vm-note">Đọc đoạn ngắn và chọn chi tiết làm bằng chứng cho câu hỏi.</div><div class="vm-card" style="margin:8px 0">“Buổi chiều, mặt hồ lấp lánh dưới nắng. Em ngồi trên bãi cỏ, nghe tiếng gió thổi và cảm thấy vô cùng thư giãn.”</div><div class="vm-note"><b>Câu hỏi:</b> Chi tiết nào cho thấy người kể cảm thấy yên bình?</div>`;
+  const row=h('div',{class:'vm-row'});
+  ['mặt hồ lấp lánh dưới nắng','nghe tiếng gió thổi và cảm thấy vô cùng thư giãn','buổi chiều'].forEach((txt,i)=>{const b=h('button',{class:'vm-choice'},txt);b.onclick=()=>{b.classList.add(i===1?'good':'bad'); if(i===1)reward('detective',100,'Chuẩn rồi. Đây là bằng chứng trực tiếp về cảm xúc của người kể.'); else status('Chi tiết đúng phải nói rõ cảm xúc hoặc gợi rất mạnh cảm xúc đó.');};row.append(b)});
+  wrap.append(row); return wrap;
+}
+function poetryMini(){
+  const wrap=h('div',{class:'vm-mini'});
+  wrap.innerHTML=`<h4>🎐 Nhận diện biện pháp tu từ</h4><div class="vm-note">Câu nào có phép <b>so sánh</b>?</div>`;
+  const row=h('div',{class:'vm-row'});
+  ['Dòng sông như dải lụa mềm.','Gió hát trên cành cây.','Mặt trời lên cao.'].forEach((txt,i)=>{const b=h('button',{class:'vm-choice'},txt);b.onclick=()=>{b.classList.add(i===0?'good':'bad'); if(i===0)reward('poetry',100,'Đúng rồi. Từ “như” báo hiệu phép so sánh.'); else status('Tìm câu có sự đối chiếu hai sự vật bằng từ ngữ so sánh.');};row.append(b)});
+  wrap.append(row); return wrap;
+}
+function memoryMini(){
+  const wrap=h('div',{class:'vm-mini'});
+  wrap.innerHTML=`<h4>📚 Bingo từ khóa</h4><div class="vm-note">Đánh dấu cả 5 ô liên quan đến một bài văn kể trải nghiệm.</div>`;
+  const g=h('div',{class:'vm-grid3'}); const right=new Set([0,2,3,5,7]);
+  ['thời gian','tam giác','cảm xúc','địa điểm','điện trở','diễn biến','magma','suy nghĩ','hình tròn'].forEach((txt,i)=>{const b=h('button',{class:'vm-choice'},txt);b.onclick=()=>{b.classList.toggle('good'); const selected=[...g.children].filter(x=>x.classList.contains('good')); if(selected.length===5){const ok=[...selected].every(el=>right.has([...g.children].indexOf(el))); if(ok)reward('memory',100,'Bingo chuẩn. Đây là các yếu tố cốt lõi của bài kể trải nghiệm.'); else status('Có ô chưa đúng. Hãy chọn những yếu tố thường có trong bài kể trải nghiệm.');}};g.append(b)});
+  wrap.append(g); return wrap;
+}
+function logicMini(){
+  const wrap=h('div',{class:'vm-mini'});
+  wrap.innerHTML=`<h4>🏛️ Luyện lập luận</h4><div class="vm-note">Chọn câu trả lời có nêu ý kiến <i>và</i> giải thích.</div>`;
+  const row=h('div',{class:'vm-row'});
+  ['Em thích chuyến đi La Ngà.','Em thích chuyến đi La Ngà vì em được gần gũi thiên nhiên và thấy tinh thần thoải mái hơn.','La Ngà đẹp.'].forEach((txt,i)=>{const b=h('button',{class:'vm-choice'},txt);b.onclick=()=>{b.classList.add(i===1?'good':'bad'); if(i===1)reward('logic',100,'Đúng rồi. Câu trả lời có ý kiến và lí do hỗ trợ.'); else status('Câu hay hơn cần có “vì...” hoặc cách giải thích rõ ràng.');};row.append(b)});
+  wrap.append(row); return wrap;
+}
+function storyMini(){
+  const steps=['Khởi hành','Đến La Ngà','Khám phá cảnh vật','Khoảnh khắc đáng nhớ','Suy nghĩ khi trở về','Viết toàn bài'];
+  const wrap=h('div',{class:'vm-mini'});
+  wrap.innerHTML=`<h4>🏕️ Hành trình bài văn La Ngà</h4><div class="vm-note">Phiên bản đầu: dùng khung 6 bước để Noel học thuộc mạch bài. Khi có bài gốc, chỉ cần thay nội dung từng bước.</div>`;
+  const list=h('div',{class:'vm-story-steps'});
+  steps.forEach((s,i)=>{const b=h('button',{class:`vm-story-step${state.laNga.steps[i]?' done':''}`},`${i+1}. ${s}`);b.onclick=()=>{state.laNga.steps[i]=!state.laNga.steps[i];save(); renderMini('story'); status(state.laNga.steps[i]?`Đã hoàn thành bước ${i+1}: ${s}.`:`Đã bỏ đánh dấu bước ${i+1}.`); state.done.story=storyMastery()===6;save();makeNodes();};list.append(b)});
+  const input=h('input',{type:'text',placeholder:'Ghi nhanh 1 câu Noel nên nhớ về La Ngà...'});
+  const add=actionBtn('Lưu câu gợi nhớ',()=>{const v=input.value.trim(); if(!v)return status('Nhập một câu ngắn trước đã.'); state.laNga.drafts=[v,...state.laNga.drafts].slice(0,6); save(); status('Đã lưu câu gợi nhớ cho bài văn La Ngà.'); renderMini('story');},'primary');
+  wrap.append(list,input,add);
+  if(state.laNga.drafts.length){const box=h('div',{class:'vm-row'}); state.laNga.drafts.forEach(t=>{const chip=h('div',{class:'vm-chip'});chip.textContent=t;box.append(chip)}); wrap.append(h('div',{class:'vm-note'},'Các câu gợi nhớ đã lưu:'),box)}
+  return wrap;
+}
+
+render();
+})();
