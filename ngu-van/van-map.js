@@ -53,6 +53,51 @@ style.textContent=`
 #vanmap .vm-story-step.done{background:#eef6dc;border-color:#8fb362}
 #vanmap .vm-foot{margin-top:12px;font-size:.9rem;color:#667}
 @media (max-width:920px){#vanmap .vm-layout{grid-template-columns:1fr}#vanmap .vm-panel{min-height:unset}#vanmap .vm-map{min-height:380px}}
+
+/* The new atlas replaces the old world, without replacing its question engine. */
+#home.vm-atlas-active #map,#home.vm-atlas-active #worldWrap{display:none!important}
+#vanmap{color-scheme:light;color:#302d24;background:#f7f0df;border:1px solid #a69466;padding:12px;box-shadow:0 18px 45px #081d1d70;isolation:isolate}
+#vanmap h2,#vanmap h3,#vanmap h4{color:#29433b;font-family:Georgia,serif}
+#vanmap .vm-head{padding:12px 14px;align-items:center}
+#vanmap .vm-head h2{font-size:clamp(24px,4.4vw,40px);letter-spacing:-.7px;line-height:1.12}
+#vanmap .vm-eyebrow{font-size:10px;font-weight:900;letter-spacing:3px;color:#886f43;margin-bottom:7px}
+#vanmap .vm-head p{color:#645d48;font-size:14px}
+#vanmap .vm-quotes{font-size:12px;background:#eee4ca;color:#594c32;border-color:#b09b64;max-width:290px}
+#vanmap .vm-toolbar{padding:0 12px;margin:5px 0 14px}
+#vanmap button.ghost{position:static;transform:none;pointer-events:auto;z-index:auto;box-shadow:none;white-space:normal}
+#vanmap button{color:#344334;font-family:inherit}
+#vanmap button.primary{background:#385f50;color:#fff8e2}
+#vanmap .vm-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#vanmap .vm-map{min-height:0;padding:0;position:relative;background:#355f66;border:2px solid #78694b;border-radius:12px;overflow:hidden;isolation:isolate;box-shadow:0 8px 20px #413b2935}
+#vanmap .vm-map:before,#vanmap .vm-map:after{display:none}
+#vanmap .vm-atlas-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#a78f5c #23434c}
+#vanmap .vm-atlas-stage{position:relative;width:100%;aspect-ratio:1000/660;min-width:660px;background:url('lost-words-atlas.svg?v=1') center/100% 100% no-repeat}
+#vanmap #vm-paths,#vanmap #vm-nodes{position:absolute;inset:0}
+#vanmap #vm-nodes{pointer-events:none}
+#vanmap button.vm-node{pointer-events:auto;width:17%;height:22%;min-height:0;max-width:none;padding:0;background:transparent;border:0;border-radius:10px;box-shadow:none;backdrop-filter:none;transform:translate(-50%,-68%);display:flex;justify-content:flex-end;align-items:center;color:#fff4d8;gap:0;z-index:1;outline:none}
+#vanmap button.vm-node:hover,#vanmap button.vm-node:focus-visible{background:#f8e8ad20;outline:2px dashed #fff1c5;outline-offset:1px}
+#vanmap .vm-node .vm-name{display:block;max-width:100%;padding:5px 9px;background:#263e37f5;border:1px solid #d4bc7c;border-radius:5px;box-shadow:0 3px 0 #1e3028a0;font-family:Georgia,serif;font-size:clamp(11px,1.45vw,17px);line-height:1.1;font-weight:700;text-align:center;color:#ffebbd}
+#vanmap .vm-node .vm-name small{font:700 9px system-ui;color:#ecd8a6;margin-bottom:2px;letter-spacing:1.2px}
+#vanmap .vm-node.selected{z-index:2}
+#vanmap .vm-node.selected .vm-name{background:#f3d58b;color:#302f23;border-color:#fff4c6;box-shadow:0 0 0 2px #775b2d,0 5px 12px #24363070}
+#vanmap .vm-node.selected .vm-name small{color:#66532c}
+#vanmap .vm-node.done .vm-name:after{content:' ✓';color:#a5e0a6;font-weight:900}
+#vanmap .vm-node.selected.done .vm-name:after{color:#326844}
+#vanmap .vm-atlas-caption{padding:9px 13px;background:#1d383b;color:#e9d9b3;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px}
+#vanmap .vm-atlas-caption strong{color:#f3d38b}
+#vanmap .vm-traveler{position:absolute;z-index:3;pointer-events:none;width:27px;height:27px;border:2px solid #fff2b3;background:#e8a94c;border-radius:50%;display:grid;place-items:center;color:#263e37;font-size:15px;box-shadow:0 2px 8px #142c2b;transition:left .65s ease,top .65s ease;transform:translate(-50%,-50%)}
+#vanmap .vm-panel{min-height:0;padding:20px;border:1px solid #b9ad8a;background:#fff9eb;color:#302d24;scroll-margin-top:12px}
+#vanmap .vm-panel .vm-title{font:700 clamp(23px,3vw,30px) Georgia,serif;color:#29433b}
+#vanmap .vm-panel .vm-mini{background:#f5f3e5;border:1px solid #d6cfaf}
+#vanmap .vm-panel .vm-card{color:#302d24;background:#fffef7}
+#vanmap .vm-panel input,#vanmap .vm-panel textarea,#vanmap dialog textarea,#vanmap dialog select{color:#302d24;background:#fffef7;border:1px solid #b9ad8a}
+#vanmap dialog{max-width:min(780px,92vw);width:100%;max-height:85vh;overflow:auto;background:#fff9eb;color:#302d24;border:2px solid #a69466;border-radius:16px;padding:20px}
+#vanmap dialog::backdrop{background:#122d32b0}
+#vanmap dialog textarea{display:block;width:100%;min-height:170px;padding:10px;border-radius:9px;font:inherit}
+#vanmap dialog select{display:block;width:100%;padding:10px;border-radius:9px;font:inherit;margin:10px 0}
+#vanmap dialog details{margin:8px 0;padding:8px;border:1px solid #d9d0b4;border-radius:8px}
+@media(max-width:720px){#vanmap .vm-atlas-stage{min-width:680px}#vanmap .vm-head{padding:8px}#vanmap .vm-panel{padding:12px}#vanmap .vm-atlas-caption{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#vanmap .vm-traveler{transition:none}}
 `;
 document.head.append(style);
 
@@ -88,21 +133,21 @@ const panel=h('section',{id:'vanmap'});
 panel.innerHTML=`
   <div class="vm-head">
     <div>
-      <h2>LANGUAGE LEGENDS · THE LOST WORDS</h2>
-      <p>Bản đồ Ngữ văn mới: học bằng mini-game, giữ nguyên game cũ và dữ liệu hiện có.</p>
+      <div class="vm-eyebrow">LANGUAGE LEGENDS · WORLD ATLAS</div><h2>The Lost Words</h2>
+      <p>Bảy vùng đất. Bảy chìa khóa ngôn từ. Chạm vào công trình để bắt đầu nhiệm vụ.</p>
     </div>
     <div class="vm-quotes"><div><b>Exam Mode</b>: ưu tiên ôn tập · <b>Adventure Mode</b>: mở rộng vốn từ và diễn đạt.</div></div>
   </div>
   <div class="vm-toolbar">
     <button id="vm-adventure">Adventure Mode</button>
     <button id="vm-exam" class="active">Exam Mode</button>
-    <button id="vm-legacy" class="ghost">Mở bài luyện hiện có</button>
+    <button id="vm-writing" class="ghost">✍ Sổ luyện viết</button><button id="vm-boss" class="ghost">🐉 Boss Văn Chương</button>
     <button id="vm-reset" class="ghost">Reset tiến độ map mới</button>
   </div>
   <div class="vm-layout">
     <div class="vm-map">
-      <div id="vm-paths"></div>
-      <div id="vm-nodes"></div>
+      <div class="vm-atlas-scroll"><div class="vm-atlas-stage" aria-label="Bản đồ bảy vùng đất"><div id="vm-paths"></div><div id="vm-nodes"></div><span id="vm-traveler" class="vm-traveler" aria-hidden="true">✦</span></div></div>
+      <div class="vm-atlas-caption"><strong>THE KINGDOM OF WORDS</strong><span>Chạm công trình · 7 vùng đất · Không đếm ngược</span></div>
     </div>
     <aside class="vm-panel">
       <span id="vm-tag" class="vm-badge"></span>
@@ -119,11 +164,12 @@ panel.innerHTML=`
   </div>
   <div class="vm-foot">Gợi ý gameplay: đọc hiểu bằng chứng → kéo thả câu → học thuộc La Ngà → quay về luyện bộ câu hỏi hiện có.</div>
 `;
-host.prepend(panel);
+host.prepend(panel);host.classList.add('vm-atlas-active');
 
 $('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode()};
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
-$('#vm-legacy',panel).onclick=()=>openLegacy(areaObj(selected).zone);
+$('#vm-writing',panel).onclick=()=>openWritingNotebook();
+$('#vm-boss',panel).onclick=()=>openLegacy(7);
 $('#vm-reset',panel).onclick=()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){state=blank();essay.scores=essay.paragraphs.map(()=>0);essay.final=0;essaySave();save();render()}};
 
 function openLegacy(i){
@@ -137,29 +183,18 @@ function toggleMode(){
   renderMini();
 }
 
-function makePaths(){
-  const wrap=$('#vm-paths',panel);wrap.replaceChildren();
-  edges.forEach(([a,b])=>{
-    const A=areas[a],B=areas[b];
-    const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
-    const line=h('div',{class:'vm-path'});
-    line.style.width=len+'%';
-    line.style.left=A.x+'%';
-    line.style.top=A.y+'%';
-    line.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
-    wrap.append(line);
-  });
-}
+function makePaths(){/* Paths are drawn in the illustrated atlas. */}
 function makeNodes(){
-  const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
-  areas.forEach((a,idx)=>{
-    const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
-    const b=h('button',{class:`vm-node${done?' done':''}${false?' locked':''}`});
-    b.style.left=a.x+'%';b.style.top=a.y+'%';
-    b.innerHTML=`<span class="icon">${a.icon}</span><strong>${a.name}</strong><small>${a.tag}</small>`;
-    b.onclick=()=>{selected=a.id;render()};
-    wrap.append(b);
-  });
+ const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
+ areas.forEach((a,idx)=>{
+ const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
+ const b=h('button',{class:'vm-node'+(done?' done':'')+(selected===a.id?' selected':''),'aria-pressed':String(selected===a.id),'aria-label':a.name+' · '+a.tag});
+ b.style.left=a.x+'%';b.style.top=a.y+'%';
+ const label=h('span',{class:'vm-name'}),num=h('small');num.textContent='0'+(idx+1);label.append(num,document.createTextNode(a.name));b.append(label);
+ b.onclick=()=>{selected=a.id;render();$('#vm-title',panel).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'})};
+ wrap.append(b);
+ });
+ const a=areaObj(selected),traveler=$('#vm-traveler',panel);traveler.style.left=a.x+'%';traveler.style.top=(a.y+5)+'%';
 }
 
 function tasksFor(a){
@@ -333,6 +368,28 @@ function storyMini(){
  }
  wrap.append(feedback,actionBtn('Xem / thay bài gốc',()=>{essayEdit=true;refresh()},'ghost'));
  return wrap;
+}
+
+const notebookPrompts=[
+ ['Đọc hiểu truyện','An đã gấp một chiếc diều để mang ra công viên. Trên đường đi, em thấy bạn nhỏ làm rơi một túi đồ. An dừng lại nhặt giúp, dù sợ đến muộn. Khi tới công viên, em kể lại chuyện cho bạn mình.\n1. Xác định ngôi kể và dấu hiệu.\n2. Nhận xét An, nêu dẫn chứng.\n3. Rút ra bài học và liên hệ bản thân.'],
+ ['Đọc hiểu thơ','Bên hiên gió nhẹ qua nhà\nHương cau theo bước bà ra đầu đường\nCon nghe tiếng lá thân thương\nNhớ bàn tay mẹ vấn vương tháng ngày.\nXác định thể thơ, vần, nhịp hai dòng đầu và cảm xúc của người viết.'],
+ ['Boss viết · khoảng 500 chữ','Kể lại một trải nghiệm đáng nhớ của bản thân. Dùng ngôi thứ nhất, kể theo trình tự hợp lí, có miêu tả, cảm xúc và bài học.']];
+function openWritingNotebook(){
+ if(window.MKBusy){status('Đang đồng bộ tài khoản, hãy thử lại.');return}
+ const old=$('#vm-notebook',panel);if(old)old.remove();
+ const dialog=h('dialog',{id:'vm-notebook'}),heading=h('h3');heading.textContent='Sổ luyện viết';dialog.append(heading);
+ const select=h('select',{'aria-label':'Chọn bài luyện viết'});notebookPrompts.forEach(([title],i)=>{const option=h('option',{value:String(i)});option.textContent=title;select.append(option)});
+ const prompt=h('p');prompt.style.whiteSpace='pre-wrap';const input=h('textarea',{rows:'9',maxlength:'12000',placeholder:'Viết bằng câu hoàn chỉnh…'}),count=h('p'),past=h('div');
+ let prior=0;
+ const loadPrompt=()=>{prompt.textContent=notebookPrompts[Number(select.value)][1]};
+ function updateCount(){count.textContent=(input.value.trim()?input.value.trim().split(/\s+/).length:0)+' từ (ước tính)';}
+ function renderPast(){past.replaceChildren();const title=h('h4');title.textContent='Bài đã lưu';past.append(title);for(const entry of [...(MK.get().writings||[])].reverse()){const detail=h('details'),summary=h('summary'),content=h('p');summary.textContent=entry.title+' · '+new Date(entry.time).toLocaleString('vi-VN');content.textContent=entry.text;content.style.whiteSpace='pre-wrap';detail.append(summary,content);past.append(detail)}}
+ select.onchange=()=>{if(input.value.trim()&&!confirm('Bỏ bản nháp chưa lưu?')){select.value=String(prior);return}prior=Number(select.value);input.value='';loadPrompt();updateCount()};
+ input.oninput=updateCount;
+ const saveBtn=actionBtn('Lưu bài để phụ huynh xem',()=>{if(!input.value.trim()||window.MKBusy)return;if(MK.saveWriting({title:notebookPrompts[Number(select.value)][0],text:input.value.trim(),time:new Date().toISOString()})){input.value='';updateCount();renderPast();status('Đã lưu bài tự luận; kiểm tra trạng thái đồng bộ tài khoản.')}},'primary');
+ const close=()=>{if(input.value.trim()&&!confirm('Đóng và bỏ bản nháp chưa lưu?'))return;dialog.close()};
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+ dialog.append(select,prompt,input,count,saveBtn,actionBtn('Về bản đồ',close,'ghost'),past);panel.append(dialog);loadPrompt();updateCount();renderPast();dialog.showModal();
 }
 
 render();
