@@ -1,0 +1,16 @@
+CELL QUEST — STYLE & ASSET GUIDE
+
+Visual: semi-realistic educational cutaway, warm natural light, moss green, teal cytoplasm, purple nucleus, green chloroplasts, orange mitochondria, large aqua vacuole. Avoid UI text in illustration, toy-like blocks, excessive gloss and anatomically misleading features. The actual UI and assessment are HTML overlays; the illustrated scene is not a real microscope image.
+
+Overview asset: AI-generated 1536×1024 plant-cell cutaway. Six detail images are crops of the SAME image so structures remain visually consistent. The art is stylized and not to scale. Coordinates are percentage based in questions.js; update them if changing the image. A crop is not a different camera angle or an independent 3D model.
+
+Prompt for future illustrations:
+- Overview: scientifically recognizable cutaway of a typical mature photosynthetic plant cell, thick cellulose wall outside a thin plasma membrane, cytoplasm along the margins around a large central vacuole, peripheral nucleus, chloroplasts with grana, mitochondria with cristae, organic matte textures, clear distinct regions, soft daylight, no text, no UI, no character; 3:2.
+- Wall: macro cross section clearly distinguishing cellulose wall and thin plasma membrane inside it; retain orientation and colors of overview.
+- Cytoplasm: close-up of aqueous cytoplasmic matrix surrounding organelles, not a water reservoir; retain visible boundaries and context.
+- Nucleus: cutaway nucleus, nuclear envelope, chromatin and a single visible nucleolus; keep realistic relationships.
+- Chloroplast: enlarged green chloroplast cross-section with stacked thylakoids; distinguish from mitochondrion.
+- Mitochondrion: close-up of double membrane and folded inner membrane (cristae), natural amber illustrative color, no factory machinery.
+- Vacuole: enlarged fluid-filled central vacuole with tonoplast and neighboring peripheral cytoplasm and cell wall; avoid interpreting the illustration as real colors.
+
+Curricular alignment: original tasks derived from the existing Cell Quest V1 Cell City bank (questions.js: plant cell structures, prokaryotic vs eukaryotic, animal vs plant); photosynthesis reactants/products, nucleolus and cristae are additional enrichment, not claimed as exam questions. The original KHTN 92-task map is untouched. 
