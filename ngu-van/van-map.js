@@ -124,7 +124,7 @@ host.prepend(panel);
 $('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode()};
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
 $('#vm-legacy',panel).onclick=()=>openLegacy(areaObj(selected).zone);
-$('#vm-reset',panel).onclick=()=>{if(confirm('Xóa tiến độ của Văn Map mới? Dữ liệu game cũ vẫn được giữ nguyên.')){state=blank();save();render()}};
+$('#vm-reset',panel).onclick=()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){state=blank();essay.scores=essay.paragraphs.map(()=>0);essay.final=0;essaySave();save();render()}};
 
 function openLegacy(i){
   try{if(window.MKBusy){status('Đang đồng bộ tài khoản, hãy thử lại.');return;}status('Đang mở bài luyện hiện có...'); MK.openQuest?.(i)}
@@ -311,7 +311,7 @@ function storyMini(){
  const source=()=>{const p=essayText('div',src,'vm-card');p.style.whiteSpace='pre-wrap';p.style.lineHeight='1.65';return p};
  if(essayMode==='read'){
   wrap.append(source(),note('Đọc thành tiếng, kể lại ý chính, sau đó chuyển sang Ghép câu hoặc Điền khuyết.'));
-  if('speechSynthesis'in window){let read=actionBtn('🔊 Nghe đọc',()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(src);u.lang='vi-VN';u.rate=.85;u.onerror=()=>{feedback.textContent='Không có giọng đọc khả dụng. Hãy đọc thành tiếng.'};speechSynthesis.speak(u)});wrap.append(read,actionBtn('Dừng đọc',()=>speechSynthesis.cancel()))}
+  if('speechSynthesis'in window){let read=actionBtn('🔊 Nghe đọc',()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(src);const voice=speechSynthesis.getVoices().find(v=>v.localService&&/^vi(?:[-_]|$)/i.test(v.lang));if(!voice){feedback.textContent='Chưa có giọng tiếng Việt cục bộ. Hãy đọc thành tiếng.';return}u.voice=voice;u.lang='vi-VN';u.rate=.85;u.onerror=()=>{feedback.textContent='Không có giọng đọc khả dụng. Hãy đọc thành tiếng.'};speechSynthesis.speak(u)});wrap.append(read,actionBtn('Dừng đọc',()=>speechSynthesis.cancel()))}
  }else if(essayMode==='order'){
   const sentences=(src.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[src]).map(t=>t.trim()).filter(Boolean);
   const order=essayShuffled(sentences.map((_,i)=>i)),picked=[];
