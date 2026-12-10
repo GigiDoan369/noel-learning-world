@@ -1,0 +1,22 @@
+/* Noel Learning World: shared cover, v1. Existing games remain mounted. */
+html.nlw-cover-active{overflow:hidden!important;overscroll-behavior:none}
+html.nlw-cover-active body> :not(#nlwCover):not(script):not(style){visibility:hidden}
+#nlwCover{display:none}
+html.nlw-cover-active #nlwCover{display:block;visibility:visible;position:fixed;inset:0;z-index:2147483647;overflow:auto;overscroll-behavior:contain;background:var(--nlw-paper,#f9ebcf);color:var(--nlw-ink,#252525);color-scheme:light;font:16px/1.4 system-ui,sans-serif;padding:clamp(12px,2.3vw,24px);box-sizing:border-box;overflow-anchor:none}
+#nlwCover *{box-sizing:border-box}
+#nlwCover .nlw-stage{width:min(100%,980px);margin:0 auto;display:grid;gap:14px}
+#nlwCover .nlw-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#nlwCover .nlw-back{display:inline-flex;align-items:center;min-height:44px;padding:9px 13px;border:3px solid var(--nlw-ink,#252525);border-radius:7px;background:#fffdf6;color:var(--nlw-ink,#252525);box-shadow:3px 3px var(--nlw-ink,#252525);font-weight:850;text-decoration:none;font-size:clamp(14px,2.6vw,20px)}
+#nlwCover .nlw-kicker{font-size:clamp(10px,1.7vw,13px);letter-spacing:.09em;font-weight:850}
+#nlwCover .nlw-enter{display:block;width:100%;padding:0;margin:0;border:3px solid var(--nlw-ink,#252525);border-radius:9px;overflow:hidden;background:var(--nlw-card,#fffdf6);color:var(--nlw-ink,#252525);box-shadow:5px 5px var(--nlw-ink,#252525);cursor:pointer;text-align:center;line-height:1.15;font:inherit;touch-action:manipulation}
+#nlwCover .nlw-art{width:100%;display:block;height:auto;max-height:66vh;object-fit:contain;background:var(--nlw-card,#fffdf6)}
+#nlwCover .nlw-poster{display:grid;place-items:center;align-content:center;gap:clamp(9px,2vw,18px);min-height:240px;aspect-ratio:3/2;padding:clamp(18px,4vw,44px);background:var(--nlw-card,#fffdf6);color:var(--nlw-ink,#252525);overflow:hidden}
+#nlwCover .nlw-symbol{display:grid;place-items:center;width:clamp(78px,15vw,148px);aspect-ratio:1;border:2px solid currentColor;border-radius:50%;background:var(--nlw-paper,#f9ebcf);font-size:clamp(42px,8vw,86px);line-height:1}
+#nlwCover .nlw-poster-title{font:900 clamp(28px,6vw,64px)/1.03 Georgia,serif;letter-spacing:-.025em;overflow-wrap:anywhere}
+#nlwCover .nlw-poster-sub{font:700 clamp(12px,2vw,18px)/1.3 system-ui,sans-serif;letter-spacing:.04em}
+#nlwCover .nlw-art-title{display:block;padding:10px 12px;background:var(--nlw-card,#fffdf6);font:800 clamp(19px,3.5vw,34px)/1.15 Georgia,serif}
+#nlwCover .nlw-cta{display:flex;justify-content:center;align-items:center;gap:10px;min-height:52px;padding:14px 9px;border-top:3px solid var(--nlw-ink,#252525);background:var(--nlw-accent,#f4d642);color:var(--nlw-ink,#252525);font-weight:900;font-size:clamp(17px,3vw,25px)}
+#nlwCover .nlw-enter:focus-visible,#nlwCover .nlw-back:focus-visible{outline:3px solid var(--nlw-ink,#252525);outline-offset:4px}
+#nlwCover .nlw-caption{text-align:center;font-weight:750;font-size:clamp(12px,2vw,16px)}
+.nlw-map-return{display:inline-flex;align-items:center;min-height:34px;padding:6px 9px;border:1px solid currentColor;border-radius:7px;color:var(--gold,#f4cb72);font-weight:800;text-decoration:none;white-space:nowrap;font-size:12px}
+@media(max-width:560px){#nlwCover .nlw-stage{gap:10px}#nlwCover .nlw-art{max-height:none}#nlwCover .nlw-poster{min-height:210px}#nlwCover .nlw-cta{min-height:48px;padding:12px 8px}}
