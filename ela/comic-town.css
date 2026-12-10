@@ -73,3 +73,14 @@ body.ela-cover main{max-width:1080px}
 .episode-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #elaBackCover{font-size:12px;padding:7px 9px}
 @media(max-width:560px){body.ela-cover #elaCover{gap:9px}.cover-cta{padding:12px 6px}.cover-enter img{max-height:none}.cover-episode{font-size:13px}.cover-kicker{font-size:10px}}
+
+/* Stable page geometry and book-like right-to-left turns. */
+html{overflow-anchor:none;scrollbar-gutter:stable;scroll-behavior:auto}
+body,main,#home,#quest,#worldDialogContent{overflow-anchor:none}
+#quest.comic-flip{animation:none}
+#worldDialog.comic-mission[open]{display:flex;flex-direction:column;height:min(760px,88vh);height:min(760px,88dvh);overflow:hidden;margin:auto}
+#worldDialog.comic-mission #worldDialogContent{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 5px 8px;scrollbar-gutter:stable}
+#worldDialog.comic-mission #worldClose{flex:none;align-self:flex-start;margin:8px 0 0}
+.cm-shell{transform-origin:left center;backface-visibility:hidden}
+.cover-enter:disabled{opacity:1;cursor:default}
+@media(max-width:560px){#worldDialog.comic-mission[open]{height:90vh;height:90dvh;padding:10px}}
