@@ -1,0 +1,28 @@
+// ADD THIS MATCH BLOCK INSIDE the existing match /databases/{database}/documents.
+// Do NOT replace existing deployed rules. Preserve all subject and leaderboard matches.
+// Private educational economy, client-authored progress; not a tamper-proof public economy.
+match /universal_players/{uid} {
+  function own() { return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true; }
+  function valid() {
+    let d = request.resource.data;
+    return d.keys().hasOnly(['version','gems','coins','xp','claims','owned','equipped','rev','updatedAt'])
+      && d.keys().hasAll(['version','gems','coins','xp','claims','owned','equipped','rev','updatedAt'])
+      && d.version == 1 && d.gems is int && d.gems >= 0 && d.gems <= 1000000
+      && d.coins is int && d.coins >= 0 && d.coins <= 10000000
+      && d.xp is int && d.xp >= 0 && d.xp <= 10000000
+      && d.claims is map && d.claims.size() <= 500
+      && d.owned is list && d.owned.size() <= 10
+      && d.owned.hasOnly(['explorer','wizard','elf','ninja','robot','fox','dragon','detective','diver','hero'])
+      && d.owned.hasAll(['explorer']) && d.equipped in d.owned
+      && d.rev is int && d.rev >= 0 && d.updatedAt == request.time;
+  }
+  allow get: if own();
+  allow list, delete: if false;
+  allow create: if own() && valid() && request.resource.data.rev == 0;
+  allow update: if own() && valid()
+    && request.resource.data.rev == resource.data.rev + 1
+    && request.resource.data.xp >= resource.data.xp
+    && request.resource.data.owned.hasAll(resource.data.owned)
+    && request.resource.data.claims.diff(resource.data.claims).removedKeys().size() == 0
+    && request.resource.data.claims.diff(resource.data.claims).changedKeys().size() == 0;
+}
