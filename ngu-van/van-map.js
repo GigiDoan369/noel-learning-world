@@ -111,6 +111,12 @@ style.textContent=`
 #vanmap .vm-art-controls button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:2px solid transparent;background:transparent;border-radius:9px;padding:0}
 #vanmap .vm-art-controls button:hover,#vanmap .vm-art-controls button:focus-visible{border-color:#fce5ae;outline:1px solid #775a33;background:#ffeabc24}
 #vanmap .vm-art-controls button[aria-pressed=true]{border-color:#fce5ae;box-shadow:0 0 7px #c89440}
+
+#vanmap .vm-atlas-stage.vm-comic-ready{aspect-ratio:1672/941;background:#a9e55b url('noel-comic-map.png') center/100% 100% no-repeat}
+#vanmap .vm-comic-ready .vm-map-profile{display:none}
+#vanmap .vm-comic-ready button.vm-node,#vanmap .vm-comic-ready .vm-art-controls button{border:2px solid transparent;background:transparent;box-shadow:none}
+#vanmap .vm-comic-ready button.vm-node:hover,#vanmap .vm-comic-ready button.vm-node:focus-visible,#vanmap .vm-comic-ready .vm-art-controls button:hover,#vanmap .vm-comic-ready .vm-art-controls button:focus-visible{outline:3px solid #fff;outline-offset:2px;border-color:#222;background:#fff1}
+#vanmap .vm-comic-ready button.vm-node.selected{border-color:transparent;box-shadow:none}
 `;
 document.head.append(style);
 
@@ -197,17 +203,27 @@ function toggleMode(){
 }
 
 const paintedLocations={vocab:[13.9,38,12.5,9],sentence:[38.7,41,13,9],detective:[63.3,45,12,9],poetry:[88.2,51.3,14,10],memory:[23.3,69.5,14,10],logic:[56.1,80.4,14.5,10],story:[86.7,79.4,16,11]};
+const comicLocations={vocab:[9.3,44.8,12,12],sentence:[33.1,44.4,11.5,11.5],detective:[62.9,45.1,10.3,11.2],poetry:[90.7,47.3,14,12.1],memory:[17.2,78.2,12.6,11],logic:[53.3,77.6,12.5,11.3],story:[83.7,78.1,15.1,12]};
+let comicReady=false;
 function makePaths(){/* Existing paths are part of the original illustration. */}
 function makeNodes(){
  const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
  for(const a of areas){
   const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
   const b=h('button',{class:'vm-node'+(done?' done':'')+(selected===a.id?' selected':''),'aria-pressed':String(selected===a.id),'aria-label':a.name+' · '+a.tag,title:a.name});
-  const [x,y,w,hh]=paintedLocations[a.id];Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});
+  const [x,y,w,hh]=(comicReady?comicLocations:paintedLocations)[a.id];Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});
   b.onclick=()=>{selected=a.id;render();$('#vm-title',panel).scrollIntoView({behavior:'auto',block:'start'})};wrap.append(b);
  }
  const controls=$('#vm-art-controls',panel);controls.replaceChildren();
  function spot(name,x,y,w,hh,click,pressed){const b=h('button',{'aria-label':name,title:name});if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});b.onclick=click;controls.append(b);}
+ if(comicReady){
+  spot('Trang chủ',4.2,6.6,7,11,()=>{window.location.href='../'});
+  spot('Cài đặt',95.8,6.6,7,11,()=>{$('.vm-toolbar',panel).scrollIntoView({block:'start'});$('#vm-exam',panel).focus({preventScroll:true})});
+  spot('Nhiệm vụ',24.6,93.5,24,12,()=>{$('#vm-title',panel).scrollIntoView({block:'start'});});
+  spot('Luyện viết',49.4,93.5,24,12,()=>openWritingNotebook());
+  spot('La Ngà',73.6,93.5,24,12,()=>{selected='story';render();$('#vm-title',panel).scrollIntoView({block:'start'})});
+  return;
+ }
  spot('Sổ luyện viết',81.3,6.8,6.5,10,()=>openWritingNotebook());
  spot('Thành tích',88.5,6.8,6.5,10,()=>document.getElementById('reportBtn')?.click());
  spot('Cài đặt',96,6.8,6.5,10,()=>{const t=$('.vm-toolbar',panel);t.scrollIntoView({block:'start'});$('#vm-reset',panel).focus({preventScroll:true})});
@@ -411,4 +427,7 @@ function openWritingNotebook(){
 }
 
 render();
+const comicImage=new Image();
+comicImage.onload=()=>{comicReady=true;$('.vm-atlas-stage',panel).classList.add('vm-comic-ready');$('.vm-atlas-caption strong',panel).textContent='SUPERCALIFRAGILISTICEXPIALIDOCIOUS';makeNodes();};
+comicImage.src='noel-comic-map.png';
 })();
