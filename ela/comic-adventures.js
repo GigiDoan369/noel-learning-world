@@ -39,17 +39,8 @@ const cases=[
  evidence('Professor Pencil: The garden plan needs measurable evidence.','Tap the sentence with BOTH temperature readings.',passage(7,2),['The open courtyard was 36 °C, while the area beneath a tree was 29 °C.','Some teachers worry that watering and maintenance will require time.','The measurements were taken on only one day'],[0],'Find the two measured temperatures.','The garden report is recovered.'),
  build('Noel: We must not overstate what a single day of data proves.','Rebuild the final recommendation.',['A small trial','is worth considering,','but more readings','are needed.'],'Support the trial while acknowledging uncertainty.','BAM! The Evil Typo has been foiled!')]}
 ];
-const art={
- door:'<path d="M180 110V24H260V110Z" fill="#69bde5"/><path d="M193 110V34H248V110" fill="#f4d642"/><circle cx="239" cy="73" r="4"/>',
- witness:'<circle cx="218" cy="41" r="24" fill="#f2c58c"/><path d="M190 110V83q28-30 56 0v27" fill="#69bde5"/><path d="M207 39h2m18 0h2m-20 14q10-7 19 0" fill="none"/>',
- gate:'<path d="M174 108V25h15v83m62 0V25h15v83M189 46h62m-62 48h62m-49-48v48m18-48v48m18-48v48" fill="none" stroke-width="7"/>',
- lantern:'<path d="M190 37h58l-8 68h-42Z" fill="#f4d642"/><path d="M185 37h68l-12-16h-44Z" fill="#e95145"/><path d="M203 39q18-40 33 0" fill="none"/>',
- press:'<rect x="172" y="48" width="96" height="62" rx="4" fill="#69bde5"/><path d="M190 20h58v63h-58z" fill="#fff"/><path d="M199 34h39m-39 12h39m-39 12h26"/>',
- book:'<path d="M171 30q25-9 49 12 24-21 49-12v65q-25-10-49 8-24-18-49-8Z" fill="#fff"/><path d="M220 42v61m-37-47 25 6m-25 12 25 6m24-18 25-6m-25 24 25-6"/>',
- report:'<path d="M189 18h62v94h-62Z" fill="#fff"/><path d="M201 34h37m-37 15h37m-37 15h37m-37 15h25"/><path d="M250 79l22-40 8 4-22 40-10 5Z" fill="#f4d642"/>',
- clock:'<circle cx="220" cy="65" r="46" fill="#fff"/><path d="M220 28v37l27 14" fill="none" stroke-width="6"/><circle cx="220" cy="65" r="5" fill="#e95145"/>'
-};
-function scene(data,solved){return '<svg viewBox="0 0 300 135" aria-hidden="true"><rect width="300" height="135" fill="none"/><g stroke="#252525" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 116h264" fill="none"/><g transform="translate(0 2)"><path d="M54 83l-4 29m20-29 8 29" stroke-width="9"/><path d="M43 113h14m15 0h14" stroke-width="7"/><path d="M42 62q20-11 40 0l-6 25H48Z" fill="#69bde5"/><path d="M42 65l-13 18m53-18 17-7" fill="none"/><circle cx="62" cy="35" r="26" fill="#f2c58c"/><path d="M36 31q-4-33 26-31 28 1 28 31L73 15l-9 9-9-12-11 20Z" fill="#252525"/><path d="M38 30q-22 5-14 19l15-8" fill="#252525"/><circle cx="53" cy="35" r="2"/><circle cx="73" cy="35" r="2"/><path d="M54 46q9 9 18 0" fill="none"/></g><g transform="translate(115 25) rotate(10)"><path d="M0 10h22v63L11 91 0 73Z" fill="#f4d642"/><path d="M0 10V0h22v10" fill="#e95145"/><path d="M0 73h22l-11 18Z" fill="#f2c58c"/><circle cx="6" cy="29" r="3" fill="#fff"/><circle cx="16" cy="29" r="3" fill="#fff"/><path d="M6 40q5 5 10 0" fill="none"/></g><g class="cm-object">'+art[data.icon]+'</g></g><text x="220" y="130" font-family="Arial,sans-serif" font-weight="900" font-size="10" text-anchor="middle">'+(solved?'FIXED!':data.prop)+'</text></svg>'}
+const sceneIndex={door:0,witness:1,gate:2,lantern:3,press:4,book:5,report:6,clock:7};
+function scene(data,solved){const i=sceneIndex[data.icon];return '<div class="cartoon-frame cartoon-'+i+'" role="img" aria-label="Noel and Professor Pencil investigate '+data.prop.toLowerCase()+'"></div>'+(solved?'<span class="cartoon-fixed">FIXED!</span>':'');}
 const norm=s=>s.toLowerCase().trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
 const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let generation=0;

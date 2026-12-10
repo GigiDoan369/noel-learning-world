@@ -32,3 +32,27 @@ button{background:#fffdf6;color:#252525;border:2px solid #252525;border-radius:7
 
 /* Keep scenes spacious and ink-first, without decorative scenery. */
 .cm-scene,.cm-scene.cm-unlocked{background:#fffdf6}.cm-scene{min-height:120px}.cm-scene svg{max-height:180px}.cm-markable .cm-line{display:inline;box-shadow:none;border:0;border-bottom:2px dotted #888;background:transparent;border-radius:0;padding:0 2px;line-height:inherit;font-weight:inherit;min-height:0;vertical-align:baseline}.cm-markable .cm-line:hover,.cm-markable .cm-line[aria-pressed=true]{background:#f4d642;outline:none}.cm-markable .cm-line:disabled{opacity:1;cursor:default}.cm-markable .cm-line[aria-pressed=true]:disabled{background:#99cd69}.cm-markable{white-space:pre-wrap}.cm-task,.cm-dialogue{box-shadow:none}.cm-shell h2{font-size:22px}#worldDialog.comic-mission{background:#fffdf6}.cm-chip,.cm-placed{box-shadow:none}.cm-status{font-size:14px}.alleyDoor strong{box-shadow:none}.alleyMap{background:#f9ebcf}
+
+/* Raster cartoon artwork, original AI illustration, cropped by CSS. */
+.cartoon-frame,.cartoon-thumb{display:block;background-image:url('cartoon-scenes.webp');background-repeat:no-repeat;background-size:400% 200%;aspect-ratio:1;flex:none}
+.cartoon-0{background-position:0% 0%}
+.cartoon-1{background-position:33.333333333333336% 0%}
+.cartoon-2{background-position:66.66666666666667% 0%}
+.cartoon-3{background-position:100% 0%}
+.cartoon-4{background-position:0% 100%}
+.cartoon-5{background-position:33.333333333333336% 100%}
+.cartoon-6{background-position:66.66666666666667% 100%}
+.cartoon-7{background-position:100% 100%}
+.cm-scene,.cm-scene.cm-unlocked{background:#fff;min-height:0;max-height:none;display:grid;place-items:center;padding:4px;position:relative}
+.cm-scene .cartoon-frame{width:min(100%,230px);border-radius:3px}
+.cm-scene.cm-unlocked .cartoon-frame{animation:cartoon-pop .3s ease-out}
+.cartoon-fixed{position:absolute;right:7px;bottom:7px;background:#f4d642;border:2px solid #252525;padding:4px 8px;font-weight:900;transform:rotate(-5deg)}
+@keyframes cartoon-pop{50%{transform:scale(1.035)}}
+.alleyMap{background:#f9ebcf}
+.alleyDoor{width:23%;height:34%;padding:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:2px}
+.alleyDoor .cartoon-thumb{width: min(80%,132px);border:2px solid #252525;border-radius:5px;background-color:white}
+.alleyDoor .doorNumber{top:2%;left:8%;z-index:1}
+.alleyDoor strong{width:auto;max-width:100%;min-width:75%;background:#fffdf6;padding:4px 5px}
+.alleyDoor.done strong{background:#99cd69}.alleyDoor.locked strong{background:#e6e0d3}
+@media(max-width:680px){.alleyDoor .cartoon-thumb{width:68%;border-width:1px}.alleyDoor strong{font-size:9px;min-width:0;padding:2px}.alleyDoor .doorNumber{top:0;left:2%}.cm-scene .cartoon-frame{width:min(100%,175px)}}
+@media(prefers-reduced-motion:reduce){.cm-scene.cm-unlocked .cartoon-frame{animation:none}}
