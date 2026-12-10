@@ -56,3 +56,20 @@ button{background:#fffdf6;color:#252525;border:2px solid #252525;border-radius:7
 .alleyDoor.done strong{background:#99cd69}.alleyDoor.locked strong{background:#e6e0d3}
 @media(max-width:680px){.alleyDoor .cartoon-thumb{width:68%;border-width:1px}.alleyDoor strong{font-size:9px;min-width:0;padding:2px}.alleyDoor .doorNumber{top:0;left:2%}.cm-scene .cartoon-frame{width:min(100%,175px)}}
 @media(prefers-reduced-motion:reduce){.cm-scene.cm-unlocked .cartoon-frame{animation:none}}
+
+/* ELA comic series: a dedicated cover followed by Episode 01. */
+#elaCover{display:none}
+body.ela-cover main>:not(#elaCover):not(script):not(style){display:none!important}
+body.ela-cover #elaCover{display:grid;gap:12px;width:min(100%,980px);margin:0 auto;padding:4px 0 12px}
+body.ela-cover main{max-width:1080px}
+.cover-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cover-kicker{font-weight:900;letter-spacing:.12em;font-size:12px;color:#252525}
+.cover-enter{position:relative;display:block;width:100%;padding:0;border:3px solid #252525;border-radius:9px;overflow:hidden;background:#fffdf6;box-shadow:5px 5px #252525}
+.cover-enter img{width:100%;height:auto;display:block;max-height:72vh;object-fit:contain;background:#fffdf6}
+.cover-cta{display:flex;align-items:center;justify-content:center;gap:12px;background:#f4d642;color:#252525;font-size:clamp(17px,2.8vw,27px);font-weight:900;line-height:1.2;padding:14px 8px;border-top:3px solid #252525;font-family:'Comic Sans MS','Chalkboard SE',system-ui,sans-serif}
+.cover-enter:hover .cover-cta,.cover-enter:focus-visible .cover-cta{background:#ffeb85}
+.cover-episode{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;text-align:center}
+.cover-episode b{font-size:12px;letter-spacing:.12em;border:2px solid #252525;background:#fffdf6;padding:5px 8px;border-radius:4px}
+.episode-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#elaBackCover{font-size:12px;padding:7px 9px}
+@media(max-width:560px){body.ela-cover #elaCover{gap:9px}.cover-cta{padding:12px 6px}.cover-enter img{max-height:none}.cover-episode{font-size:13px}.cover-kicker{font-size:10px}}
