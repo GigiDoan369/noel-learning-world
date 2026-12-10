@@ -6,6 +6,8 @@
 - Unicode CLDR https://www.unicode.org/cldr/charts/44/summary/vi.html ; country-list https://github.com/umpirsky/country-list/blob/master/data/vi/country.json blob ea545dff0ae5b84620603da295a778aa4784ee53: 249 names, plus aliases; not a sovereignty classification. MIT notice below.
 - Literary terms https://glencoe.mheducation.com/olc/dl/322267/literaryglossary.html . Other rounds retain classroom examples.
 
+- English Wiktionary exact English lexical entry verification via MediaWiki Action API (https://en.wiktionary.org/w/api.php); source entry titles only, no definitions or examples reproduced. CC BY-SA 4.0; https://en.wiktionary.org/wiki/psychoneuroendocrinoimmunology and https://en.wiktionary.org/wiki/psychoneuroimmunology are included in offline vocabulary. Online requests are limited to English letter challenges and receive only the submitted word. The countdown is suspended while awaiting lookup.
+
 ## Wordnik license
 MIT License
 
