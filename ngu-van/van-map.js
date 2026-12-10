@@ -421,14 +421,14 @@ function logicMini(){
 }
 
 // Personal essay content is imported locally; never bundle a child's work into the public repository.
-const essayKey='nl_vanmap_langa_private_v2';
 let essay={title:'Chuyến du lịch đáng nhớ ở La Ngà',paragraphs:[],scores:[],final:0};
 const emptyEssay=()=>({title:'Chuyến du lịch đáng nhớ ở La Ngà',paragraphs:[],scores:[],final:0});
 let essayAccess=false,essaySaving=false;
+let essayGeneration=0;
 let essayIndex=0,essayMode='read',essayDifficulty=20,essayEdit=false;
 const essayLabels=['Mở bài','Trước khi nhận phòng','Bắn cung và đua xe','Bắn ná và đua xe đạp','Ăn trưa và hockey','Lái mô tô nước','Bữa tối và chuyện ma','Trở về phòng','Kết bài'];
-async function essaySave(next=essay){if(!essayAccess||essaySaving)return false;essaySaving=true;try{const ok=await window.NLWPrivateEssay.save(structuredClone(next));if(!ok)return false;essay=structuredClone(next);save();return true}finally{essaySaving=false}}
-window.NLWVanPrivateUpdate=(data,allowed)=>{essayAccess=!!allowed;essay=allowed&&data?structuredClone(data):emptyEssay();essayIndex=0;essayEdit=false;essayMode='read';try{speechSynthesis.cancel()}catch{};render()};
+async function essaySave(next=essay){if(!essayAccess||essaySaving)return false;essaySaving=true;const gen=essayGeneration;try{const ok=await window.NLWPrivateEssay.save(structuredClone(next));if(!ok||gen!==essayGeneration||!essayAccess)return false;essay=structuredClone(next);save();return true}finally{essaySaving=false}}
+window.NLWVanPrivateUpdate=(data,allowed)=>{essayGeneration++;essayAccess=!!allowed;essay=allowed&&data?structuredClone(data):emptyEssay();essayIndex=0;essayEdit=false;essayMode='read';try{speechSynthesis.cancel()}catch{};render()};
 window.NLWVanProfileUpdate=(summary)=>{state=blank();if(summary?.best&&typeof summary.best==='object')for(const a of areas){const n=summary.best[a.id];if(Number.isFinite(n)&&n>=0&&n<=100){state.best[a.id]=n;state.done[a.id]=n>=80}}render()};
 function essayParse(raw){
  let t=raw.trim().replace(/^\uFEFF/,'');
@@ -454,7 +454,7 @@ function storyMini(){
  const note=(t)=>essayText('p',t,'vm-note');
  const feedback=essayText('div','','vm-status');feedback.setAttribute('aria-live','polite');
  if(!essayAccess){wrap.append(note('🔒 Bài văn riêng. Chỉ tài khoản Google Noel được đọc. '+(window.NLWPrivateEssay?.status||'Đăng nhập Google trong mục Tài khoản để mở.')),actionBtn('Tài khoản Google',()=>MK.showAccount(),'primary'));return wrap;}
- if(!essay.paragraphs.length&&!essayEdit&&window.NLWPrivateEssay.hasLegacy()){wrap.append(note('Có bản La Ngà cũ trên máy này. Chỉ nhập nếu đây là bài của Noel.'),actionBtn('Chuyển bài cũ lên tài khoản riêng',async()=>{if(!confirm('Chuyển bài La Ngà đã lưu trên trình duyệt này vào tài khoản Noel?'))return;const old=window.NLWPrivateEssay.legacy();if(old&&await essaySave(old)){window.NLWPrivateEssay.clearLegacy();refresh()}else feedback.textContent='Chưa lưu được. Bản cũ vẫn được giữ.'},'primary'));}
+ if(!essayEdit&&window.NLWPrivateEssay.hasLegacy()){wrap.append(note('Có bản La Ngà cũ trên máy này. Chỉ nhập nếu đây là bài của Noel.'),actionBtn('Chuyển bài cũ lên tài khoản riêng',async()=>{if(!confirm('Chuyển bài La Ngà đã lưu trên trình duyệt này vào tài khoản Noel?'))return;if(essay.paragraphs.length&&!confirm('Tài khoản đã có bài. Thay bài cloud bằng bản cũ trên máy?'))return;const old=window.NLWPrivateEssay.legacy();if(old&&await essaySave(old)){window.NLWPrivateEssay.clearLegacy();refresh()}else feedback.textContent='Chưa lưu được. Bản cũ vẫn được giữ.'},'primary'));}
  if(!essay.paragraphs.length||essayEdit){
   wrap.append(note('Dùng bản HOÀN THÀNH trong Sheet, giữ nguyên câu chữ. Bài được lưu trong Firebase riêng tư của Noel, không gửi lên GitHub hoặc hồ sơ phụ huynh.'));
   const input=h('textarea',{rows:'10',placeholder:'Dán tiêu đề và toàn bộ 9 đoạn văn từ ô B20…'});input.style.cssText='width:100%;font:inherit;padding:10px;border:1px solid #a8b68e;border-radius:10px';
