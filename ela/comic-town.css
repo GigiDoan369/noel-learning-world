@@ -59,7 +59,7 @@ button{background:#fffdf6;color:#252525;border:2px solid #252525;border-radius:7
 
 /* ELA comic series: a dedicated cover followed by Episode 01. */
 #elaCover{display:none}
-body.ela-cover main>:not(#elaCover):not(script):not(style){display:none!important}
+
 body.ela-cover #elaCover{display:grid;gap:12px;width:min(100%,980px);margin:0 auto;padding:4px 0 12px}
 body.ela-cover main{max-width:1080px}
 .cover-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -121,3 +121,12 @@ html.ela-dialog-open main{overflow:hidden}
 body.ela-cover-turning #elaCover{display:grid!important;position:fixed;z-index:2147482001;margin:0!important;padding:4px 0 12px;gap:12px;max-width:none!important;box-sizing:border-box;background:#f9ebcf;transform-origin:left center;backface-visibility:hidden;pointer-events:none;will-change:transform;box-shadow:10px 0 24px #25252525}
 body.ela-cover-turning #elaCover .cover-enter{pointer-events:none}
 @media(max-width:560px){body.ela-cover-turning #elaCover{gap:9px}}
+
+/* Separate, stationary cover and episode scroll surfaces. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+main,body.ela-cover main{height:100vh;height:100dvh;max-width:1240px;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;scroll-behavior:auto;box-sizing:border-box}
+#elaCover{display:none}
+body.ela-cover #elaCover{display:block;position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:12px;overflow:auto;overscroll-behavior:contain;background:#f9ebcf;z-index:10000;box-sizing:border-box}
+body.ela-cover main{visibility:hidden}
+.cover-stage{display:grid;gap:12px;width:min(100%,980px);margin:0 auto}
+.ela-turn-layer,.ela-paper-turn{display:none!important}
