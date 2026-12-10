@@ -98,3 +98,16 @@ body.ela-cover main{max-width:1240px}
 .cm-shell{backface-visibility:visible;transform:none}
 @media(max-width:560px){#worldDialog.comic-mission[open]{height:90dvh}}
 @media(prefers-reduced-motion:reduce){.ela-paper-turn{display:none}}
+
+/* V8: one scroll container. The root document cannot move. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0}
+main,body.ela-cover main{height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-behavior:auto;overflow-anchor:none;box-sizing:border-box}
+html.ela-dialog-open main{overflow:hidden}
+#worldDialog.comic-mission[open]{position:fixed;inset:0;margin:auto;box-sizing:border-box}
+#worldDialogContent{scroll-behavior:auto;overflow-anchor:none;overscroll-behavior:contain}
+.ela-turn-layer{position:fixed;z-index:2147483000;overflow:hidden;pointer-events:auto;perspective:2000px;isolation:isolate}
+.ela-turn-leaf{position:absolute;inset:0;background:linear-gradient(90deg,#e9d8b9 0%,#fffdf7 6%,#fffdf7 92%,#f0e1c8 100%);border:1px solid #d3c3a3;transform-origin:left center;backface-visibility:hidden;box-shadow:5px 0 14px #25252520;will-change:transform}
+.ela-turn-leaf.reverse{transform-origin:right center}
+.ela-paper-turn{display:none!important}
+@media(prefers-reduced-motion:reduce){.ela-turn-layer{display:none}}

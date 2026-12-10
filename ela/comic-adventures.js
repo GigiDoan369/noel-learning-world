@@ -85,7 +85,7 @@ function open(i){
  task.append(status,actions);
  const row=e('div',undefined,'row'),review=e('button','Exam practice instead');review.onclick=()=>{if(confirm('Leave this adventure and open exam practice?')){dlg.close();M.openQuest(i)}};row.append(review);wrap.append(row);
  }
- draw();const heading=wrap.querySelector('h2');if(window.ELAOpenDialog)window.ELAOpenDialog(dlg,heading);else if(!dlg.open)dlg.showModal();opening=false;body.scrollTop=0;window.ELAEntering?.(wrap);
+ draw();const heading=wrap.querySelector('h2');if(window.ELAOpenDialog)window.ELAOpenDialog(dlg,heading);else if(!dlg.open)dlg.showModal();opening=false;body.scrollTop=0;
 }
 dlg.addEventListener('close',()=>{if(!dlg.classList.contains('comic-mission')||dlg.open)return;generation++;dlg.classList.remove('comic-mission');dlg.querySelectorAll('.cm-ghost').forEach(n=>n.remove());if(!$('home').classList.contains('hidden'))M.refreshMap()});
 window.ELAComic={open};
