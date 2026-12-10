@@ -184,7 +184,7 @@ panel.innerHTML=`
   <div class="vm-toolbar">
     <button id="vm-adventure">Adventure Mode</button>
     <button id="vm-exam" class="active">Exam Mode</button>
-    <button id="vm-writing" class="ghost">✍ Sổ luyện viết</button><button id="vm-boss" class="ghost">🐉 Boss Văn Chương</button>
+    <button id="vm-langa" class="primary">📖 La Ngà · Học thuộc</button><button id="vm-writing" class="ghost">✍ Sổ luyện viết</button><button id="vm-boss" class="ghost">🐉 Boss Văn Chương</button>
     <button id="vm-reset" class="ghost">Reset tiến độ map mới</button>
   </div>
   <div class="vm-layout">
@@ -200,7 +200,7 @@ panel.innerHTML=`
         <div id="vm-desc" class="vm-desc"></div>
         <div id="vm-list" class="vm-list"></div>
         <div class="vm-quest">
-          <div class="vm-note">Bài luyện cũ giữ nguyên điểm thưởng. Mini-game mới lưu riêng trên thiết bị.</div>
+          <div class="vm-note">Bài luyện cũ giữ nguyên điểm thưởng. Câu trả lời ngắn dùng mẫu để tự đối chiếu.</div>
           <div class="vm-row" id="vm-actions"></div>
         </div>
       </div>
@@ -211,7 +211,7 @@ panel.innerHTML=`
       <div class="vm-book-footer">Language Legends · The Lost Words</div>
     </aside>
   </div>
-  <div class="vm-foot">Gợi ý gameplay: đọc hiểu bằng chứng → kéo thả câu → học thuộc La Ngà → quay về luyện bộ câu hỏi hiện có.</div>
+  <div class="vm-foot">Ôn HK1: ưu tiên học thuộc La Ngà; luyện đọc hiểu, trắc nghiệm và trả lời ngắn ở sáu vùng còn lại.</div>
 `;
 host.prepend(panel);host.classList.add('vm-atlas-active');
 const chapterBook=$('.vm-book',panel),chapterMap=$('.vm-map',panel);
@@ -219,7 +219,7 @@ function flipPage(el,cls){el.classList.remove('vm-turn-in','vm-turn-back');void 
 function openChapter(id){
  const a=areaObj(id);
  if(selected!==a.id){
-   selected=a.id;renderInfo();renderMini();makeNodes();
+   selected=a.id;renderInfo();renderMini();makeNodes();status('Sẵn sàng luyện tập.');
  }
  $('#vm-chapter-number',panel).textContent='CHƯƠNG '+String(areas.indexOf(a)+1).padStart(2,'0')+' / '+String(areas.length).padStart(2,'0');
  chapterMap.hidden=true;chapterBook.hidden=false;
@@ -238,6 +238,7 @@ $('#vm-book-back',panel).onclick=closeChapter;
 
 $('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode();makeNodes()};
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
+$('#vm-langa',panel).onclick=()=>openChapter('story');
 $('#vm-writing',panel).onclick=()=>openWritingNotebook();
 $('#vm-boss',panel).onclick=()=>openLegacy(7);
 $('#vm-reset',panel).onclick=()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){state=blank();essay.scores=essay.paragraphs.map(()=>0);essay.final=0;essaySave();save();render()}};
@@ -249,7 +250,7 @@ function openLegacy(i){
 function toggleMode(){
   $('#vm-adventure',panel).classList.toggle('active',mapMode==='adventure');
   $('#vm-exam',panel).classList.toggle('active',mapMode==='exam');
-  status(mapMode==='exam'?'Chế độ ôn thi: bài mẫu ôn tập và trình bày câu trả lời; chưa có đề cương chính thức.':'Chế độ phiêu lưu: mở rộng từ vựng, diễn đạt và cảm thụ.');
+  status(mapMode==='exam'?'Chế độ ôn thi: La Ngà, đọc hiểu, trắc nghiệm và câu trả lời ngắn theo đề cương HK1.':'Chế độ phiêu lưu: mở rộng từ vựng, diễn đạt và cảm thụ.');
   renderMini();
 }
 
@@ -302,29 +303,59 @@ function renderInfo(){
   $('#vm-title',panel).textContent=`${a.icon} ${a.name}`;
   $('#vm-desc',panel).textContent=a.desc;
   const list=$('#vm-list',panel);list.replaceChildren();
-  tasksFor(a).filter((_,i)=>i===0).forEach(([name,desc],i)=>{
+  tasksFor(a).filter((_,i)=>a.id==='story'&&i===0).forEach(([name,desc],i)=>{
     const b=h('button',{},`<div>${name}</div><small>${desc}</small>`);
     b.onclick=()=>runMini(a.id,i);
     list.append(b);
   });
   const actions=$('#vm-actions',panel);actions.replaceChildren();
   const z=zoneScore(a.zone);
-  actions.append(actionBtn('Làm mini-game ở đây',()=>runMini(a.id,0),'primary'));
+  if(a.id==='story')actions.append(actionBtn('Luyện thuộc La Ngà',()=>runMini(a.id,0),'primary'));
   actions.append(actionBtn(`Mở bài luyện cũ (${z||0}%)`,()=>openLegacy(a.zone),'ghost'));
   if(a.id==='story')actions.append(actionBtn(`Tiến độ La Ngà: ${storyMastery()}/9`,()=>renderMini('story'),'ghost'));
 }
 function actionBtn(text,fn,cls=''){const b=h('button',{class:cls},text);b.onclick=fn;return b}
 
+
+const quickReviewBank={"detective":{"title":"Đọc hiểu truyện","passages":[["Chiếc ô nhỏ","Tan học, Minh thấy một bạn nhỏ đứng nép dưới mái hiên vì trời mưa. Chiếc ô của Minh chỉ đủ che hai người. Minh rủ bạn đi cùng, dù phải vòng qua một con ngõ xa hơn. Khi về tới nhà, áo Minh hơi ướt, nhưng em thấy vui vì bạn đã về nhà an toàn."]],"questions":[{"kind":"choice","prompt":"Truyện được kể theo ngôi nào?","options":["Ngôi thứ nhất","Ngôi thứ ba","Ngôi thứ hai"],"correct":1,"why":"Người kể không xưng tôi, gọi nhân vật bằng tên Minh."},{"kind":"choice","prompt":"Chi tiết nào chứng tỏ Minh biết quan tâm?","options":["Minh tan học","Minh có một chiếc ô","Minh rủ bạn đi cùng dù phải đi vòng xa hơn"],"correct":2,"why":"Hành động giúp bạn dù bất tiện là dẫn chứng."},{"kind":"choice","prompt":"Vì sao Minh cảm thấy vui?","options":["Vì giúp bạn về nhà an toàn","Vì được nghỉ học","Vì áo không bị ướt"],"correct":0,"why":"Câu cuối nêu rõ nguyên nhân."},{"kind":"short","prompt":"Nêu ngôi kể và một dấu hiệu nhận biết bằng 1–2 câu.","sample":"Truyện kể theo ngôi thứ ba. Người kể gọi nhân vật bằng tên Minh và kể lại hành động, cảm xúc của Minh.","check":"Nêu đúng ngôi thứ ba và có dấu hiệu từ văn bản."}]},"memory":{"title":"So sánh hai nhân vật","passages":[["Chiếc ô nhỏ","Tan học, Minh thấy một bạn nhỏ đứng nép dưới mái hiên vì trời mưa. Chiếc ô của Minh chỉ đủ che hai người. Minh rủ bạn đi cùng, dù phải vòng qua một con ngõ xa hơn. Khi về tới nhà, áo Minh hơi ướt, nhưng em thấy vui vì bạn đã về nhà an toàn."],["Chiếc bánh","Sáng thứ bảy, Lan mang theo hai chiếc bánh để ăn sau buổi tập. Thấy bạn quên mang đồ ăn, Lan chia cho bạn một chiếc. Bạn cảm ơn, còn Lan mỉm cười và nói rằng hai người có thể cùng ăn."]],"questions":[{"kind":"choice","prompt":"Minh và Lan giống nhau ở điểm nào?","options":["Cùng che ô","Cùng biết quan tâm và chia sẻ","Cùng đi tập"],"correct":1,"why":"Cả hai chủ động giúp người khác khi thấy họ cần."},{"kind":"choice","prompt":"Điểm khác nhau trong cách giúp đỡ là gì?","options":["Minh giúp bạn tránh mưa, Lan chia đồ ăn","Minh chia bánh, Lan che ô","Cả hai đều cho bạn mượn bút"],"correct":0,"why":"Hai nhân vật thể hiện sự chia sẻ bằng những hành động khác nhau."},{"kind":"choice","prompt":"Dẫn chứng nào thuộc về Lan?","options":["Đi vòng qua ngõ","Áo hơi ướt","Chia cho bạn một chiếc bánh"],"correct":2,"why":"Chi tiết này nằm trong văn bản thứ hai."},{"kind":"short","prompt":"Viết 2–3 câu nêu một điểm giống và một điểm khác nhau giữa Minh và Lan.","sample":"Minh và Lan đều biết quan tâm, chia sẻ với bạn. Minh che ô giúp bạn về nhà, còn Lan chia bánh cho bạn quên đồ ăn.","check":"Có cả điểm giống, điểm khác và hành động cụ thể của hai nhân vật."}]},"sentence":{"title":"Cụm từ và mở rộng câu","passages":[["Một buổi sáng","Những chú chim nhỏ đang hót líu lo trên cành. Bầu trời rất trong xanh. Lan vui vẻ bước ra sân."]],"questions":[{"kind":"choice","prompt":"Cụm danh từ trong câu đầu là gì?","options":["Những chú chim nhỏ","Đang hót líu lo trên cành","Rất trong xanh"],"correct":0,"why":"Từ trung tâm là danh từ chim."},{"kind":"choice","prompt":"Cụm động từ trong câu đầu là gì?","options":["Những chú chim nhỏ","Đang hót líu lo trên cành","Bầu trời"],"correct":1,"why":"Từ trung tâm là động từ hót."},{"kind":"choice","prompt":"Cụm tính từ trong câu thứ hai là gì?","options":["Bầu trời","Lan","Rất trong xanh"],"correct":2,"why":"Từ trung tâm là tính từ trong xanh."},{"kind":"choice","prompt":"Mở rộng cả chủ ngữ và vị ngữ của câu “Chim hót” bằng cách nào?","options":["Chim hót.","Những chú chim nhỏ đang hót líu lo trên cành.","Chim."],"correct":1,"why":"Cả chủ ngữ và vị ngữ đều được mở rộng."},{"kind":"short","prompt":"Viết lại câu “Hoa nở” bằng cách mở rộng cả chủ ngữ và vị ngữ. Nêu tác dụng.","sample":"Những bông hoa hồng trong vườn đang nở rực rỡ dưới nắng. Việc mở rộng giúp câu cụ thể và sinh động hơn.","check":"Có chủ ngữ mở rộng, vị ngữ mở rộng và nêu tác dụng."}]},"vocab":{"title":"Đồng âm và đa nghĩa","passages":[["Hai tình huống","Lan đi trên đường đến chợ mua đường làm bánh.\nTrong lớp, Nam nhìn chân bàn bị lung lay rồi cúi xuống nhìn chân mình."]],"questions":[{"kind":"choice","prompt":"Hai từ “đường” ở câu đầu có quan hệ gì?","options":["Đồng âm","Đa nghĩa","Trái nghĩa"],"correct":0,"why":"Một từ chỉ lối đi, một từ chỉ chất tạo vị ngọt; hai nghĩa không liên quan."},{"kind":"choice","prompt":"Hai từ “chân” ở câu sau có quan hệ gì?","options":["Đồng âm","Đa nghĩa","Đồng nghĩa"],"correct":1,"why":"Hai nghĩa có liên hệ: bộ phận phía dưới, có chức năng nâng đỡ."},{"kind":"choice","prompt":"Trong câu “Lan mua đường làm bánh”, từ đường có nghĩa gì?","options":["Lối đi","Phương hướng","Chất tạo vị ngọt"],"correct":2,"why":"Ngữ cảnh làm bánh xác định nghĩa."},{"kind":"short","prompt":"Giải thích nghĩa của “mũi” trong “mũi người” và “mũi thuyền”. Hai từ có quan hệ gì?","sample":"Mũi người là bộ phận trên khuôn mặt; mũi thuyền là phần đầu nhô ra của thuyền. Đây là từ đa nghĩa vì có sự liên hệ về vị trí và hình dạng.","check":"Giải thích cả hai nghĩa, nêu quan hệ đa nghĩa và sự liên hệ."}]},"poetry":{"title":"Đọc thơ lục bát","passages":[["Nhớ quê","Chiều về gió nhẹ qua sông\nHàng tre đứng đợi bên dòng nước xanh\nCon đường rợp bóng cây lành\nDẫn em về mái nhà tranh thân thương.\nĐi xa vẫn nhớ con đường\nNhớ lời mẹ gọi, nhớ hương lúa đồng."]],"questions":[{"kind":"choice","prompt":"Bài thơ có bao nhiêu dòng?","options":["4","6","8"],"correct":1,"why":"Đếm từng dòng: có 6 dòng, tạo 3 cặp lục bát."},{"kind":"choice","prompt":"Dòng “Hàng tre đứng đợi bên dòng nước xanh” có bao nhiêu tiếng?","options":["6","7","8"],"correct":2,"why":"Hàng / tre / đứng / đợi / bên / dòng / nước / xanh."},{"kind":"choice","prompt":"Tiếng cuối dòng 1 hiệp vần với tiếng thứ sáu dòng 2 là cặp nào?","options":["sông – dòng","nhẹ – tre","qua – xanh"],"correct":0,"why":"Tiếng sông và dòng hiệp vần."},{"kind":"choice","prompt":"Cách ngắt nhịp 2/2/2 hợp lí cho dòng đầu là gì?","options":["Chiều / về gió nhẹ / qua sông","Chiều về / gió nhẹ / qua sông","Chiều về gió / nhẹ qua sông"],"correct":1,"why":"Chia dòng thành ba nhóm, mỗi nhóm hai tiếng."},{"kind":"short","prompt":"Tìm một cặp tiếng hiệp vần giữa dòng 4 và dòng 5; ghi số tiếng của hai dòng đó.","sample":"“thương – đường”; dòng 4 có 8 tiếng, dòng 5 có 6 tiếng.","check":"Đúng cặp vần và số tiếng của từng dòng."}]},"logic":{"title":"Cảm xúc, hình ảnh và bài học","passages":[["Nhớ quê","Chiều về gió nhẹ qua sông\nHàng tre đứng đợi bên dòng nước xanh\nCon đường rợp bóng cây lành\nDẫn em về mái nhà tranh thân thương.\nĐi xa vẫn nhớ con đường\nNhớ lời mẹ gọi, nhớ hương lúa đồng."],["Chiếc ô nhỏ","Tan học, Minh thấy một bạn nhỏ đứng nép dưới mái hiên vì trời mưa. Chiếc ô của Minh chỉ đủ che hai người. Minh rủ bạn đi cùng, dù phải vòng qua một con ngõ xa hơn. Khi về tới nhà, áo Minh hơi ướt, nhưng em thấy vui vì bạn đã về nhà an toàn."]],"questions":[{"kind":"choice","prompt":"“Hàng tre đứng đợi” sử dụng biện pháp tu từ nào?","options":["So sánh","Nhân hóa","Nói quá"],"correct":1,"why":"Hàng tre được gán hành động đứng đợi của con người."},{"kind":"choice","prompt":"Từ “nhớ” lặp lại ở hai dòng cuối gợi điều gì?","options":["Nỗi nhớ da diết với quê hương và mẹ","Sự tức giận","Sự sợ hãi"],"correct":0,"why":"Điệp từ nhớ nhấn mạnh tình cảm gắn bó."},{"kind":"short","prompt":"Nêu tác dụng của hình ảnh “Hàng tre đứng đợi” bằng 1–2 câu.","sample":"Hình ảnh nhân hóa làm hàng tre như người thân đang chờ đón em. Nó gợi sự gần gũi, ấm áp của quê hương.","check":"Nêu biện pháp hoặc hình ảnh và tác dụng gắn với tình cảm."},{"kind":"short","prompt":"Từ truyện Chiếc ô nhỏ, em rút ra bài học gì? Nêu một việc em có thể làm.","sample":"Em học được rằng cần quan tâm, giúp đỡ người khác khi họ gặp khó khăn. Em có thể cho bạn mượn bút khi bạn quên mang.","check":"Có bài học cụ thể và hành động liên hệ bản thân."}]}};
+function quickReview(id){
+ const data=quickReviewBank[id], wrap=h('div',{class:'vm-mini vm-quick-review'});
+ const title=h('h4');title.textContent=data.title;wrap.append(title);
+ const note=h('p',{class:'vm-note'});note.textContent='Đọc ngữ liệu, chọn đáp án hoặc viết 1–3 câu. Bài luyện tự biên soạn theo đề cương HK1.';wrap.append(note);
+ for(const [name,passage] of data.passages){
+   const card=h('div',{class:'vm-card'}),heading=h('strong'),body=h('p');heading.textContent=name;body.textContent=passage;body.style.whiteSpace='pre-wrap';body.style.lineHeight='1.65';card.append(heading,body);wrap.append(card);
+ }
+ const progress=h('p',{class:'vm-note','aria-live':'polite'}), solved=new Set();
+ const count=data.questions.filter(q=>q.kind==='choice').length;
+ const update=()=>{progress.textContent='Trắc nghiệm: '+solved.size+'/'+count+' đúng · Tự luận: đối chiếu mẫu, không tự chấm điểm.'};wrap.append(progress);update();
+ data.questions.forEach((q,i)=>{
+  const card=h('div',{class:'vm-card'}),prompt=h('p'),fb=h('p',{class:'vm-note','aria-live':'polite'});prompt.textContent=(i+1)+'. '+q.prompt;prompt.style.fontWeight='700';card.append(prompt);
+  if(q.kind==='choice'){
+   const row=h('div',{class:'vm-row'});const buttons=q.options.map((opt,j)=>{
+    const b=h('button',{class:'vm-choice'});b.textContent=opt;b.style.whiteSpace='normal';b.onclick=()=>{
+     if(solved.has(i))return;
+     b.classList.add(j===q.correct?'good':'bad');
+     if(j!==q.correct){fb.textContent='Chưa đúng. Đọc lại ngữ liệu và thử lại.';return}
+     solved.add(i);buttons.forEach(btn=>btn.disabled=true);fb.textContent='✓ '+q.why;update();
+     if(solved.size===count)reward(id,100,'Đã hoàn thành phần trắc nghiệm. Nhớ tự trả lời câu ngắn và đối chiếu mẫu.');
+    };return b;
+   });row.append(...buttons);card.append(row,fb);
+  }else{
+   const input=h('textarea',{rows:'3',maxlength:'1800',placeholder:'Viết 1–3 câu…','aria-label':q.prompt});input.style.cssText='width:100%;font:inherit;padding:9px;border-radius:8px;resize:vertical';
+   const sample=h('div',{class:'vm-status'});sample.hidden=true;
+   const check=actionBtn('Đối chiếu câu trả lời',()=>{if(!input.value.trim()){fb.textContent='Viết câu trả lời trước nhé.';return;}fb.textContent='Tự kiểm tra ý và cách diễn đạt; câu khác mẫu vẫn có thể đúng.';sample.hidden=false;sample.textContent='Gợi ý: '+q.sample+' | Cần có: '+q.check;},'ghost');
+   card.append(input,check,fb,sample);
+  }
+  wrap.append(card);
+ });
+ return wrap;
+}
+
 function renderMini(force){
   const a=areaObj(force||selected);
   const box=$('#vm-mini',panel);box.replaceChildren();
-  if(a.id==='vocab')box.append(vocabMini());
-  else if(a.id==='sentence')box.append(sentenceMini());
-  else if(a.id==='detective')box.append(detectiveMini());
-  else if(a.id==='poetry')box.append(poetryMini());
-  else if(a.id==='memory')box.append(memoryMini());
-  else if(a.id==='logic')box.append(logicMini());
-  else if(a.id==='story')box.append(storyMini());
+  if(a.id==='story')box.append(storyMini());
+  else if(quickReviewBank[a.id])box.append(quickReview(a.id));
 }
 
 function reward(id,score=1,msg='Hoàn thành mini-game.'){
