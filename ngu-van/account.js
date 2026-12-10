@@ -10,6 +10,26 @@ let auth, db, sdk, pending=0;
 window.addEventListener('beforeunload',e=>{if(user&&(pending>0||blocked)){e.preventDefault();e.returnValue='';}});
 const busy = on => {window.MKBusy=on; $('accountBack').disabled=on; $('accountBtn').disabled=on; $('signOut').disabled=on; $('linkParent').disabled=on; $('importGuest').disabled=on;};
 const reference = uid => sdk.doc(db,'players_lit',uid);
+
+const legacyEssayKey='nl_vanmap_langa_private_v2';
+let privateEpoch=0,privateRev=null,privatePending=false;
+const essayRef=uid=>sdk.doc(db,'private_langa',uid);
+function validEssay(v){return v&&v.title==='Chuyến du lịch đáng nhớ ở La Ngà'&&Array.isArray(v.paragraphs)&&v.paragraphs.length===9&&v.paragraphs.every(x=>typeof x==='string'&&x.length>0&&x.length<=12000)&&Array.isArray(v.scores)&&v.scores.length===9&&v.scores.every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&Number.isInteger(v.final)&&v.final>=0&&v.final<=100}
+const summary=v=>({mastered:v.scores.filter(n=>n>=95).length,final:v.final});
+const privateAPI=window.NLWPrivateEssay={
+ ready:false,status:'Đăng nhập Google Noel để mở.',
+ hasLegacy(){if(!this.ready)return false;try{return validEssay(JSON.parse(localStorage.getItem(legacyEssayKey)||'null'))}catch{return false}},
+ legacy(){if(!this.ready)return null;try{const v=JSON.parse(localStorage.getItem(legacyEssayKey)||'null');return validEssay(v)?v:null}catch{return null}},
+ clearLegacy(){if(this.ready)try{localStorage.removeItem(legacyEssayKey)}catch{}},
+ async save(v){if(!this.ready||!user||!validEssay(v)||privatePending)return false;const uid=user.uid,epoch=privateEpoch,expected=privateRev;privatePending=true;try{
+  const rev=await sdk.runTransaction(db,async tx=>{const r=essayRef(uid),old=await tx.get(r);if(old.exists()?(old.data().rev!==expected):expected!==null)throw Error('Private essay changed on another device');const next=expected===null?0:expected+1;tx.set(r,{essay:v,rev:next,updatedAt:sdk.serverTimestamp()});return next});
+  if(epoch!==privateEpoch||user?.uid!==uid)return false;privateRev=rev;this.status='✓ Bài riêng đã lưu';return true;
+ }catch(e){if(epoch===privateEpoch)this.status='Chưa lưu được: '+errText(e);return false}finally{privatePending=false}}
+};
+function resetPrivate(){privateEpoch++;privateRev=null;privateAPI.ready=false;privateAPI.status='Đăng nhập Google Noel để mở.';window.NLWMapProfileReady=false;window.NLWVanPrivateUpdate?.(null,false);window.NLWVanProfileUpdate?.(null)}
+async function loadPrivate(u){const epoch=privateEpoch;try{const d=await sdk.getDocFromServer(essayRef(u.uid));if(epoch!==privateEpoch||user?.uid!==u.uid)return;if(d.exists()&&!validEssay(d.data().essay))throw Error('Invalid private essay format');privateRev=d.exists()?d.data().rev:null;privateAPI.ready=true;privateAPI.status='Chỉ tài khoản Noel';const v=d.exists()?d.data().essay:null;window.NLWVanPrivateUpdate?.(v,true);if(v&&onlineReady)M.saveMapSummary?.(summary(v));}catch(e){if(epoch!==privateEpoch)return;privateAPI.ready=false;privateAPI.status=e?.code==='permission-denied'?'Tài khoản này không có quyền hoặc Rules riêng chưa kích hoạt.':'Không tải được bài riêng: '+errText(e);window.NLWVanPrivateUpdate?.(null,false)}}
+window.addEventListener('beforeunload',e=>{if(privatePending){e.preventDefault();e.returnValue=''}});
+
 const isEmpty = s => !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
 function cloudFailure(e){blocked=true;status('Cloud sync stopped · local copy retained');notice('Sync stopped: '+errText(e)+'. Export your Quest Journal before reloading cloud progress.');toggle('retrySync',true);}
 function push(snapshot, email=parentEmail){
@@ -41,7 +61,7 @@ async function loadAccount(u){
    tx.set(ref,{...fresh,updatedAt:sdk.serverTimestamp()});return fresh;
   });
   if(user?.uid!==u.uid)return;
-  rev=data.rev;parentEmail=data.parentEmail||'';const cached=M.get();if(!isEmpty(cached)&&JSON.stringify(cached)!==JSON.stringify(data.state)){try{localStorage.setItem('ngu-van-backup:'+u.uid,JSON.stringify(cached))}catch{}}M.set(data.state,'ngu-van-account:'+u.uid);onlineReady=true;
+  rev=data.rev;parentEmail=data.parentEmail||'';const cached=M.get();if(!isEmpty(cached)&&JSON.stringify(cached)!==JSON.stringify(data.state)){try{localStorage.setItem('ngu-van-backup:'+u.uid,JSON.stringify(cached))}catch{}}M.set(data.state,'ngu-van-account:'+u.uid);onlineReady=true;window.NLWMapProfileReady=true;window.NLWVanProfileUpdate?.(data.state.mapSummary||null);await loadPrivate(u);
   $('parentEmail').value=parentEmail;toggle('importGuest',isEmpty(data.state)&&!isEmpty(M.guest()));
   status('✓ Cloud connected');notice('Cloud tracking active. Finish or sync on one device before opening another.');
  }catch(e){cloudFailure(e);M.showAccount();}finally{busy(false);M.showAccount();}
@@ -54,14 +74,14 @@ async function boot(){
   sdk={...a,...f};const instance=app.initializeApp(cfg);auth=a.getAuth(instance);db=f.getFirestore(instance);
   $('signIn').disabled=false;$('setupNotice').textContent='Sign in with your own Google account.';
   a.onAuthStateChanged(auth,async u=>{
-   user=u;onlineReady=false;blocked=false;queue=Promise.resolve();$('parentReport').replaceChildren();
+   resetPrivate();user=u;onlineReady=false;blocked=false;queue=Promise.resolve();$('parentReport').replaceChildren();
    toggle('loginBox',!u);toggle('signedBox',!!u);
    if(!u){M.set(M.guest(),M.guestKey);$('who').textContent='Guest adventurer';status('Local progress only');notice('Play as a guest or sign in to sync progress.');busy(false);return;}
    let cached=M.blank();try{cached={...cached,...JSON.parse(localStorage.getItem('ngu-van-account:'+u.uid)||'{}')}}catch{};M.set(cached,'ngu-van-account:'+u.uid);$('who').textContent=u.displayName||'Signed-in adventurer';$('signedEmail').textContent=u.email||'';$('studentCode').value=u.uid;
    await loadAccount(u);
   });
   $('signIn').onclick=async()=>{try{const provider=new a.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await a.signInWithPopup(auth,provider);}catch(e){notice('Sign-in failed: '+errText(e));}};
-  $('signOut').onclick=async()=>{busy(true);try{await queue;if(blocked&&!confirm('Cloud sync is incomplete. Sign out anyway? Export the journal first to keep a copy.'))return;await a.signOut(auth);}catch(e){notice(errText(e));}finally{busy(false);}};
+  $('signOut').onclick=async()=>{busy(true);try{await queue;if(privatePending){notice('Đang lưu bài riêng. Hãy thử đăng xuất lại sau khi lưu xong.');return;}if(blocked&&!confirm('Cloud sync is incomplete. Sign out anyway? Export the journal first to keep a copy.'))return;await a.signOut(auth);}catch(e){notice(errText(e));}finally{busy(false);}};
   $('linkParent').onclick=async()=>{if(!onlineReady||blocked)return;const email=$('parentEmail').value.trim();if(email&&!$('parentEmail').checkValidity()){notice('Enter a valid Google email address.');return;}busy(true);try{if(await push(M.get(),email)){parentEmail=email;notice(email?'Parent access granted to '+email:'Parent access removed.');}}finally{busy(false);}};
   $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('studentCode').value);notice('Student code copied.');}catch{$('studentCode').select();notice('Select and copy the code manually.');}};
   $('importGuest').onclick=async()=>{if(!onlineReady||blocked||!isEmpty(M.get()))return;if(!confirm('Import guest history into this empty account?'))return;busy(true);try{const guest=M.guest();if(await push(guest)){M.set(guest,'ngu-van-account:'+user.uid);toggle('importGuest',false);M.showAccount();notice('Guest history imported.');}}finally{busy(false);}};
@@ -73,6 +93,7 @@ function renderParent(d,out){
  out.replaceChildren();const s={...M.blank(),...d.state};const log=s.log||[];const good=log.filter(x=>x.correct).length;const crystals=M.zones.slice(0,7).filter(z=>(s.best[z[0]]||0)>=80).length;
  const add=(tag,txt,par=out)=>{const el=document.createElement(tag);el.textContent=txt;par.append(el);return el;};
  add('h2','Student progress');add('p',`${log.length} answers · ${log.length?Math.round(100*good/log.length):0}% accuracy · ${crystals}/7 crystals · ${s.xp} XP`);
+ const map=s.mapSummary||{};if(Number.isInteger(map.mastered))add('p','La Ngà · Thuộc '+map.mastered+'/9 đoạn · Toàn bài '+(map.final||0)+'% (không hiển thị nguyên văn).');if(map.best&&typeof map.best==='object'){add('h3','Văn Map · Kết quả luyện tập');for(const [id,n] of Object.entries(map.best))add('p',id+': '+n+'%');}
  add('p','Last cloud update: '+(d.updatedAt?.toDate()?.toLocaleString()||'Unknown'));
  const table=add('table','');const head=add('tr','',table);['Realm','Best','Attempts','Accuracy'].forEach(v=>add('th',v,head));
  M.zones.forEach(z=>{const r=add('tr','',table);const a=log.filter(x=>x.realm===z[1]);[z[1],s.best[z[0]]===undefined?'—':s.best[z[0]]+'%',s.attempts[z[0]]||0,a.length?Math.round(100*a.filter(x=>x.correct).length/a.length)+'%':'—'].forEach(v=>add('td',v,r));});
