@@ -11,3 +11,18 @@
 @media(max-width:680px){.parkDoor{min-height:28px;padding:3px 6px;font-size:10px}.parkDoor .parkName{display:none}.parkDoor .parkNo{font-size:13px}.parkMap{aspect-ratio:1672/941}}
 
 .parkMap.artMissing{display:none}
+
+/* Simple paper station directory; preserve the existing clickable station buttons. */
+.parkMap,.parkMap.artMissing{display:block;aspect-ratio:1672/941;background:#e4d4b7;color:#4b3828;border-top:1px solid #aa9271;border-bottom:1px solid #aa9271;min-height:320px}
+.parkMap>img{display:none}
+.parkMap:before{content:"MICROVERSE  /  RESEARCH STATIONS";position:absolute;left:5%;top:6%;font:700 clamp(11px,1.4vw,15px) Georgia,serif;letter-spacing:.12em;color:#6d543a}
+#parkDoors{inset:17% 5% 8%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2vw,15px);align-items:stretch}
+.parkDoor{position:static;transform:none;display:flex;flex-direction:column;gap:8px;white-space:normal;text-align:center;background:#efe2ca;color:#4b3828;border:1px solid #aa9271;box-shadow:none;font-family:Georgia,serif;font-size:clamp(12px,1.5vw,17px);padding:7px;min-width:0;line-height:1.25}
+.parkDoor:last-child{grid-column:2}
+.parkDoor .parkName{display:block;overflow-wrap:anywhere}
+.parkDoor .parkNo{font:700 12px system-ui,sans-serif;border:1px solid #ac9473;border-radius:50%;width:25px;height:25px;display:grid;place-items:center}
+.parkDoor:hover,.parkDoor:focus-visible,.parkDoor.selected{background:#d4bc96;color:#3c2b1e;outline:2px solid #76583c;outline-offset:1px}
+.parkDoor.done{border-color:#6b7954;box-shadow:none;background:#e0dfc4}
+.parkDoor.locked{background:#d5c7af;color:#625544;border-color:#b39d7d}
+.parkHint{background:#493a2e;border-color:#79634f;color:#e9d7bd}.parkKey{color:#c8b9a4}
+@media(max-width:680px){.parkMap{aspect-ratio:auto;height:390px}.parkDoor{font-size:12px;gap:3px}}
