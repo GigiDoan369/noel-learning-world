@@ -119,7 +119,9 @@ style.textContent=`
 #vanmap .vm-comic-ready button.vm-node.selected{border-color:transparent;box-shadow:none}
 
 /* Storybook chapter navigation: same map, same mini-game DOM and saved data. */
-#vanmap .vm-layout{perspective:1600px}
+#vanmap{overflow-anchor:none}
+#vanmap .vm-layout{perspective:1600px;perspective-origin:left top;overflow-anchor:none}
+#vanmap .vm-book.vm-turn-in,#vanmap .vm-map.vm-turn-back{transform-origin:left top}
 #vanmap .vm-panel[hidden],#vanmap .vm-map[hidden]{display:none!important}
 #vanmap .vm-panel.vm-book{position:relative;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.25fr);gap:0;padding:0;overflow:hidden;border:1px solid #a58c60;border-radius:10px 16px 16px 10px;background:#fff8e9;box-shadow:0 6px 0 #c8b58d,0 10px 0 #786044,0 18px 32px #2f261e38;min-height:430px;transform-origin:left center;backface-visibility:hidden;color:#433c2e}
 #vanmap .vm-book-nav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 19px;background:#eee0c0;border-bottom:1px solid #cbb78f}
@@ -217,6 +219,7 @@ host.prepend(panel);host.classList.add('vm-atlas-active');
 const chapterBook=$('.vm-book',panel),chapterMap=$('.vm-map',panel);
 function flipPage(el,cls){el.classList.remove('vm-turn-in','vm-turn-back');void el.offsetWidth;el.classList.add(cls);}
 function openChapter(id){
+ const scrollX=window.scrollX,scrollY=window.scrollY;
  const a=areaObj(id);
  if(selected!==a.id){
    selected=a.id;renderInfo();renderMini();makeNodes();status('Sẵn sàng luyện tập.');
@@ -225,13 +228,15 @@ function openChapter(id){
  chapterMap.hidden=true;chapterBook.hidden=false;
  flipPage(chapterBook,'vm-turn-in');
  $('#vm-title',panel).focus({preventScroll:true});
- chapterBook.scrollIntoView({block:'start',behavior:'auto'});
+ // Keep the current viewport; never scroll the book to the top automatically.
+ if(window.scrollX!==scrollX||window.scrollY!==scrollY)window.scrollTo({left:scrollX,top:scrollY,behavior:'instant'});
 }
 function closeChapter(){
+ const scrollX=window.scrollX,scrollY=window.scrollY;
  chapterBook.hidden=true;chapterMap.hidden=false;
  flipPage(chapterMap,'vm-turn-back');makeNodes();
  const activeNode=$('.vm-node.selected',panel);activeNode?.focus({preventScroll:true});
- chapterMap.scrollIntoView({block:'start',behavior:'auto'});
+ if(window.scrollX!==scrollX||window.scrollY!==scrollY)window.scrollTo({left:scrollX,top:scrollY,behavior:'instant'});
 }
 $('#vm-book-back',panel).onclick=closeChapter;
 
