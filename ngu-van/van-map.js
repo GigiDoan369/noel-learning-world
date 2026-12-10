@@ -305,18 +305,14 @@ function renderInfo(){
   const a=areaObj(selected);
   $('#vm-tag',panel).textContent=a.tag;
   $('#vm-title',panel).textContent=`${a.icon} ${a.name}`;
-  $('#vm-desc',panel).textContent=a.desc;
-  const list=$('#vm-list',panel);list.replaceChildren();
-  tasksFor(a).filter((_,i)=>a.id==='story'&&i===0).forEach(([name,desc],i)=>{
-    const b=h('button',{},`<div>${name}</div><small>${desc}</small>`);
-    b.onclick=()=>runMini(a.id,i);
-    list.append(b);
-  });
+  const story=a.id==='story';
+  const desc=$('#vm-desc',panel);desc.textContent=story?'':a.desc;desc.hidden=story;
+  const list=$('#vm-list',panel);list.replaceChildren();list.hidden=story;
+  $('.vm-quest > .vm-note',panel).hidden=story;
   const actions=$('#vm-actions',panel);actions.replaceChildren();
+  if(story){actions.append(actionBtn('Luyện tập',()=>runMini(a.id,0),'primary'));return;}
   const z=zoneScore(a.zone);
-  if(a.id==='story')actions.append(actionBtn('Luyện thuộc La Ngà',()=>runMini(a.id,0),'primary'));
   actions.append(actionBtn(`Mở bài luyện cũ (${z||0}%)`,()=>openLegacy(a.zone),'ghost'));
-  if(a.id==='story')actions.append(actionBtn(`Tiến độ La Ngà: ${storyMastery()}/9`,()=>renderMini('story'),'ghost'));
 }
 function actionBtn(text,fn,cls=''){const b=h('button',{class:cls},text);b.onclick=fn;return b}
 
