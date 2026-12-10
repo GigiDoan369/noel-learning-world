@@ -14,7 +14,7 @@ const reference = uid => sdk.doc(db,'players_lit',uid);
 const legacyEssayKey='nl_vanmap_langa_private_v2';
 let privateEpoch=0,privateRev=null,privatePending=false;
 const essayRef=uid=>sdk.doc(db,'private_langa',uid);
-function validEssay(v){return v&&v.title==='Chuyến du lịch đáng nhớ ở La Ngà'&&Array.isArray(v.paragraphs)&&v.paragraphs.length===9&&v.paragraphs.every(x=>typeof x==='string'&&x.length>0&&x.length<=12000)&&Array.isArray(v.scores)&&v.scores.length===9&&v.scores.every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&Number.isInteger(v.final)&&v.final>=0&&v.final<=100}
+function validEssay(v){return v&&typeof v.title==='string'&&v.title.length>0&&v.title.length<=254&&Array.isArray(v.paragraphs)&&v.paragraphs.length===9&&v.paragraphs.every(x=>typeof x==='string'&&x.length>0&&x.length<=12000)&&Array.isArray(v.scores)&&v.scores.length===9&&v.scores.every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&Number.isInteger(v.final)&&v.final>=0&&v.final<=100}
 const summary=v=>({mastered:v.scores.filter(n=>n>=95).length,final:v.final});
 const privateAPI=window.NLWPrivateEssay={
  ready:false,status:'Đăng nhập Google Noel để mở.',
@@ -23,7 +23,7 @@ const privateAPI=window.NLWPrivateEssay={
  clearLegacy(){if(this.ready)try{localStorage.removeItem(legacyEssayKey)}catch{}},
  async save(v){if(!this.ready||!user||!validEssay(v)||privatePending)return false;const uid=user.uid,epoch=privateEpoch,expected=privateRev;privatePending=true;try{
   const rev=await sdk.runTransaction(db,async tx=>{const r=essayRef(uid),old=await tx.get(r);if(old.exists()?(old.data().rev!==expected):expected!==null)throw Error('Private essay changed on another device');const next=expected===null?0:expected+1;tx.set(r,{essay:v,rev:next,updatedAt:sdk.serverTimestamp()});return next});
-  if(epoch!==privateEpoch||user?.uid!==uid)return false;privateRev=rev;this.status='✓ Bài riêng đã lưu';return true;
+  if(epoch!==privateEpoch||user?.uid!==uid)return false;privateRev=rev;this.status='✓ Nội dung riêng đã lưu';return true;
  }catch(e){if(epoch===privateEpoch)this.status='Chưa lưu được: '+errText(e);return false}finally{privatePending=false}}
 };
 function resetPrivate(){privateEpoch++;privateRev=null;privateAPI.ready=false;privateAPI.status='Đăng nhập Google Noel để mở.';window.NLWMapProfileReady=false;window.NLWVanPrivateUpdate?.(null,false);window.NLWVanProfileUpdate?.(null)}
@@ -93,7 +93,7 @@ function renderParent(d,out){
  out.replaceChildren();const s={...M.blank(),...d.state};const log=s.log||[];const good=log.filter(x=>x.correct).length;const crystals=M.zones.slice(0,7).filter(z=>(s.best[z[0]]||0)>=80).length;
  const add=(tag,txt,par=out)=>{const el=document.createElement(tag);el.textContent=txt;par.append(el);return el;};
  add('h2','Student progress');add('p',`${log.length} answers · ${log.length?Math.round(100*good/log.length):0}% accuracy · ${crystals}/7 crystals · ${s.xp} XP`);
- const map=s.mapSummary||{};if(Number.isInteger(map.mastered))add('p','La Ngà · Thuộc '+map.mastered+'/9 đoạn · Toàn bài '+(map.final||0)+'% (không hiển thị nguyên văn).');if(map.best&&typeof map.best==='object'){add('h3','Văn Map · Kết quả luyện tập');for(const [id,n] of Object.entries(map.best))add('p',id+': '+n+'%');}
+ const map=s.mapSummary||{};if(Number.isInteger(map.mastered))add('p','Favourites · Thuộc '+map.mastered+'/9 đoạn · Toàn bài '+(map.final||0)+'% (không hiển thị nguyên văn).');if(map.best&&typeof map.best==='object'){add('h3','Văn Map · Kết quả luyện tập');for(const [id,n] of Object.entries(map.best))add('p',id+': '+n+'%');}
  add('p','Last cloud update: '+(d.updatedAt?.toDate()?.toLocaleString()||'Unknown'));
  const table=add('table','');const head=add('tr','',table);['Realm','Best','Attempts','Accuracy'].forEach(v=>add('th',v,head));
  M.zones.forEach(z=>{const r=add('tr','',table);const a=log.filter(x=>x.realm===z[1]);[z[1],s.best[z[0]]===undefined?'—':s.best[z[0]]+'%',s.attempts[z[0]]||0,a.length?Math.round(100*a.filter(x=>x.correct).length/a.length)+'%':'—'].forEach(v=>add('td',v,r));});
