@@ -84,3 +84,17 @@ body,main,#home,#quest,#worldDialogContent{overflow-anchor:none}
 .cm-shell{transform-origin:left center;backface-visibility:hidden}
 .cover-enter:disabled{opacity:1;cursor:default}
 @media(max-width:560px){#worldDialog.comic-mission[open]{height:90vh;height:90dvh;padding:10px}}
+
+/* A paper leaf moves across the stationary page; never rotate the document. */
+html{scroll-behavior:auto;overflow-anchor:none}html.ela-dialog-open{overflow:hidden;overscroll-behavior:none}
+body.ela-cover main{max-width:1240px}
+.ela-paper-turn{position:absolute;inset:0;z-index:2147483000;overflow:hidden;pointer-events:auto;contain:strict;isolation:isolate}
+.ela-paper-turn.ela-paper-viewport{position:fixed;inset:0}
+.ela-paper-leaf{position:absolute;inset:-3% -1%;background:linear-gradient(90deg,#fffdf7 0%,#fffdf7 84%,#f7ecd5 95%,#e3d0a8 100%);border-left:1px solid #d3c3a3;border-right:1px solid #c8b893;box-shadow:0 0 20px #25252528;transform:translateX(102%);will-change:transform}
+.ela-paper-leaf:after{content:'';position:absolute;inset:0 0 0 auto;width:4%;background:linear-gradient(90deg,transparent,#bba77e35);pointer-events:none}
+#worldDialog[open]{position:fixed;inset:0;margin:auto}
+#worldDialog.comic-mission[open]{height:min(760px,88dvh);overflow:hidden}
+#worldDialogContent{overflow-anchor:none}
+.cm-shell{backface-visibility:visible;transform:none}
+@media(max-width:560px){#worldDialog.comic-mission[open]{height:90dvh}}
+@media(prefers-reduced-motion:reduce){.ela-paper-turn{display:none}}

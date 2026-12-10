@@ -46,11 +46,11 @@ const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Mat
 let generation=0;
 function open(i){
  if(window.MKBusy)return;const data=cases[i],zone=M.zones[i],id=zone[0];if(!data)return;
- const run=++generation;body.replaceChildren();dlg.classList.add('comic-mission');if(!dlg.open)dlg.showModal();
+ const run=++generation;body.replaceChildren();dlg.classList.add('comic-mission');let opening=true;
  const wrap=e('div',undefined,'cm-shell');body.append(wrap);let step=0;body.scrollTop=0;
  function turn(change,reverse=false){const update=()=>{if(run!==generation||!dlg.open)return;change();draw();body.scrollTop=0};if(window.ELAPageTurn)window.ELAPageTurn(wrap,update,{reverse});else update()}
  function draw(){
- if(run!==generation||!dlg.open)return;wrap.replaceChildren();
+ if(run!==generation||(!dlg.open&&!opening))return;wrap.replaceChildren();
  const header=e('div',undefined,'row');header.append(e('h2',data.title),e('span','Mission '+(Math.min(step+1,data.steps.length))+' / '+data.steps.length,'cm-step'));wrap.append(header);
  const strip=e('div',undefined,'cm-strip'),pic=e('div',undefined,'cm-scene'+(step===data.steps.length?' cm-unlocked':'')),bubble=e('div',undefined,'cm-dialogue');pic.innerHTML=scene(data,step===data.steps.length);bubble.append(e('b',step===data.steps.length?'Noel: CASE CLOSED!':'Case '+(i+1)),e('p',step===data.steps.length?'We fixed it!':data.steps[step].say));strip.append(pic,bubble);wrap.append(strip);
  const task=e('div',undefined,'cm-task');wrap.append(task);
@@ -85,7 +85,7 @@ function open(i){
  task.append(status,actions);
  const row=e('div',undefined,'row'),review=e('button','Exam practice instead');review.onclick=()=>{if(confirm('Leave this adventure and open exam practice?')){dlg.close();M.openQuest(i)}};row.append(review);wrap.append(row);
  }
- draw();window.ELAEntering?.(wrap);
+ draw();const heading=wrap.querySelector('h2');if(window.ELAOpenDialog)window.ELAOpenDialog(dlg,heading);else if(!dlg.open)dlg.showModal();opening=false;body.scrollTop=0;window.ELAEntering?.(wrap);
 }
 dlg.addEventListener('close',()=>{if(!dlg.classList.contains('comic-mission')||dlg.open)return;generation++;dlg.classList.remove('comic-mission');dlg.querySelectorAll('.cm-ghost').forEach(n=>n.remove());if(!$('home').classList.contains('hidden'))M.refreshMap()});
 window.ELAComic={open};
