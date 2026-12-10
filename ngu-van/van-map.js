@@ -144,6 +144,25 @@ style.textContent=`
 @keyframes vm-page-back{0%{transform:rotateY(70deg);filter:brightness(.88)}100%{transform:rotateY(0);filter:brightness(1)}}
 @media(max-width:720px){#vanmap .vm-panel.vm-book{grid-template-columns:minmax(0,1fr);min-height:0}#vanmap .vm-book-left,#vanmap .vm-book-right{padding:17px;background:#fff9ed}#vanmap .vm-book-right{border-left:0;border-top:1px solid #cbb78f}#vanmap .vm-book-nav{padding:10px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){#vanmap .vm-book.vm-turn-in,#vanmap .vm-map.vm-turn-back{animation:none}}
+
+/* Comic map first, in the same stable viewport as the ELA cover. */
+#vanmap{display:flex;flex-direction:column;gap:10px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+#vanmap .vm-layout{order:0;min-width:0;perspective:none}
+#vanmap .vm-head{order:2;padding:8px 0}
+#vanmap .vm-toolbar{order:1;padding:0;margin:3px 0;gap:7px}
+#vanmap .vm-foot{order:3;margin:0}
+#vanmap .vm-map{min-width:0;width:100%;border:3px solid #252525;border-radius:9px;box-shadow:4px 4px #252525;background:#f9ebcf}
+#vanmap .vm-atlas-scroll{overflow:hidden;width:100%;min-width:0}
+#vanmap .vm-atlas-stage,#vanmap .vm-atlas-stage.vm-comic-ready{width:100%;min-width:0;max-width:100%;aspect-ratio:1672/941}
+#vanmap .vm-atlas-caption{justify-content:center;flex-wrap:wrap;gap:3px 8px;background:#f4d642;color:#252525;border-top:3px solid #252525;padding:9px;text-align:center}
+#vanmap .vm-atlas-caption strong{color:#252525;overflow-wrap:anywhere;max-width:100%;font-size:clamp(9px,2vw,15px);letter-spacing:.02em}
+#vanmap .vm-atlas-caption span{font-size:12px}
+#vanmap .vm-toolbar button{background:#fffdf6;border:2px solid #252525;border-radius:5px;color:#252525;min-height:40px;box-shadow:2px 2px #252525}
+#vanmap .vm-toolbar button.active{background:#f4d642;outline:none}
+#vanmap .vm-book.vm-turn-in,#vanmap .vm-map.vm-turn-back{animation:none;transform:none}
+#vanmap .vm-book.vm-turn-in,#vanmap .vm-map.vm-turn-back,#vanmap .vm-traveler{transition:none}
+#vanmap:has(.vm-book:not([hidden])) .vm-head,#vanmap:has(.vm-book:not([hidden])) .vm-toolbar,#vanmap:has(.vm-book:not([hidden])) .vm-foot{display:none}
+@media(max-width:720px){#vanmap .vm-atlas-stage,#vanmap .vm-atlas-stage.vm-comic-ready{min-width:0}#vanmap .vm-atlas-caption{padding:8px 4px}#vanmap .vm-atlas-caption span{font-size:11px}#vanmap .vm-comic-ready .vm-art-controls .vm-favourites-art::after{font-size:clamp(5px,1.55vw,11px)}#vanmap .vm-head h2{font-size:24px}#vanmap .vm-map{box-shadow:3px 3px #252525}}
 `;
 document.head.append(style);
 
@@ -218,9 +237,10 @@ panel.innerHTML=`
 `;
 host.prepend(panel);host.classList.add('vm-atlas-active');
 const chapterBook=$('.vm-book',panel),chapterMap=$('.vm-map',panel);
-function flipPage(el,cls){el.classList.remove('vm-turn-in','vm-turn-back');void el.offsetWidth;el.classList.add(cls);}
+function flipPage(el,cls){el.classList.remove('vm-turn-in','vm-turn-back');}
+function resetVanViewport(){const main=document.querySelector('main');if(main){main.scrollTop=0;main.scrollLeft=0;}}
 function openChapter(id){
- const scrollX=window.scrollX,scrollY=window.scrollY;
+ 
  const a=areaObj(id);
  if(selected!==a.id){
    selected=a.id;renderInfo();renderMini();makeNodes();status('Sẵn sàng luyện tập.');
@@ -230,14 +250,14 @@ function openChapter(id){
  flipPage(chapterBook,'vm-turn-in');
  $('#vm-title',panel).focus({preventScroll:true});
  // Keep the current viewport; never scroll the book to the top automatically.
- if(window.scrollX!==scrollX||window.scrollY!==scrollY)window.scrollTo({left:scrollX,top:scrollY,behavior:'instant'});
+ resetVanViewport();
 }
 function closeChapter(){
- const scrollX=window.scrollX,scrollY=window.scrollY;
+ 
  chapterBook.hidden=true;chapterMap.hidden=false;
  flipPage(chapterMap,'vm-turn-back');makeNodes();
  const activeNode=$('.vm-node.selected',panel);activeNode?.focus({preventScroll:true});
- if(window.scrollX!==scrollX||window.scrollY!==scrollY)window.scrollTo({left:scrollX,top:scrollY,behavior:'instant'});
+ resetVanViewport();
 }
 $('#vm-book-back',panel).onclick=closeChapter;
 
@@ -518,6 +538,6 @@ function openWritingNotebook(){
 
 render();
 const comicImage=new Image();
-comicImage.onload=()=>{comicReady=true;$('.vm-atlas-stage',panel).classList.add('vm-comic-ready');$('.vm-atlas-caption strong',panel).textContent='SUPERCALIFRAGILISTICEXPIALIDOCIOUS';makeNodes();};
+comicImage.onload=()=>{comicReady=true;$('.vm-atlas-stage',panel).classList.add('vm-comic-ready');$('.vm-atlas-caption strong',panel).textContent='Chọn vùng đất để bắt đầu';makeNodes();};
 comicImage.src='noel-comic-map.png';
 })();
