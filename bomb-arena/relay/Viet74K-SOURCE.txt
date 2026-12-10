@@ -1,0 +1,4 @@
+Hồ Ngọc Đức / duyet/vietnamese-wordlist
+Unmodified Viet74K.txt, GPL v2 (see accompanying license).
+https://github.com/duyet/vietnamese-wordlist/blob/688b0953c8cdb21ee090ce80b83cefdb052fe2cd/Viet74K.txt
+Browser filtered count: 65468.
