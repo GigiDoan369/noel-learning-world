@@ -117,6 +117,30 @@ style.textContent=`
 #vanmap .vm-comic-ready button.vm-node,#vanmap .vm-comic-ready .vm-art-controls button{border:2px solid transparent;background:transparent;box-shadow:none}
 #vanmap .vm-comic-ready button.vm-node:hover,#vanmap .vm-comic-ready button.vm-node:focus-visible,#vanmap .vm-comic-ready .vm-art-controls button:hover,#vanmap .vm-comic-ready .vm-art-controls button:focus-visible{outline:3px solid #fff;outline-offset:2px;border-color:#222;background:#fff1}
 #vanmap .vm-comic-ready button.vm-node.selected{border-color:transparent;box-shadow:none}
+
+/* Storybook chapter navigation: same map, same mini-game DOM and saved data. */
+#vanmap .vm-layout{perspective:1600px}
+#vanmap .vm-panel[hidden],#vanmap .vm-map[hidden]{display:none!important}
+#vanmap .vm-panel.vm-book{position:relative;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.25fr);gap:0;padding:0;overflow:hidden;border:1px solid #a58c60;border-radius:10px 16px 16px 10px;background:#fff8e9;box-shadow:0 6px 0 #c8b58d,0 10px 0 #786044,0 18px 32px #2f261e38;min-height:430px;transform-origin:left center;backface-visibility:hidden;color:#433c2e}
+#vanmap .vm-book-nav{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 19px;background:#eee0c0;border-bottom:1px solid #cbb78f}
+#vanmap .vm-book-nav button{background:#e2d2af;border:1px solid #bba679;color:#4e4935}
+#vanmap .vm-chapter-number{font:700 12px Georgia,serif;letter-spacing:1.4px;color:#735d3c}
+#vanmap .vm-book-left,#vanmap .vm-book-right{min-width:0;padding:clamp(16px,3vw,32px);background:linear-gradient(90deg,#f9eed7,#fff9ed 9%,#fff9ed 92%,#e5d5b6);display:flex;flex-direction:column;gap:8px}
+#vanmap .vm-book-right{background:linear-gradient(90deg,#d9c6a3,#fffaf0 5%,#fffaf0 95%,#efe2c7);border-left:1px solid #bba57c}
+#vanmap .vm-book-left .vm-title{color:#435b42;font-size:clamp(25px,3.5vw,36px);line-height:1.18;margin:8px 0 6px;outline:none}
+#vanmap .vm-book-left .vm-badge{align-self:flex-start;background:#ede4cd;color:#6f5b38}
+#vanmap .vm-book-left .vm-desc{font:17px/1.65 Georgia,serif;color:#514a36}
+#vanmap .vm-book-left .vm-quest{margin-top:10px;border-top:1px solid #d3c5a7}
+#vanmap .vm-book-left .vm-list button{border:1px solid #d6c9a7;background:#f6f0df}
+#vanmap .vm-book-right .vm-mini{margin-top:0;background:#fffdf5;border:1px solid #ded1b2;line-height:1.6;box-shadow:0 2px 5px #8b754514}
+#vanmap .vm-book-right .vm-status{background:#f1ebd9;color:#4f6445;line-height:1.5}
+#vanmap .vm-book-footer{grid-column:1/-1;text-align:center;padding:10px;color:#846b44;font:italic 12px Georgia,serif;background:#f7edd6;border-top:1px solid #d8c8a8}
+#vanmap .vm-book.vm-turn-in{animation:vm-page-in .58s cubic-bezier(.2,.72,.24,1) both}
+#vanmap .vm-map.vm-turn-back{transform-origin:left center;animation:vm-page-back .52s cubic-bezier(.2,.72,.24,1) both;backface-visibility:hidden}
+@keyframes vm-page-in{0%{transform:rotateY(-78deg);filter:brightness(.85)}55%{filter:brightness(.97)}100%{transform:rotateY(0);filter:brightness(1)}}
+@keyframes vm-page-back{0%{transform:rotateY(70deg);filter:brightness(.88)}100%{transform:rotateY(0);filter:brightness(1)}}
+@media(max-width:720px){#vanmap .vm-panel.vm-book{grid-template-columns:minmax(0,1fr);min-height:0}#vanmap .vm-book-left,#vanmap .vm-book-right{padding:17px;background:#fff9ed}#vanmap .vm-book-right{border-left:0;border-top:1px solid #cbb78f}#vanmap .vm-book-nav{padding:10px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){#vanmap .vm-book.vm-turn-in,#vanmap .vm-map.vm-turn-back{animation:none}}
 `;
 document.head.append(style);
 
@@ -168,22 +192,49 @@ panel.innerHTML=`
       <div class="vm-atlas-scroll"><div class="vm-atlas-stage" aria-label="Bản đồ bảy vùng đất"><div id="vm-paths"></div><div id="vm-nodes"></div><div class="vm-map-profile">Language Legends<small>7 vùng đất ngôn từ</small></div><div id="vm-art-controls" class="vm-art-controls"></div></div></div>
       <div class="vm-atlas-caption"><strong>THE KINGDOM OF WORDS</strong><span>Bấm bảng tên địa điểm để học · Không đếm ngược</span></div>
     </div>
-    <aside class="vm-panel">
-      <span id="vm-tag" class="vm-badge"></span>
-      <div id="vm-title" class="vm-title"></div>
-      <div id="vm-desc" class="vm-desc"></div>
-      <div id="vm-mini"></div>
-      <div id="vm-list" class="vm-list"></div>
-      <div class="vm-quest">
-        <div class="vm-note">Bài luyện cũ giữ nguyên điểm thưởng. Mini-game mới lưu riêng trên thiết bị.</div>
-        <div class="vm-row" id="vm-actions"></div>
+    <aside class="vm-panel vm-book" hidden aria-labelledby="vm-title">
+      <div class="vm-book-nav"><button id="vm-book-back" type="button">← Về bản đồ</button><span id="vm-chapter-number" class="vm-chapter-number"></span></div>
+      <div class="vm-book-left">
+        <span id="vm-tag" class="vm-badge"></span>
+        <div id="vm-title" class="vm-title" role="heading" aria-level="3" tabindex="-1"></div>
+        <div id="vm-desc" class="vm-desc"></div>
+        <div id="vm-list" class="vm-list"></div>
+        <div class="vm-quest">
+          <div class="vm-note">Bài luyện cũ giữ nguyên điểm thưởng. Mini-game mới lưu riêng trên thiết bị.</div>
+          <div class="vm-row" id="vm-actions"></div>
+        </div>
       </div>
-      <div id="vm-status" class="vm-status">Sẵn sàng khám phá.</div>
+      <div class="vm-book-right">
+        <div id="vm-mini"></div>
+        <div id="vm-status" class="vm-status" aria-live="polite">Sẵn sàng khám phá.</div>
+      </div>
+      <div class="vm-book-footer">Language Legends · The Lost Words</div>
     </aside>
   </div>
   <div class="vm-foot">Gợi ý gameplay: đọc hiểu bằng chứng → kéo thả câu → học thuộc La Ngà → quay về luyện bộ câu hỏi hiện có.</div>
 `;
 host.prepend(panel);host.classList.add('vm-atlas-active');
+const chapterBook=$('.vm-book',panel),chapterMap=$('.vm-map',panel);
+function flipPage(el,cls){el.classList.remove('vm-turn-in','vm-turn-back');void el.offsetWidth;el.classList.add(cls);}
+function openChapter(id){
+ const a=areaObj(id);
+ if(selected!==a.id){
+   selected=a.id;renderInfo();renderMini();makeNodes();
+ }
+ $('#vm-chapter-number',panel).textContent='CHƯƠNG '+String(areas.indexOf(a)+1).padStart(2,'0')+' / '+String(areas.length).padStart(2,'0');
+ chapterMap.hidden=true;chapterBook.hidden=false;
+ flipPage(chapterBook,'vm-turn-in');
+ $('#vm-title',panel).focus({preventScroll:true});
+ chapterBook.scrollIntoView({block:'start',behavior:'auto'});
+}
+function closeChapter(){
+ chapterBook.hidden=true;chapterMap.hidden=false;
+ flipPage(chapterMap,'vm-turn-back');makeNodes();
+ const activeNode=$('.vm-node.selected',panel);activeNode?.focus({preventScroll:true});
+ chapterMap.scrollIntoView({block:'start',behavior:'auto'});
+}
+$('#vm-book-back',panel).onclick=closeChapter;
+
 
 $('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode();makeNodes()};
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
@@ -212,16 +263,16 @@ function makeNodes(){
   const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
   const b=h('button',{class:'vm-node'+(done?' done':'')+(selected===a.id?' selected':''),'aria-pressed':String(selected===a.id),'aria-label':a.name+' · '+a.tag,title:a.name});
   const [x,y,w,hh]=(comicReady?comicLocations:paintedLocations)[a.id];Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});
-  b.onclick=()=>{selected=a.id;render();$('#vm-title',panel).scrollIntoView({behavior:'auto',block:'start'})};wrap.append(b);
+  b.onclick=()=>openChapter(a.id);wrap.append(b);
  }
  const controls=$('#vm-art-controls',panel);controls.replaceChildren();
  function spot(name,x,y,w,hh,click,pressed){const b=h('button',{'aria-label':name,title:name});if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});b.onclick=click;controls.append(b);}
  if(comicReady){
   spot('Trang chủ',4.2,6.6,7,11,()=>{window.location.href='../'});
   spot('Cài đặt',95.8,6.6,7,11,()=>{$('.vm-toolbar',panel).scrollIntoView({block:'start'});$('#vm-exam',panel).focus({preventScroll:true})});
-  spot('Nhiệm vụ',24.6,93.5,24,12,()=>{$('#vm-title',panel).scrollIntoView({block:'start'});});
+  spot('Nhiệm vụ',24.6,93.5,24,12,()=>openChapter(selected));
   spot('Luyện viết',49.4,93.5,24,12,()=>openWritingNotebook());
-  spot('La Ngà',73.6,93.5,24,12,()=>{selected='story';render();$('#vm-title',panel).scrollIntoView({block:'start'})});
+  spot('La Ngà',73.6,93.5,24,12,()=>openChapter('story'));
   return;
  }
  spot('Sổ luyện viết',81.3,6.8,6.5,10,()=>openWritingNotebook());
@@ -284,7 +335,7 @@ function reward(id,score=1,msg='Hoàn thành mini-game.'){
   makeNodes();
 }
 
-function runMini(id,index){ selected=id; renderMini(id); status('Mini-game đã mở ở panel bên phải.'); }
+function runMini(id,index){ selected=id; renderMini(id); status('Mini-game đã mở trên trang sách.'); }
 
 function vocabMini(){
   const wrap=h('div',{class:'vm-mini'}); const chain=[['mưa','rào'],['rào','rạt'],['rạt','rào']];
