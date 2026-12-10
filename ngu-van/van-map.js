@@ -186,7 +186,7 @@ panel.innerHTML=`
   <div class="vm-toolbar">
     <button id="vm-adventure">Adventure Mode</button>
     <button id="vm-exam" class="active">Exam Mode</button>
-    <button id="vm-langa" class="primary">📖 La Ngà · Học thuộc</button><button id="vm-writing" class="ghost">✍ Sổ luyện viết</button><button id="vm-boss" class="ghost">🐉 Boss Văn Chương</button>
+    <button id="vm-writing" class="ghost">✍ Sổ luyện viết</button><button id="vm-boss" class="ghost">🐉 Boss Văn Chương</button>
     <button id="vm-reset" class="ghost">Reset tiến độ map mới</button>
   </div>
   <div class="vm-layout">
@@ -243,7 +243,6 @@ $('#vm-book-back',panel).onclick=closeChapter;
 
 $('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode();makeNodes()};
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
-$('#vm-langa',panel).onclick=()=>openChapter('story');
 $('#vm-writing',panel).onclick=()=>openWritingNotebook();
 $('#vm-boss',panel).onclick=()=>openLegacy(7);
 $('#vm-reset',panel).onclick=async()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){if(essayAccess&&essay.paragraphs.length&&!await essaySave({...essay,scores:essay.paragraphs.map(()=>0),final:0})){status('Chưa lưu được. Không đặt lại điểm.');return}state=blank();save();render()}};
