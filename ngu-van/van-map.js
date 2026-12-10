@@ -158,14 +158,14 @@ const areas=[
 const edges=[[0,1],[1,2],[1,4],[4,3],[4,5],[4,6]];
 const key='nl_vanmap_v1';
 const blank=()=>({done:{},best:{},laNga:{steps:[false,false,false,false,false,false],drafts:[]},notes:[]});
-let state=load();
+let state=blank();
 let selected='story';
 let mapMode='exam';
 
 function load(){
   try{return {...blank(),...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return blank()}
 }
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{status('Không thể lưu tiến độ trên thiết bị này.')}}
+function save(){if(window.NLWPrivateEssay?.ready){MK.saveMapSummary?.({best:{...state.best},mastered:storyMastery(),final:essay.final})}else if(window.NLWMapProfileReady)MK.saveMapSummary?.({best:{...state.best}})}
 function $(q,root=document){return root.querySelector(q)}
 function h(tag,attrs={},html=''){const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='class')el.className=v;else if(k==='html')el.innerHTML=v;else el.setAttribute(k,v)}if(html)el.innerHTML=html;return el}
 function status(msg){$('#vm-status').textContent=msg}
@@ -246,7 +246,7 @@ $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
 $('#vm-langa',panel).onclick=()=>openChapter('story');
 $('#vm-writing',panel).onclick=()=>openWritingNotebook();
 $('#vm-boss',panel).onclick=()=>openLegacy(7);
-$('#vm-reset',panel).onclick=()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){state=blank();essay.scores=essay.paragraphs.map(()=>0);essay.final=0;essaySave();save();render()}};
+$('#vm-reset',panel).onclick=async()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){if(essayAccess&&essay.paragraphs.length&&!await essaySave({...essay,scores:essay.paragraphs.map(()=>0),final:0})){status('Chưa lưu được. Không đặt lại điểm.');return}state=blank();save();render()}};
 
 function openLegacy(i){
   try{if(window.MKBusy){status('Đang đồng bộ tài khoản, hãy thử lại.');return;}status('Đang mở bài luyện hiện có...'); MK.openQuest?.(i)}
@@ -423,10 +423,13 @@ function logicMini(){
 // Personal essay content is imported locally; never bundle a child's work into the public repository.
 const essayKey='nl_vanmap_langa_private_v2';
 let essay={title:'Chuyến du lịch đáng nhớ ở La Ngà',paragraphs:[],scores:[],final:0};
-try{const old=JSON.parse(localStorage.getItem(essayKey)||'null');if(old&&Array.isArray(old.paragraphs)&&Array.isArray(old.scores))essay=old}catch{}
+const emptyEssay=()=>({title:'Chuyến du lịch đáng nhớ ở La Ngà',paragraphs:[],scores:[],final:0});
+let essayAccess=false,essaySaving=false;
 let essayIndex=0,essayMode='read',essayDifficulty=20,essayEdit=false;
 const essayLabels=['Mở bài','Trước khi nhận phòng','Bắn cung và đua xe','Bắn ná và đua xe đạp','Ăn trưa và hockey','Lái mô tô nước','Bữa tối và chuyện ma','Trở về phòng','Kết bài'];
-function essaySave(){try{localStorage.setItem(essayKey,JSON.stringify(essay));return true}catch{status('Không thể lưu bài trên trình duyệt này.');return false}}
+async function essaySave(next=essay){if(!essayAccess||essaySaving)return false;essaySaving=true;try{const ok=await window.NLWPrivateEssay.save(structuredClone(next));if(!ok)return false;essay=structuredClone(next);save();return true}finally{essaySaving=false}}
+window.NLWVanPrivateUpdate=(data,allowed)=>{essayAccess=!!allowed;essay=allowed&&data?structuredClone(data):emptyEssay();essayIndex=0;essayEdit=false;essayMode='read';try{speechSynthesis.cancel()}catch{};render()};
+window.NLWVanProfileUpdate=(summary)=>{state=blank();if(summary?.best&&typeof summary.best==='object')for(const a of areas){const n=summary.best[a.id];if(Number.isFinite(n)&&n>=0&&n<=100){state.best[a.id]=n;state.done[a.id]=n>=80}}render()};
 function essayParse(raw){
  let t=raw.trim().replace(/^\uFEFF/,'');
  if(t.startsWith('"')&&t.endsWith('"'))t=t.slice(1,-1).replace(/""/g,'"');
@@ -450,11 +453,13 @@ function storyMini(){
  const refresh=()=>{renderInfo();renderMini('story');makeNodes()};
  const note=(t)=>essayText('p',t,'vm-note');
  const feedback=essayText('div','','vm-status');feedback.setAttribute('aria-live','polite');
+ if(!essayAccess){wrap.append(note('🔒 Bài văn riêng. Chỉ tài khoản Google Noel được đọc. '+(window.NLWPrivateEssay?.status||'Đăng nhập Google trong mục Tài khoản để mở.')),actionBtn('Tài khoản Google',()=>MK.showAccount(),'primary'));return wrap;}
+ if(!essay.paragraphs.length&&!essayEdit&&window.NLWPrivateEssay.hasLegacy()){wrap.append(note('Có bản La Ngà cũ trên máy này. Chỉ nhập nếu đây là bài của Noel.'),actionBtn('Chuyển bài cũ lên tài khoản riêng',async()=>{if(!confirm('Chuyển bài La Ngà đã lưu trên trình duyệt này vào tài khoản Noel?'))return;const old=window.NLWPrivateEssay.legacy();if(old&&await essaySave(old)){window.NLWPrivateEssay.clearLegacy();refresh()}else feedback.textContent='Chưa lưu được. Bản cũ vẫn được giữ.'},'primary'));}
  if(!essay.paragraphs.length||essayEdit){
-  wrap.append(note('Dùng bản HOÀN THÀNH trong Sheet, giữ nguyên câu chữ. Bài được lưu riêng trên trình duyệt này, không gửi lên GitHub hoặc Firebase.'));
+  wrap.append(note('Dùng bản HOÀN THÀNH trong Sheet, giữ nguyên câu chữ. Bài được lưu trong Firebase riêng tư của Noel, không gửi lên GitHub hoặc hồ sơ phụ huynh.'));
   const input=h('textarea',{rows:'10',placeholder:'Dán tiêu đề và toàn bộ 9 đoạn văn từ ô B20…'});input.style.cssText='width:100%;font:inherit;padding:10px;border:1px solid #a8b68e;border-radius:10px';
   if(essay.paragraphs.length)input.value=[essay.title,...essay.paragraphs].join('\n');
-  const load=actionBtn('Lưu bài và bắt đầu',()=>{try{const next=essayParse(input.value);if(essay.paragraphs.length&&next.paragraphs.join('\n')===essay.paragraphs.join('\n')){essayEdit=false;refresh();return}if(essay.paragraphs.length&&!confirm('Thay bài sẽ đặt lại điểm luyện thuộc. Tiếp tục?'))return;essay=next;essayIndex=0;essayMode='read';essayEdit=false;essaySave();refresh()}catch(e){feedback.textContent=e.message}},'primary');
+  const load=actionBtn('Lưu bài và bắt đầu',async()=>{try{const next=essayParse(input.value);if(essay.paragraphs.length&&next.paragraphs.join('\n')===essay.paragraphs.join('\n')){essayEdit=false;refresh();return}if(essay.paragraphs.length&&!confirm('Thay bài sẽ đặt lại điểm luyện thuộc. Tiếp tục?'))return;if(!await essaySave(next)){feedback.textContent='Chưa lưu được bài. Hãy thử lại.';return}essayIndex=0;essayMode='read';essayEdit=false;refresh()}catch(e){feedback.textContent=e.message}},'primary');
   wrap.append(input,load);if(essay.paragraphs.length)wrap.append(actionBtn('Hủy',()=>{essayEdit=false;refresh()}));wrap.append(feedback);return wrap;
  }
  wrap.append(essayText('h4',essay.title),note('Thuộc '+storyMastery()+'/9 đoạn (từ 95% trở lên khi tự viết lại) · Toàn bài: '+essay.final+'%. Không giới hạn thời gian.'));
@@ -486,7 +491,7 @@ function storyMini(){
   wrap.append(note(essayMode==='final'?'Viết lại toàn bộ 9 đoạn mà không xem mẫu.':'Viết lại đoạn này từ trí nhớ. Không cần giới hạn thời gian.'));
   const input=h('textarea',{rows:essayMode==='final'?'16':'8',placeholder:'Viết từ trí nhớ…',spellcheck:'false',autocomplete:'off'});input.style.cssText='width:100%;font:inherit;padding:10px;border:1px solid #a8b68e;border-radius:10px';
   const compare=h('details');compare.hidden=true;compare.append(essayText('summary','Xem nguyên văn để tự sửa'),source());
-  wrap.append(input,actionBtn('Chấm mức độ ghi nhớ',()=>{if(!input.value.trim()){feedback.textContent='Hãy viết trước khi chấm.';return}const pct=essayScore(src,input.value);if(essayMode==='final')essay.final=Math.max(essay.final,pct);else essay.scores[essayIndex]=Math.max(essay.scores[essayIndex]||0,pct);essaySave();state.done.story=storyMastery()===9&&essay.final>=95;save();renderInfo();makeNodes();feedback.textContent='Độ khớp từ: '+pct+'%. '+(pct>=95?'Đạt mục tiêu ghi nhớ.':'Hãy xem lại các từ hoặc ý còn thiếu rồi thử lại.')+' Điểm này không phải điểm chấm Văn; chưa chấm dấu câu hay bố cục.';compare.hidden=false;},'primary'),compare);
+  wrap.append(input,actionBtn('Chấm mức độ ghi nhớ',async()=>{if(!input.value.trim()){feedback.textContent='Hãy viết trước khi chấm.';return}const pct=essayScore(src,input.value);const next=structuredClone(essay);if(essayMode==='final')next.final=Math.max(next.final,pct);else next.scores[essayIndex]=Math.max(next.scores[essayIndex]||0,pct);if(!await essaySave(next)){feedback.textContent='Chưa lưu được điểm. Hãy thử lại.';return}state.done.story=storyMastery()===9&&essay.final>=95;save();renderInfo();makeNodes();feedback.textContent='Độ khớp từ: '+pct+'%. '+(pct>=95?'Đạt mục tiêu ghi nhớ.':'Hãy xem lại các từ hoặc ý còn thiếu rồi thử lại.')+' Điểm này không phải điểm chấm Văn; chưa chấm dấu câu hay bố cục.';compare.hidden=false;},'primary'),compare);
  }
  wrap.append(feedback,actionBtn('Xem / thay bài gốc',()=>{essayEdit=true;refresh()},'ghost'));
  return wrap;
