@@ -117,6 +117,7 @@ style.textContent=`
 #vanmap .vm-comic-ready button.vm-node,#vanmap .vm-comic-ready .vm-art-controls button{border:2px solid transparent;background:transparent;box-shadow:none}
 #vanmap .vm-comic-ready button.vm-node:hover,#vanmap .vm-comic-ready button.vm-node:focus-visible,#vanmap .vm-comic-ready .vm-art-controls button:hover,#vanmap .vm-comic-ready .vm-art-controls button:focus-visible{outline:3px solid #fff;outline-offset:2px;border-color:#222;background:#fff1}
 #vanmap .vm-comic-ready button.vm-node.selected{border-color:transparent;box-shadow:none}
+#vanmap .vm-comic-ready .vm-art-controls .vm-favourites-art::after{content:'Favourites';position:absolute;left:41.5%;top:20%;width:52%;height:57%;display:flex;align-items:center;justify-content:center;background:linear-gradient(170deg,#d78af8 0%,#ca78f9 37%,#b567fb 100%);color:#171019;font-family:ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;font-size:clamp(8px,2vw,23px);font-weight:900;line-height:1;letter-spacing:-.045em;border-radius:5px;pointer-events:none;white-space:nowrap;text-shadow:0 .5px #171019}
 
 /* Storybook chapter navigation: same map, same mini-game DOM and saved data. */
 #vanmap{overflow-anchor:none}
@@ -153,7 +154,7 @@ const areas=[
  {id:'poetry',name:'Thung lũng thi ca',icon:'🎐',tag:'Thơ · biện pháp tu từ',x:68,y:54,zone:4,desc:'Nhận diện hình ảnh thơ, phép so sánh, nhân hóa và ghép nhịp điệu.'},
  {id:'memory',name:'Thư viện ký ức',icon:'📚',tag:'Tác phẩm · chi tiết',x:45,y:49,zone:1,desc:'Ghi nhớ tác phẩm, nhân vật, từ khóa và mở dần các mảnh ghép kiến thức.'},
  {id:'logic',name:'Thành phố lý lẽ',icon:'🏛️',tag:'Lập luận · cảm thụ',x:24,y:56,zone:5,desc:'Luyện nêu ý kiến, giải thích vì sao và chọn chi tiết hỗ trợ lập luận.'},
- {id:'story',name:'Vương quốc kể chuyện',icon:'🏕️',tag:'Sáng tác · tự luận',x:49,y:78,zone:6,desc:'Ghép cốt truyện, học thuộc bài văn và viết lại trải nghiệm theo mạch hợp lý.'}
+ {id:'story',name:'Vương quốc kể chuyện',icon:'🏕️',tag:'Sáng tác · tự luận',x:49,y:78,zone:6,desc:'Luyện kể chuyện và viết lại trải nghiệm theo mạch hợp lý.'}
 ];
 const edges=[[0,1],[1,2],[1,4],[4,3],[4,5],[4,6]];
 const key='nl_vanmap_v1';
@@ -213,7 +214,7 @@ panel.innerHTML=`
       <div class="vm-book-footer">Language Legends · The Lost Words</div>
     </aside>
   </div>
-  <div class="vm-foot">Ôn HK1: ưu tiên học thuộc La Ngà; luyện đọc hiểu, trắc nghiệm và trả lời ngắn ở sáu vùng còn lại.</div>
+  <div class="vm-foot">Ôn HK1: ưu tiên tự luận; luyện đọc hiểu, trắc nghiệm và trả lời ngắn ở sáu vùng còn lại.</div>
 `;
 host.prepend(panel);host.classList.add('vm-atlas-active');
 const chapterBook=$('.vm-book',panel),chapterMap=$('.vm-map',panel);
@@ -245,7 +246,7 @@ $('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode();makeNodes
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
 $('#vm-writing',panel).onclick=()=>openWritingNotebook();
 $('#vm-boss',panel).onclick=()=>openLegacy(7);
-$('#vm-reset',panel).onclick=async()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài La Ngà và dữ liệu game cũ vẫn được giữ nguyên.')){if(essayAccess&&essay.paragraphs.length&&!await essaySave({...essay,scores:essay.paragraphs.map(()=>0),final:0})){status('Chưa lưu được. Không đặt lại điểm.');return}state=blank();save();render()}};
+$('#vm-reset',panel).onclick=async()=>{if(confirm('Xóa điểm luyện của Văn Map mới? Bài riêng và dữ liệu game cũ vẫn được giữ nguyên.')){if(essayAccess&&essay.paragraphs.length&&!await essaySave({...essay,scores:essay.paragraphs.map(()=>0),final:0})){status('Chưa lưu được. Không đặt lại điểm.');return}state=blank();save();render()}};
 
 function openLegacy(i){
   try{if(window.MKBusy){status('Đang đồng bộ tài khoản, hãy thử lại.');return;}status('Đang mở bài luyện hiện có...'); MK.openQuest?.(i)}
@@ -254,7 +255,7 @@ function openLegacy(i){
 function toggleMode(){
   $('#vm-adventure',panel).classList.toggle('active',mapMode==='adventure');
   $('#vm-exam',panel).classList.toggle('active',mapMode==='exam');
-  status(mapMode==='exam'?'Chế độ ôn thi: La Ngà, đọc hiểu, trắc nghiệm và câu trả lời ngắn theo đề cương HK1.':'Chế độ phiêu lưu: mở rộng từ vựng, diễn đạt và cảm thụ.');
+  status(mapMode==='exam'?'Chế độ ôn thi: tự luận, đọc hiểu, trắc nghiệm và câu trả lời ngắn theo đề cương HK1.':'Chế độ phiêu lưu: mở rộng từ vựng, diễn đạt và cảm thụ.');
   renderMini();
 }
 
@@ -277,7 +278,8 @@ function makeNodes(){
   spot('Cài đặt',95.8,6.6,7,11,()=>{$('.vm-toolbar',panel).scrollIntoView({block:'start'});$('#vm-exam',panel).focus({preventScroll:true})});
   spot('Nhiệm vụ',24.6,93.5,24,12,()=>openChapter(selected));
   spot('Luyện viết',49.4,93.5,24,12,()=>openWritingNotebook());
-  spot('La Ngà',73.6,93.5,24,12,()=>openChapter('story'));
+  spot('Favourites',73.6,93.5,24,12,()=>openChapter('story'));
+  controls.lastElementChild.classList.add('vm-favourites-art');
   return;
  }
  spot('Sổ luyện viết',81.3,6.8,6.5,10,()=>openWritingNotebook());
@@ -295,7 +297,7 @@ function tasksFor(a){
     poetry:[['Nhận diện tu từ','Tìm câu có phép so sánh.'],['Nhận diện tu từ','So sánh, nhân hóa, điệp từ.'],['Ghép nhịp điệu','Tìm nhịp gần đúng của câu thơ.']],
     memory:[['Bingo từ khóa','Đánh dấu khi nghe gợi ý.'],['Lật mảnh ghép','Mở tranh bằng cách trả lời đúng.'],['Thẻ nhân vật','Ghép tác phẩm với nhân vật.']],
     logic:[['Ý kiến của em','Chọn câu có ý kiến và lí do.'],['Chi tiết hỗ trợ','Chọn bằng chứng cho lập luận.'],['Đồng ý / Không đồng ý','Tập bảo vệ quan điểm.']],
-    story:[['Hành trình La Ngà','Luyện thuộc 9 đoạn và toàn bài.'],['Kho từ gợi ý La Ngà','Ôn từ khóa từng đoạn.'],['Viết nhanh 3 câu','Tập viết đoạn ngắn có cảm xúc.']]
+    story:[['Luyện tập','Nội dung cá nhân.']]
   };
   return lib[a.id]||[];
 }
@@ -381,7 +383,7 @@ function vocabMini(){
 function sentenceMini(){
   const wrap=h('div',{class:'vm-mini'});
   wrap.innerHTML=`<h4>⚙️ Ghép câu kể chuyện</h4><div class="vm-note">Sắp xếp ba mảnh để thành câu kể tự nhiên.</div>`;
-  const prompt=h('div',{class:'vm-card'},'1) “Buổi sáng ở La Ngà,” · 2) “em cùng gia đình đi dạo bên hồ” · 3) “trong không khí mát lành.”');
+  const prompt=h('div',{class:'vm-card'},'1) “Buổi sáng ở công viên,” · 2) “em cùng gia đình đi dạo bên hồ” · 3) “trong không khí mát lành.”');
   const input=h('input',{type:'text',placeholder:'Ví dụ: 1-2-3'});
   const btn=actionBtn('Kiểm tra',()=>{const v=input.value.replace(/\s/g,''); if(v==='1-2-3'||v==='123'){reward('sentence',100,'Ghép đúng rồi. Câu kể đủ thời gian, hoạt động và bối cảnh.')} else status('Thử lại theo mạch: hoàn cảnh → hoạt động → cảm giác.');},'primary');
   wrap.append(prompt,input,btn); return wrap;
@@ -411,13 +413,13 @@ function logicMini(){
   const wrap=h('div',{class:'vm-mini'});
   wrap.innerHTML=`<h4>🏛️ Luyện lập luận</h4><div class="vm-note">Chọn câu trả lời có nêu ý kiến <i>và</i> giải thích.</div>`;
   const row=h('div',{class:'vm-row'});
-  ['Em thích chuyến đi La Ngà.','Em thích chuyến đi La Ngà vì em được gần gũi thiên nhiên và thấy tinh thần thoải mái hơn.','La Ngà đẹp.'].forEach((txt,i)=>{const b=h('button',{class:'vm-choice'},txt);b.onclick=()=>{b.classList.add(i===1?'good':'bad'); if(i===1)reward('logic',100,'Đúng rồi. Câu trả lời có ý kiến và lí do hỗ trợ.'); else status('Câu hay hơn cần có “vì...” hoặc cách giải thích rõ ràng.');};row.append(b)});
+  ['Em thích chuyến đi.','Em thích chuyến đi vì em được gần gũi thiên nhiên và thấy tinh thần thoải mái hơn.','Công viên đẹp.'].forEach((txt,i)=>{const b=h('button',{class:'vm-choice'},txt);b.onclick=()=>{b.classList.add(i===1?'good':'bad'); if(i===1)reward('logic',100,'Đúng rồi. Câu trả lời có ý kiến và lí do hỗ trợ.'); else status('Câu hay hơn cần có “vì...” hoặc cách giải thích rõ ràng.');};row.append(b)});
   wrap.append(row); return wrap;
 }
 
 // Personal essay content is imported locally; never bundle a child's work into the public repository.
-let essay={title:'Chuyến du lịch đáng nhớ ở La Ngà',paragraphs:[],scores:[],final:0};
-const emptyEssay=()=>({title:'Chuyến du lịch đáng nhớ ở La Ngà',paragraphs:[],scores:[],final:0});
+let essay={title:'',paragraphs:[],scores:[],final:0};
+const emptyEssay=()=>({title:'',paragraphs:[],scores:[],final:0});
 let essayAccess=false,essaySaving=false;
 let essayGeneration=0;
 let essayIndex=0,essayMode='read',essayDifficulty=20,essayEdit=false;
@@ -429,7 +431,7 @@ function essayParse(raw){
  let t=raw.trim().replace(/^\uFEFF/,'');
  if(t.startsWith('"')&&t.endsWith('"'))t=t.slice(1,-1).replace(/""/g,'"');
  const lines=t.replace(/\r\n?/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
- if(lines.length!==10||!/^Chuyến du lịch đáng nhớ ở La Ngà$/i.test(lines[0]))throw Error('Cần đúng tiêu đề và 9 đoạn văn, mỗi đoạn trên một dòng. Hãy sao chép toàn bộ ô HOÀN THÀNH (B20).');
+ if(lines.length!==10||!lines[0])throw Error('Cần đúng tiêu đề và 9 đoạn văn, mỗi đoạn trên một dòng. Hãy sao chép toàn bộ ô HOÀN THÀNH (B20).');
  return {title:lines[0],paragraphs:lines.slice(1),scores:Array(9).fill(0),final:0};
 }
 function essayWords(t){return (t.normalize('NFC').toLocaleLowerCase('vi').match(/[\p{L}\p{N}]+/gu)||[])}
@@ -444,12 +446,12 @@ function essayScore(source,answer){
 function essayShuffled(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b.length>1&&b.every((x,i)=>x===a[i]))b.push(b.shift());return b}
 function essayText(tag,t,cls){const e=h(tag,cls?{class:cls}:{});e.textContent=t;return e}
 function storyMini(){
- const wrap=h('div',{class:'vm-mini'});wrap.append(essayText('h4','🏕️ Hành trình La Ngà'));
+ const wrap=h('div',{class:'vm-mini'});wrap.append(essayText('h4','Favourites'));
  const refresh=()=>{renderInfo();renderMini('story');makeNodes()};
  const note=(t)=>essayText('p',t,'vm-note');
  const feedback=essayText('div','','vm-status');feedback.setAttribute('aria-live','polite');
- if(!essayAccess){wrap.append(note('🔒 Bài văn riêng. Chỉ tài khoản Google Noel được đọc. '+(window.NLWPrivateEssay?.status||'Đăng nhập Google trong mục Tài khoản để mở.')),actionBtn('Tài khoản Google',()=>MK.showAccount(),'primary'));return wrap;}
- if(!essayEdit&&window.NLWPrivateEssay.hasLegacy()){wrap.append(note('Có bản La Ngà cũ trên máy này. Chỉ nhập nếu đây là bài của Noel.'),actionBtn('Chuyển bài cũ lên tài khoản riêng',async()=>{if(!confirm('Chuyển bài La Ngà đã lưu trên trình duyệt này vào tài khoản Noel?'))return;if(essay.paragraphs.length&&!confirm('Tài khoản đã có bài. Thay bài cloud bằng bản cũ trên máy?'))return;const old=window.NLWPrivateEssay.legacy();if(old&&await essaySave(old)){window.NLWPrivateEssay.clearLegacy();refresh()}else feedback.textContent='Chưa lưu được. Bản cũ vẫn được giữ.'},'primary'));}
+ if(!essayAccess){wrap.append(note('🔒 Nội dung riêng tư. '+(window.NLWPrivateEssay?.status||'Đăng nhập Google trong mục Tài khoản để mở.')),actionBtn('Tài khoản Google',()=>MK.showAccount(),'primary'));return wrap;}
+ if(!essayEdit&&window.NLWPrivateEssay.hasLegacy()){wrap.append(note('Có bản bài riêng cũ trên máy này. Chỉ nhập nếu đây là bài của Noel.'),actionBtn('Chuyển bài cũ lên tài khoản riêng',async()=>{if(!confirm('Chuyển bài riêng đã lưu trên trình duyệt này vào tài khoản Noel?'))return;if(essay.paragraphs.length&&!confirm('Tài khoản đã có bài. Thay bài cloud bằng bản cũ trên máy?'))return;const old=window.NLWPrivateEssay.legacy();if(old&&await essaySave(old)){window.NLWPrivateEssay.clearLegacy();refresh()}else feedback.textContent='Chưa lưu được. Bản cũ vẫn được giữ.'},'primary'));}
  if(!essay.paragraphs.length||essayEdit){
   wrap.append(note('Dùng bản HOÀN THÀNH trong Sheet, giữ nguyên câu chữ. Bài được lưu trong Firebase riêng tư của Noel, không gửi lên GitHub hoặc hồ sơ phụ huynh.'));
   const input=h('textarea',{rows:'10',placeholder:'Dán tiêu đề và toàn bộ 9 đoạn văn từ ô B20…'});input.style.cssText='width:100%;font:inherit;padding:10px;border:1px solid #a8b68e;border-radius:10px';
