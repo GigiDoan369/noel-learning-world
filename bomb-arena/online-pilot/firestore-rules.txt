@@ -1,0 +1,34 @@
+// ADD this match inside the currently DEPLOYED match /databases/{database}/documents.
+// Do NOT replace the existing Firebase rules. Keep all other collections intact.
+// Review and test in Firebase Rules Playground / Emulator before publishing.
+match /bomb_online_pilot/{roomId} {
+  function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+  function member(d) { return request.auth.uid == d.a || request.auth.uid == d.b; }
+  function fresh(d) { return request.time < d.createdAt + duration.value(2, 'h'); }
+  function keys(d) { return d.keys().hasAll(['a','b','step','scoreA','scoreB','last','createdAt','updatedAt']) && d.keys().hasOnly(['a','b','step','scoreA','scoreB','last','createdAt','updatedAt']); }
+  function join(o,n) {
+    return o.b == '' && o.step == 0 && request.auth.uid != o.a
+      && n.b == request.auth.uid
+      && n.diff(o).affectedKeys().hasOnly(['b','updatedAt']);
+  }
+  function answers() { return [7,14,42,7,5,-7,20,16,12,9]; }
+  function point(o,n) { return n.last == answers()[o.step] ? 1 : 0; }
+  function play(o,n) {
+    return o.b != '' && o.step is int && o.step >= 0 && o.step < 10
+      && n.step == o.step + 1 && n.step is int
+      && (n.last == null || n.last is int)
+      && n.diff(o).affectedKeys().hasOnly(['step','scoreA','scoreB','last','updatedAt'])
+      && n.scoreA is int && n.scoreB is int
+      && ((o.step % 2 == 0 && request.auth.uid == o.a && n.scoreA == o.scoreA + point(o,n) && n.scoreB == o.scoreB)
+        || (o.step % 2 == 1 && request.auth.uid == o.b && n.scoreB == o.scoreB + point(o,n) && n.scoreA == o.scoreA));
+  }
+  allow get: if signed() && fresh(resource.data) && (member(resource.data) || resource.data.b == '');
+  allow list, delete: if false;
+  allow create: if signed() && roomId.matches('^[a-f0-9]{32}$') && keys(request.resource.data)
+    && request.resource.data.a == request.auth.uid && request.resource.data.b == ''
+    && request.resource.data.step == 0 && request.resource.data.scoreA == 0 && request.resource.data.scoreB == 0
+    && request.resource.data.last == null && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+  allow update: if signed() && fresh(resource.data) && keys(request.resource.data)
+    && request.resource.data.updatedAt == request.time
+    && (join(resource.data,request.resource.data) || play(resource.data,request.resource.data));
+}
