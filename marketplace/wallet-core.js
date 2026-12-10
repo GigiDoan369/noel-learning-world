@@ -1,0 +1,41 @@
+/* Shared economy v1: milestone rewards; legacy economies untouched. */
+(function(g){
+const worlds=[
+{id:'math',name:'Math Kingdom',collection:'players',ids:['market','river','shop','mine','peak','tower','ice','boss']},
+{id:'history',name:'Ancient Worlds',collection:'players_hg',ids:['time','egypt','asia','med','sea','orbit','core','boss']},
+{id:'literature',name:'Language Legends',collection:'players_lit',ids:['story','compare','grammar','words','poem','image','outline','boss']},
+{id:'science',name:'Atlantis',collection:'players_science',ids:['lab','density','matter','particles','thermal','materials','energy','boss']},
+{id:'ela',name:'Story Detective',collection:'players_ela',ids:['words','inference','craft','fiction','nonfiction','novels','essay','boss']},
+{id:'mutts',name:'Math Mutts',collection:'players_mutts',ids:['tournament','divisibility','money']},
+{id:'cell',name:'Cell Quest',collection:'cq_players',ids:['scope','cell','division','body','forest','chem','boss']},
+{id:'battle',name:'Mathcraft',collection:'players_vn_battle',ids:['0','1','2','3']},
+{id:'food',name:'Food Empire',collection:'players_food_empire',ids:['Decimals · total cost','Ratio · recipe scaling','Percentages · discount','Unit rate · best buy','Geometry · area']}
+];
+const catalog=[
+{id:'explorer',icon:'🧭',name:'Explorer',cost:0,currency:'gems'},
+{id:'wizard',icon:'🧙',name:'Wizard',cost:10,currency:'gems'},
+{id:'elf',icon:'🧝',name:'Elf',cost:15,currency:'gems'},
+{id:'ninja',icon:'🥷',name:'Ninja',cost:30,currency:'gems'},
+{id:'robot',icon:'🤖',name:'Robot',cost:40,currency:'gems'},
+{id:'fox',icon:'🦊',name:'Fox',cost:50,currency:'gems'},
+{id:'dragon',icon:'🐲',name:'Dragon',cost:90,currency:'gems'},
+{id:'detective',icon:'🕵️',name:'Detective',cost:100,currency:'coins'},
+{id:'diver',icon:'🤿',name:'Diver',cost:100,currency:'coins'},
+{id:'hero',icon:'🦸',name:'Superhero',cost:60,currency:'gems'}
+];
+const blank=()=>({version:1,gems:0,coins:0,xp:0,claims:{},owned:['explorer'],equipped:'explorer',rev:0});
+function milestones(w,s){
+ const out=[];if(!s||typeof s!=='object')return out;
+ function add(id,level,boss=false){out.push({key:w.id+':'+id+':'+level,gems:(level===100?5:10)*(boss?2:1),coins:(level===100?25:50)*(boss?2:1),xp:(level===100?25:50)*(boss?2:1)})}
+ for(const id of w.ids){
+  if(w.id==='cell'){if(Array.isArray(s.crystals)&&s.crystals.includes(id))add(id,80,id==='boss');continue;}
+  if(w.id==='battle'){const logs=[...(Array.isArray(s.battleRecords)?s.battleRecords:[]),...(Array.isArray(s.recentBattles)?s.recentBattles:[])];if(logs.some(r=>String(r.stage)===id&&r.won===true&&r.completed>=3&&r.firstTotal>=3))add(id,80);continue;}
+  if(w.id==='food'){const seen=new Set((Array.isArray(s.math)?s.math:[]).filter(r=>r.topic===id&&r.ok===true&&typeof r.prompt==='string').map(r=>r.prompt));if(seen.size>=3)add(id,80);continue;}
+  const n=s.best?.[id];if(typeof n==='number'&&n>=80&&n<=100)add(id,80,id==='boss');if(n===100)add(id,100,id==='boss');
+ }
+ return out;
+}
+function apply(wallet,sources){const n=JSON.parse(JSON.stringify(wallet));for(const {world,state} of sources){for(const m of milestones(world,state)){if(n.claims[m.key]===true)continue;n.claims[m.key]=true;n.gems+=m.gems;n.coins+=m.coins;n.xp+=m.xp;}if(['math','history','literature','science','ela'].includes(world.id)&&Array.isArray(state?.owned)){for(const it of catalog){if(state.owned.includes(it.icon)&&!n.owned.includes(it.id))n.owned.push(it.id)}}}return n;}
+function buy(wallet,id){const it=catalog.find(x=>x.id===id);if(!it)throw Error('Vật phẩm không tồn tại');const n=JSON.parse(JSON.stringify(wallet));if(!n.owned.includes(id)){if(n[it.currency]<it.cost)throw Error('Chưa đủ '+it.currency);n[it.currency]-=it.cost;n.owned.push(id)}n.equipped=id;return n;}
+g.NLWMarketCore={worlds,catalog,blank,milestones,apply,buy};
+})(globalThis);
