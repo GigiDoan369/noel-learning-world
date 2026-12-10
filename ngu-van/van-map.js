@@ -98,6 +98,19 @@ style.textContent=`
 #vanmap dialog details{margin:8px 0;padding:8px;border:1px solid #d9d0b4;border-radius:8px}
 @media(max-width:720px){#vanmap .vm-atlas-stage{min-width:680px}#vanmap .vm-head{padding:8px}#vanmap .vm-panel{padding:12px}#vanmap .vm-atlas-caption{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#vanmap .vm-traveler{transition:none}}
+
+/* Original painted illustration. Invisible semantic buttons follow the existing signs. */
+#vanmap .vm-atlas-stage{aspect-ratio:1672/941;min-width:680px;background:#59745e url('storybook-map.svg?v=1') center/100% 100% no-repeat}
+#vanmap button.vm-node{background:transparent;transform:translate(-50%,-50%);border:2px solid transparent;border-radius:12px;box-shadow:none;padding:0;display:block}
+#vanmap button.vm-node:hover,#vanmap button.vm-node:focus-visible{border:2px solid #ffe5a1;outline:2px solid #755a35;background:#ffefaa18}
+#vanmap button.vm-node.selected{border-color:#e7c16f;background:#ffe6ab12;box-shadow:0 0 8px #c99e51}
+#vanmap button.vm-node.done:after{content:'✓';position:absolute;right:1%;top:-9%;background:#355d46;color:#fff4d4;border:1px solid #f4dfae;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:800}
+#vanmap .vm-map-profile{position:absolute;z-index:3;left:1.1%;top:1.3%;width:17.2%;height:11.5%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#f1dcb0;border:2px solid #987748;border-radius:12px;color:#4e3c25;font:700 clamp(10px,1.65vw,21px) Georgia,serif;text-align:center}
+#vanmap .vm-map-profile small{color:#6d593b;font:600 clamp(9px,1.15vw,13px) system-ui,sans-serif}
+#vanmap .vm-art-controls{position:absolute;inset:0;pointer-events:none;z-index:4}
+#vanmap .vm-art-controls button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:2px solid transparent;background:transparent;border-radius:9px;padding:0}
+#vanmap .vm-art-controls button:hover,#vanmap .vm-art-controls button:focus-visible{border-color:#fce5ae;outline:1px solid #775a33;background:#ffeabc24}
+#vanmap .vm-art-controls button[aria-pressed=true]{border-color:#fce5ae;box-shadow:0 0 7px #c89440}
 `;
 document.head.append(style);
 
@@ -146,8 +159,8 @@ panel.innerHTML=`
   </div>
   <div class="vm-layout">
     <div class="vm-map">
-      <div class="vm-atlas-scroll"><div class="vm-atlas-stage" aria-label="Bản đồ bảy vùng đất"><div id="vm-paths"></div><div id="vm-nodes"></div><span id="vm-traveler" class="vm-traveler" aria-hidden="true">✦</span></div></div>
-      <div class="vm-atlas-caption"><strong>THE KINGDOM OF WORDS</strong><span>Chạm công trình · 7 vùng đất · Không đếm ngược</span></div>
+      <div class="vm-atlas-scroll"><div class="vm-atlas-stage" aria-label="Bản đồ bảy vùng đất"><div id="vm-paths"></div><div id="vm-nodes"></div><div class="vm-map-profile">Language Legends<small>7 vùng đất ngôn từ</small></div><div id="vm-art-controls" class="vm-art-controls"></div></div></div>
+      <div class="vm-atlas-caption"><strong>THE KINGDOM OF WORDS</strong><span>Bấm bảng tên địa điểm để học · Không đếm ngược</span></div>
     </div>
     <aside class="vm-panel">
       <span id="vm-tag" class="vm-badge"></span>
@@ -166,7 +179,7 @@ panel.innerHTML=`
 `;
 host.prepend(panel);host.classList.add('vm-atlas-active');
 
-$('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode()};
+$('#vm-adventure',panel).onclick=()=>{mapMode='adventure';toggleMode();makeNodes()};
 $('#vm-exam',panel).onclick=()=>{mapMode='exam';toggleMode()};
 $('#vm-writing',panel).onclick=()=>openWritingNotebook();
 $('#vm-boss',panel).onclick=()=>openLegacy(7);
@@ -183,18 +196,23 @@ function toggleMode(){
   renderMini();
 }
 
-function makePaths(){/* Paths are drawn in the illustrated atlas. */}
+const paintedLocations={vocab:[13.9,38,12.5,9],sentence:[38.7,41,13,9],detective:[63.3,45,12,9],poetry:[88.2,51.3,14,10],memory:[23.3,69.5,14,10],logic:[56.1,80.4,14.5,10],story:[86.7,79.4,16,11]};
+function makePaths(){/* Existing paths are part of the original illustration. */}
 function makeNodes(){
  const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
- areas.forEach((a,idx)=>{
- const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
- const b=h('button',{class:'vm-node'+(done?' done':'')+(selected===a.id?' selected':''),'aria-pressed':String(selected===a.id),'aria-label':a.name+' · '+a.tag});
- b.style.left=a.x+'%';b.style.top=a.y+'%';
- const label=h('span',{class:'vm-name'}),num=h('small');num.textContent='0'+(idx+1);label.append(num,document.createTextNode(a.name));b.append(label);
- b.onclick=()=>{selected=a.id;render();$('#vm-title',panel).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'})};
- wrap.append(b);
- });
- const a=areaObj(selected),traveler=$('#vm-traveler',panel);traveler.style.left=a.x+'%';traveler.style.top=(a.y+5)+'%';
+ for(const a of areas){
+  const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
+  const b=h('button',{class:'vm-node'+(done?' done':'')+(selected===a.id?' selected':''),'aria-pressed':String(selected===a.id),'aria-label':a.name+' · '+a.tag,title:a.name});
+  const [x,y,w,hh]=paintedLocations[a.id];Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});
+  b.onclick=()=>{selected=a.id;render();$('#vm-title',panel).scrollIntoView({behavior:'auto',block:'start'})};wrap.append(b);
+ }
+ const controls=$('#vm-art-controls',panel);controls.replaceChildren();
+ function spot(name,x,y,w,hh,click,pressed){const b=h('button',{'aria-label':name,title:name});if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});b.onclick=click;controls.append(b);}
+ spot('Sổ luyện viết',81.3,6.8,6.5,10,()=>openWritingNotebook());
+ spot('Thành tích',88.5,6.8,6.5,10,()=>document.getElementById('reportBtn')?.click());
+ spot('Cài đặt',96,6.8,6.5,10,()=>{const t=$('.vm-toolbar',panel);t.scrollIntoView({block:'start'});$('#vm-reset',panel).focus({preventScroll:true})});
+ spot('Adventure Mode',10.7,81.5,16,8,()=>{mapMode='adventure';toggleMode();makeNodes()},mapMode==='adventure');
+ spot('Exam Mode',10.7,88.8,16,8,()=>{mapMode='exam';toggleMode();makeNodes()},mapMode==='exam');
 }
 
 function tasksFor(a){

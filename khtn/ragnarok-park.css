@@ -1,17 +1,13 @@
 /* Illustrated park navigation; existing mission UI remains unchanged. */
-#ragnarokPark[hidden],#legacyPark[hidden],#camera[hidden]{display:none!important}
-.parkModes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
-#parkToggle{background:#334c3d;color:#f2e4b8;border-color:#bd9e64;font-weight:700}
-.parkMap{position:relative;width:100%;aspect-ratio:1672/941;overflow:hidden;background:#314838;isolation:isolate;cursor:pointer;touch-action:manipulation}
+.parkMap{position:relative;width:100%;aspect-ratio:1672/941;overflow:hidden;background:#314838;isolation:isolate;cursor:default;touch-action:manipulation}
 .parkMap>img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 #parkDoors{position:absolute;inset:0;pointer-events:none;z-index:4}
 .parkDoor{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:26px;padding:4px 8px;border-radius:5px;background:#20362aeb;color:#f9e7b9;border:1px solid #d4b87b;box-shadow:0 2px 6px #14261a99;font-size:clamp(9px,1.15vw,13px);font-weight:750}
 .parkDoor:hover,.parkDoor:focus-visible,.parkDoor.selected{background:#5b5838;color:#fff4d6;outline:2px solid #f9e6a2;outline-offset:2px}
 .parkDoor.done{border-color:#e9d589;box-shadow:0 0 0 3px #edd99d66,0 0 18px #f4dc83b0}
 .parkDoor.locked{background:#313d32eb;color:#dfd5b9;border-color:#8a9476}
-#parkAvatar{position:absolute;left:50%;top:58%;width:clamp(22px,3.7%,47px);transform:translate(-50%,-100%);pointer-events:none;z-index:5;filter:drop-shadow(0 1px 1px #29352766)}
-#parkAvatar svg{display:block;width:100%;overflow:visible}#parkAvatar.walking .parkSprite{animation:cqstep .3s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes cqstep{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-2px) rotate(3deg)}}
 .parkHint{padding:10px 13px;color:#f1e5c6;background:#263d34;border-top:1px solid #8d855c66;font-size:13px}
 .parkKey{padding:8px 13px;color:#afc7b7;font-size:11px}
-@media(max-width:680px){.parkDoor{min-height:28px;padding:3px 6px;font-size:10px}.parkDoor .parkName{display:none}.parkDoor .parkNo{font-size:13px}.parkModes button{font-size:12px;padding:6px 8px}.parkMap{aspect-ratio:1672/941}}
-@media(prefers-reduced-motion:reduce){#parkAvatar.walking .parkSprite{animation:none}}
+@media(max-width:680px){.parkDoor{min-height:28px;padding:3px 6px;font-size:10px}.parkDoor .parkName{display:none}.parkDoor .parkNo{font-size:13px}.parkMap{aspect-ratio:1672/941}}
+
+.parkMap.artMissing{display:none}
