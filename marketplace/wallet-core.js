@@ -11,6 +11,7 @@ const worlds=[
 {id:'battle',name:'Mathcraft',collection:'players_vn_battle',ids:['0','1','2','3']},
 {id:'food',name:'Food Empire',collection:'players_food_empire',ids:['Decimals · total cost','Ratio · recipe scaling','Percentages · discount','Unit rate · best buy','Geometry · area']}
 ];
+worlds.push({id:'bomb',name:'Bomb Arena',collection:'players_bomb',ids:['math','science','ela','history','geography','toan','khtn','van','boss'].flatMap(x=>['classic:'+x,'relay:'+x])});
 const catalog=[
 {id:'explorer',icon:'🧭',name:'Explorer',cost:0,currency:'gems'},
 {id:'wizard',icon:'🧙',name:'Wizard',cost:10,currency:'gems'},
@@ -31,7 +32,7 @@ function milestones(w,s){
   if(w.id==='cell'){if(Array.isArray(s.crystals)&&s.crystals.includes(id))add(id,80,id==='boss');continue;}
   if(w.id==='battle'){const logs=[...(Array.isArray(s.battleRecords)?s.battleRecords:[]),...(Array.isArray(s.recentBattles)?s.recentBattles:[])];if(logs.some(r=>String(r.stage)===id&&r.won===true&&r.completed>=3&&r.firstTotal>=3))add(id,80);continue;}
   if(w.id==='food'){const seen=new Set((Array.isArray(s.math)?s.math:[]).filter(r=>r.topic===id&&r.ok===true&&typeof r.prompt==='string').map(r=>r.prompt));if(seen.size>=3)add(id,80);continue;}
-  const n=s.best?.[id];if(typeof n==='number'&&n>=80&&n<=100)add(id,80,id==='boss');if(n===100)add(id,100,id==='boss');
+  const n=s.best?.[id];if(typeof n==='number'&&n>=80&&n<=100)add(id,80,id==='boss'||(w.id==='bomb'&&id.endsWith(':boss')));if(n===100)add(id,100,id==='boss'||(w.id==='bomb'&&id.endsWith(':boss')));
  }
  return out;
 }
