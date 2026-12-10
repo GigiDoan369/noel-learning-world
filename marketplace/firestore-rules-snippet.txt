@@ -26,3 +26,27 @@ match /universal_players/{uid} {
     && request.resource.data.claims.diff(resource.data.claims).removedKeys().size() == 0
     && request.resource.data.claims.diff(resource.data.claims).changedKeys().size() == 0;
 }
+
+  
+// Bomb Arena: private Google account, fixed set of subject/mode best scores.
+match /players_bomb/{uid} {
+  function bombOwner() {
+    return request.auth != null && request.auth.uid == uid
+      && request.auth.token.email_verified == true;
+  }
+  function bombValid() {
+    let d = request.resource.data;
+    let allowed = ['classic:math','classic:science','classic:ela','classic:history','classic:geography','classic:toan','classic:khtn','classic:van','classic:boss','relay:math','relay:science','relay:ela','relay:history','relay:geography','relay:toan','relay:khtn','relay:van','relay:boss'];
+    return d.keys().hasOnly(['state','rev','updatedAt'])
+      && d.keys().hasAll(['state','rev','updatedAt'])
+      && d.state is map && d.state.keys().hasOnly(['best','points'])
+      && d.state.keys().hasAll(['best','points'])
+      && d.state.best is map && d.state.points is map
+      && d.state.best.keys().hasOnly(allowed) && d.state.points.keys().hasOnly(allowed)
+      && d.rev is int && d.rev >= 0 && d.updatedAt == request.time;
+  }
+  allow get: if bombOwner();
+  allow list, delete: if false;
+  allow create: if bombOwner() && bombValid() && request.resource.data.rev == 0;
+  allow update: if bombOwner() && bombValid() && request.resource.data.rev == resource.data.rev + 1;
+}
