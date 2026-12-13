@@ -164,6 +164,14 @@ style.textContent=`
 #vanmap:has(.vm-book:not([hidden])) .vm-head,#vanmap:has(.vm-book:not([hidden])) .vm-toolbar,#vanmap:has(.vm-book:not([hidden])) .vm-foot{display:none}
 @media(max-width:720px){#vanmap .vm-atlas-stage,#vanmap .vm-atlas-stage.vm-comic-ready{min-width:0}#vanmap .vm-atlas-caption{padding:8px 4px}#vanmap .vm-atlas-caption span{font-size:11px}#vanmap .vm-comic-ready .vm-art-controls .vm-favourites-art::after{font-size:clamp(5px,1.55vw,11px)}#vanmap .vm-head h2{font-size:24px}#vanmap .vm-map{box-shadow:3px 3px #252525}}
 `;
+style.textContent+=`
+#vanmap .vm-crystal-route{position:relative;z-index:4;padding:12px;background:#fffdf6;border-top:3px solid #252525;color:#252525}
+#vanmap .vm-crystal-route p{margin:5px 0 9px;color:#413b32;font-size:13px}
+#vanmap .vm-crystal-buttons{display:flex;flex-wrap:wrap;gap:7px}
+#vanmap .vm-crystal-route button{min-height:42px;border:2px solid #252525;border-radius:5px;background:#fffdf6;color:#252525;padding:7px 10px;font-size:13px;box-shadow:2px 2px #252525}
+#vanmap .vm-crystal-route button.vm-outline-link,#vanmap .vm-crystal-route button.vm-boss-ready{background:#f4d642}
+#vanmap .vm-crystal-route button.vm-crystal-done{background:#e0efd9}
+`;
 document.head.append(style);
 
 const areas=[
@@ -213,6 +221,7 @@ panel.innerHTML=`
     <div class="vm-map">
       <div class="vm-atlas-scroll"><div class="vm-atlas-stage" aria-label="Bản đồ bảy vùng đất"><div id="vm-paths"></div><div id="vm-nodes"></div><div class="vm-map-profile">Language Legends<small>7 vùng đất ngôn từ</small></div><div id="vm-art-controls" class="vm-art-controls"></div></div></div>
       <div class="vm-atlas-caption"><strong>THE KINGDOM OF WORDS</strong><span>Bấm bảng tên địa điểm để học · Không đếm ngược</span></div>
+      <section class="vm-crystal-route" aria-label="Đường đến Boss"><strong id="vm-crystal-count"></strong><p id="vm-crystal-hint"></p><div id="vm-crystal-buttons" class="vm-crystal-buttons"></div></section>
     </div>
     <aside class="vm-panel vm-book" hidden aria-labelledby="vm-title">
       <div class="vm-book-nav"><button id="vm-book-back" type="button">← Về bản đồ</button><span id="vm-chapter-number" class="vm-chapter-number"></span></div>
@@ -283,7 +292,16 @@ const paintedLocations={vocab:[13.9,38,12.5,9],sentence:[38.7,41,13,9],detective
 const comicLocations={vocab:[9.3,44.8,12,12],sentence:[33.1,44.4,11.5,11.5],detective:[62.9,45.1,10.3,11.2],poetry:[90.7,47.3,14,12.1],memory:[17.2,78.2,12.6,11],logic:[53.3,77.6,12.5,11.3],story:[83.7,78.1,15.1,12]};
 let comicReady=false;
 function makePaths(){/* Existing paths are part of the original illustration. */}
+function renderCrystalRoute(){
+ const zones=MK.zones.slice(0,7),best=MK.get().best||{},missing=zones.filter(z=>(best[z[0]]||0)<80);
+ $('#vm-crystal-count',panel).textContent='💎 Đường đến Boss · '+(7-missing.length)+'/7 pha lê';
+ $('#vm-crystal-hint',panel).textContent=missing.length?'Còn thiếu: '+missing.map(z=>z[1]).join(', ')+'. Bấm nhiệm vụ bên dưới và đạt ít nhất 80%.':'Đủ 7 pha lê! Có thể vào Boss Văn Chương.';
+ const wrap=$('#vm-crystal-buttons',panel);wrap.replaceChildren();
+ zones.forEach((z,i)=>{const done=(best[z[0]]||0)>=80;const b=actionBtn((done?'✓ ':z[2]+' ')+z[1]+' · '+(best[z[0]]||0)+'%',()=>openLegacy(i),(done?'vm-crystal-done ':'')+(z[0]==='outline'?'vm-outline-link':''));wrap.append(b)});
+ wrap.append(actionBtn(missing.length?'🔒 Boss Văn Chương':'🐉 Boss Văn Chương',()=>{if(missing.length){alert('Còn thiếu: '+missing.map(z=>z[1]).join(', '));return}openLegacy(7)},missing.length?'':'vm-boss-ready'));
+}
 function makeNodes(){
+ renderCrystalRoute();
  const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
  for(const a of areas){
   const done=a.id==='story'?(storyMastery()===9&&essay.final>=85):(zoneReady(a.zone)||state.done[a.id]);
@@ -332,7 +350,7 @@ function renderInfo(){
   const list=$('#vm-list',panel);list.replaceChildren();list.hidden=story;
   $('.vm-quest > .vm-note',panel).hidden=story;
   const actions=$('#vm-actions',panel);actions.replaceChildren();
-  if(story){actions.append(actionBtn('Luyện tập',()=>runMini(a.id,0),'primary'));return;}
+  if(story){actions.append(actionBtn('Luyện tập',()=>runMini(a.id,0),'primary'),actionBtn('📚 Tháp Dàn Ý · '+zoneScore(6)+'%',()=>openLegacy(6),'ghost'));return;}
   const z=zoneScore(a.zone);
   actions.append(actionBtn(`Mở bài luyện cũ (${z||0}%)`,()=>openLegacy(a.zone),'ghost'));
 }
@@ -537,6 +555,8 @@ function openWritingNotebook(){
 }
 
 render();
+const crystalHud=document.getElementById('hud');
+if(crystalHud)new MutationObserver(()=>{if(!host.classList.contains('hidden')){renderCrystalRoute();}}).observe(crystalHud,{childList:true,subtree:true});
 const comicImage=new Image();
 comicImage.onload=()=>{comicReady=true;$('.vm-atlas-stage',panel).classList.add('vm-comic-ready');$('.vm-atlas-caption strong',panel).textContent='Chọn vùng đất để bắt đầu';makeNodes();};
 comicImage.src='noel-comic-map.png';
