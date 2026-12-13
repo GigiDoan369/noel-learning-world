@@ -191,7 +191,7 @@ function h(tag,attrs={},html=''){const el=document.createElement(tag);for(const 
 function status(msg){$('#vm-status').textContent=msg}
 function zoneScore(i){try{const s=MK.get();const z=MK.zones?.[i];return z?(s.best?.[z[0]]||0):0}catch{return 0}}
 function zoneReady(i){return zoneScore(i)>=80}
-function storyMastery(){return essay.scores.filter(n=>n>=95).length}
+function storyMastery(){return essay.scores.filter(n=>n>=85).length}
 function areaObj(id){return areas.find(a=>a.id===id)||areas[0]}
 
 const panel=h('section',{id:'vanmap'});
@@ -286,7 +286,7 @@ function makePaths(){/* Existing paths are part of the original illustration. */
 function makeNodes(){
  const wrap=$('#vm-nodes',panel);wrap.replaceChildren();
  for(const a of areas){
-  const done=a.id==='story'?(storyMastery()===9&&essay.final>=95):(zoneReady(a.zone)||state.done[a.id]);
+  const done=a.id==='story'?(storyMastery()===9&&essay.final>=85):(zoneReady(a.zone)||state.done[a.id]);
   const b=h('button',{class:'vm-node'+(done?' done':'')+(selected===a.id?' selected':''),'aria-pressed':String(selected===a.id),'aria-label':a.name+' · '+a.tag,title:a.name});
   const [x,y,w,hh]=(comicReady?comicLocations:paintedLocations)[a.id];Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:hh+'%'});
   b.onclick=()=>openChapter(a.id);wrap.append(b);
@@ -479,12 +479,12 @@ function storyMini(){
   const load=actionBtn('Lưu bài và bắt đầu',async()=>{try{const next=essayParse(input.value);if(essay.paragraphs.length&&next.paragraphs.join('\n')===essay.paragraphs.join('\n')){essayEdit=false;refresh();return}if(essay.paragraphs.length&&!confirm('Thay bài sẽ đặt lại điểm luyện thuộc. Tiếp tục?'))return;if(!await essaySave(next)){feedback.textContent='Chưa lưu được bài. Hãy thử lại.';return}essayIndex=0;essayMode='read';essayEdit=false;refresh()}catch(e){feedback.textContent=e.message}},'primary');
   wrap.append(input,load);if(essay.paragraphs.length)wrap.append(actionBtn('Hủy',()=>{essayEdit=false;refresh()}));wrap.append(feedback);return wrap;
  }
- wrap.append(essayText('h4',essay.title),note('Thuộc '+storyMastery()+'/9 đoạn (từ 95% trở lên khi tự viết lại) · Toàn bài: '+essay.final+'%. Không giới hạn thời gian.'));
+ wrap.append(essayText('h4',essay.title),note('Thuộc '+storyMastery()+'/9 đoạn (từ 85% trở lên khi tự viết lại) · Toàn bài: '+essay.final+'%. Không giới hạn thời gian.'));
  const tabs=h('div',{class:'vm-row'});
  [['read','Đọc'],['order','Ghép câu'],['cloze','Điền khuyết'],['recall','Tự viết'],['final','Boss toàn bài']].forEach(([id,label])=>tabs.append(actionBtn(label,()=>{essayMode=id;refresh()},essayMode===id?'primary':'ghost')));
  wrap.append(tabs);
  if(essayMode!=='final'){
-  const choices=h('div',{class:'vm-row'});essay.paragraphs.forEach((_,i)=>choices.append(actionBtn((i+1)+(essay.scores[i]>=95?' ✓':''),()=>{essayIndex=i;refresh()},essayIndex===i?'primary':'ghost')));wrap.append(choices,essayText('h4',(essayIndex+1)+'. '+(essayLabels[essayIndex]||'Đoạn văn')));
+  const choices=h('div',{class:'vm-row'});essay.paragraphs.forEach((_,i)=>choices.append(actionBtn((i+1)+(essay.scores[i]>=85?' ✓':''),()=>{essayIndex=i;refresh()},essayIndex===i?'primary':'ghost')));wrap.append(choices,essayText('h4',(essayIndex+1)+'. '+(essayLabels[essayIndex]||'Đoạn văn')));
  }
  const src=essayMode==='final'?essay.paragraphs.join('\n\n'):essay.paragraphs[essayIndex];
  const source=()=>{const p=essayText('div',src,'vm-card');p.style.whiteSpace='pre-wrap';p.style.lineHeight='1.65';return p};
@@ -508,7 +508,7 @@ function storyMini(){
   wrap.append(note(essayMode==='final'?'Viết lại toàn bộ 9 đoạn mà không xem mẫu.':'Viết lại đoạn này từ trí nhớ. Không cần giới hạn thời gian.'));
   const input=h('textarea',{rows:essayMode==='final'?'16':'8',placeholder:'Viết từ trí nhớ…',spellcheck:'false',autocomplete:'off'});input.style.cssText='width:100%;font:inherit;padding:10px;border:1px solid #a8b68e;border-radius:10px';
   const compare=h('details');compare.hidden=true;compare.append(essayText('summary','Xem nguyên văn để tự sửa'),source());
-  wrap.append(input,actionBtn('Chấm mức độ ghi nhớ',async()=>{if(!input.value.trim()){feedback.textContent='Hãy viết trước khi chấm.';return}const pct=essayScore(src,input.value);const next=structuredClone(essay);if(essayMode==='final')next.final=Math.max(next.final,pct);else next.scores[essayIndex]=Math.max(next.scores[essayIndex]||0,pct);if(!await essaySave(next)){feedback.textContent='Chưa lưu được điểm. Hãy thử lại.';return}state.done.story=storyMastery()===9&&essay.final>=95;save();renderInfo();makeNodes();feedback.textContent='Độ khớp từ: '+pct+'%. '+(pct>=95?'Đạt mục tiêu ghi nhớ.':'Hãy xem lại các từ hoặc ý còn thiếu rồi thử lại.')+' Điểm này không phải điểm chấm Văn; chưa chấm dấu câu hay bố cục.';compare.hidden=false;},'primary'),compare);
+  wrap.append(input,actionBtn('Chấm mức độ ghi nhớ',async()=>{if(!input.value.trim()){feedback.textContent='Hãy viết trước khi chấm.';return}const pct=essayScore(src,input.value);const next=structuredClone(essay);if(essayMode==='final')next.final=Math.max(next.final,pct);else next.scores[essayIndex]=Math.max(next.scores[essayIndex]||0,pct);if(!await essaySave(next)){feedback.textContent='Chưa lưu được điểm. Hãy thử lại.';return}state.done.story=storyMastery()===9&&essay.final>=85;save();renderInfo();makeNodes();feedback.textContent='Độ khớp từ: '+pct+'%. '+(pct>=85?'Đạt mục tiêu ghi nhớ.':'Hãy xem lại các từ hoặc ý còn thiếu rồi thử lại.')+' Điểm này không phải điểm chấm Văn; chưa chấm dấu câu hay bố cục.';compare.hidden=false;},'primary'),compare);
  }
  wrap.append(feedback,actionBtn('Xem / thay bài gốc',()=>{essayEdit=true;refresh()},'ghost'));
  return wrap;
