@@ -2,7 +2,7 @@
 KHTN 6 · Vietnamese · Noel Learning World. No build step. Serve the `khtn/` folder on GitHub Pages. Uses native WebGL, with Canvas 3D projected meshes as fallback. Firebase is optional for play, required for online leaderboard/Google. See installation instructions in package root.
 
 ## Source and scope
-Original practice based on four KHTN 6 revision papers in https://drive.google.com/drive/folders/1dnNFrEvPVS26ZnByNjEkFoGyoaTTwKsp (IMG_7069–7076; personal/schoolwork images not distributed). `questions.js` stores topic-level source mapping. Missing figure questions and ambiguous original question numbering are not reproduced. Models are illustrative and simplified, not scale models. Organelles beyond core lesson (e.g. ER and Golgi) are marked enrichment.
+Original practice based on four KHTN 6 revision papers (the source papers and student work are held privately). `questions.js` stores topic-level source mapping. Missing figure questions and ambiguous original question numbering are not reproduced. Models are illustrative and simplified, not scale models. Organelles beyond core lesson (e.g. ER and Golgi) are marked enrichment.
 
 ## Microscopy external reference links
 - Living cells of onion epidermis (33605021164).jpg — Berkshire Community College Bioscience Image Library, Wikimedia Commons, CC0; magnification 120× recorded by source: https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg
