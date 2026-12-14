@@ -38,7 +38,7 @@ function cover(){document.body.classList.add('mm-cover-view');clearRank();stopWo
  const positions=[['tournament',45,37.8,53.3,15.7],['divisibility',45,54.7,53.3,14.9],['money',45,70.8,53.3,15.4]];
  for(const [id,x,y,w,h] of positions){const q=quests.find(v=>v.id===id);if(!q)continue;const b=btn('',()=>openCoverEpisode(q),menu,'mm-cover-hotspot');b.setAttribute('aria-label','Episode '+episodeNumber(q)+': '+episodeName(q)+' · '+englishTitles[id]);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})}
  const more=btn('',()=>{map();window.scrollTo({top:0,behavior:'instant'})},menu,'mm-cover-hotspot');more.setAttribute('aria-label','Xem tất cả Episode');Object.assign(more.style,{left:'57.4%',top:'88.8%',width:'29.5%',height:'7.2%'});
- const mobile=make('div',undefined,c,'mm-cover-mobile');for(const q of quests.slice(0,3)){btn('EP '+episodeNumber(q)+' · '+episodeName(q),()=>openCoverEpisode(q),mobile,'mm-mobile-episode')}
+ const mathlionaire=make('a','♛ Mathlionaire',c,'mm-mathlionaire');mathlionaire.href='./mathlionaire.html';
  const row=make('div',undefined,c,'mm-cover-links');btn('📚 Tất cả Episode / Hồ sơ',()=>{map();window.scrollTo({top:0,behavior:'instant'})},row);
  if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>openCoverEpisode(q),row,'primary')}
  hud()}
