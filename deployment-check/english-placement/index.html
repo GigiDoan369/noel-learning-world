@@ -195,5 +195,6 @@ if (latest) {
   showResult(result);
 }
 function showResult(result) {
+const {level, tiers, skills} = result;
 app.innerHTML='<h1>Placement result: '+esc(level)+'</h1><p>Provisional reading and use-of-English estimate. Not a certified CEFR level. Writing awaits review.</p><section>'+Object.entries(tiers).map(([k,v])=>'<p>'+k+' · '+v.c+'/'+v.n+'</p>').join('')+'</section><section><h2>Skill profile</h2>'+Object.entries(skills).map(([k,v])=>'<p>'+k+' · '+v.c+'/'+v.n+'</p>').join('')+'</section><nav><button id="export">Export report</button><a href="../math-rabbit-hole/">Enter Rabbit Hole →</a><button id="return-home">Back</button></nav>';document.getElementById('return-home').onclick=start;document.getElementById('export').onclick=()=>{let b=new Blob([JSON.stringify(result,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='english-placement.json';a.click();URL.revokeObjectURL(u)}}start();
 </script></html>
