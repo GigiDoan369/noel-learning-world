@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Dashboard · Noel Learning World</title>
+<style>
+  :root{color-scheme:light;color:#382414;background:#f5e4c5;font:17px/1.55 Georgia,serif}
+  *{box-sizing:border-box} body{margin:0} main{max-width:64rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+  header h1{margin:.4rem 0} a{color:#65341d;text-underline-offset:.2em}
+  a,button,select,summary{touch-action:manipulation}
+  button,select{font:inherit;border:1px solid #92643d;border-radius:.6rem;padding:.5rem .8rem;min-height:44px;background:#fff8ec;color:inherit}
+  button,summary{cursor:pointer} :focus-visible{outline:3px solid #865616;outline-offset:3px}
+  .zone,details{border:1px solid #bd9666;border-radius:.8rem;padding:1rem;margin:.8rem 0;background:#fff8ec;overflow-wrap:anywhere}
+  .zone{background:#ffe5a4;border-color:#92643d} .zone h2{margin-top:0}
+  .split{display:grid;gap:1rem} @media(min-width:48rem){.split{grid-template-columns:1fr 1fr}}
+  summary{font-weight:bold;min-height:44px;display:list-item;align-content:center}
+  ul{padding-inline-start:1.35rem} li+li{margin-top:.5rem} #notice{min-height:1.55em}
+</style>
+<main>
+  <header>
+    <a href="./">← Noel Learning World</a>
+    <h1>Learning Dashboard</h1>
+    <p>Điểm thi, tiến độ học và bài cần ôn.</p>
+    <button id="signin" hidden>Đăng nhập Google</button>
+    <button id="refresh" hidden>Làm mới</button>
+    <p id="notice" role="status">Đang kiểm tra tài khoản…</p>
+  </header>
+  <section class="zone"><h2>Focus Zone</h2><div id="focus">Đang chờ dữ liệu.</div></section>
+  <div class="split">
+    <section><h2>Kết quả gần đây</h2><div id="recent"></div></section>
+    <section><h2>Lịch sử học tập</h2>
+      <label for="period">Khoảng thời gian</label>
+      <select id="period"><option value="day">Hôm nay</option><option selected value="week">Tuần này</option><option value="month">Tháng này</option></select>
+      <div id="activity"></div>
+    </section>
+  </div>
+  <section><h2>Các môn học</h2><div id="subjects"></div></section>
+</main>
+<script type="module" src="./learning-dashboard.js"></script>
+</html>
