@@ -180,10 +180,10 @@ export function mountEnglishAccount(container, recordIds, callbacks) {
         callbacks.record(id, value);
         if (waiting.delete(id) && waiting.size === 0) notice('Signed in as ' + user.email + ' · cloud connected');
       }, () => {
-        if (token === generation) notice('Cloud progress is unavailable. Try again when connected.');
+        if (token === generation) { notice('Cloud progress is unavailable. Try again when connected.'); callbacks.unavailable?.(id); }
       }));
-    }, () => notice('Google sign-in is unavailable. Guest play is available.'));
-  })().catch(() => { button.disabled = true; notice('Google sign-in is unavailable. Guest play is available.'); });
+    }, () => { notice('Google sign-in is unavailable.'); callbacks.unavailable?.('account'); });
+  })().catch(() => { button.disabled = true; notice('Google sign-in is unavailable.'); callbacks.unavailable?.('account'); });
 
   return { get uid() { return user?.uid || null; }, get store() { return store; }, notice };
 }

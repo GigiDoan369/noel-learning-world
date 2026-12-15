@@ -39,7 +39,8 @@ body.comic-cover .rh-spot:hover,body.comic-cover .rh-spot:focus-visible{outline:
 body.comic-cover .rh-spot[aria-pressed=true]{outline:3px solid #252525;outline-offset:1px;background:#fff1}
 body.comic-cover .rh-menu-help{text-align:center;font-size:13px;color:#49392a;margin:8px 0}
 @media(max-width:600px) and (orientation:portrait){body.comic-cover .rh-comic-menu{border-width:1px;border-radius:5px;box-shadow:2px 2px #252525}body.comic-cover .rh-spot{border-radius:5px}body.comic-cover .rh-spot[aria-pressed=true]{outline-width:2px;outline-offset:0}}
-</style></head><body><main><header><a href="../">← Learning World</a><a href="../marketplace/">Grand Marketplace</a></header><div id="app"></div></main><script type="module">
+ .rh-account{position:relative;margin-left:auto;flex:none}.rh-account summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border:1px solid currentColor;border-radius:50%;font-size:19px}.rh-account summary::-webkit-details-marker{display:none}.rh-account .actions{position:absolute;right:0;top:100%;z-index:20;width:min(260px,80vw);padding:12px;display:grid;gap:8px;background:var(--panel);color:var(--gold);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px #0004}.rh-account:not([open]) .actions{display:none}.rh-account small{color:inherit;overflow-wrap:anywhere}.rh-account .actions button{min-height:36px;padding:6px}.rh-wait{text-align:center;min-height:100px;padding:20px}.rh-menu-notice{text-align:center;font-size:13px;min-height:1.5em}
+</style><link rel="preload" as="image" href="rabbit-hole-menu.webp?v=noel2030"></head><body class="comic-cover"><main><header><a href="../">← Learning World</a><a href="../marketplace/">Grand Marketplace</a></header><div id="app"><section class="rh-wait" role="status">Checking your learning progress…</section></div></main><script type="module">
 import { mountEnglishAccount, placementLevel, readEnglishLocal, writeEnglishLocal } from '../english-sync.js';
 
 'use strict';
@@ -51,11 +52,21 @@ const prizes=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,25000
 const $=id=>document.getElementById(id), app=$('app'), clamp=n=>Math.max(0,Math.min(3,n)), money=n=>'$'+n.toLocaleString('en-US');
 const key='nlw.englishRabbitHole.v1';
 const placementKey='nlw.englishPlacement.v1';
-let uid=null, placement=readEnglishLocal(placementKey,null), saved=readEnglishLocal(key,{});
+let uid=null, placement=null, saved={}, accountReady=false, placementReady=false, accountFailed=false, placementFailed=false;
+const readyModes=new Set();
+const failedModes=new Set();
+const cacheKey='nlw.rabbitVerifiedRecords.v1';
 let roundStarted=0, roundId, roundOwner, roundStore, finished=false;
 const accountBar=document.createElement('div');
 accountBar.className='actions';
-document.querySelector('#app').before(accountBar);
+const accountMenu=document.createElement('details');
+accountMenu.className='rh-account';
+const accountIcon=document.createElement('summary');
+accountIcon.textContent='👤';
+accountIcon.setAttribute('aria-label','Google account and sync status');
+accountIcon.title='Account';
+accountMenu.append(accountIcon,accountBar);
+document.querySelector('header').append(accountMenu);
 async function sendPending(engine,owner){
   const pendingKey='nlw.englishRoundQueue.v1';
   for(const [id,entry] of Object.entries(readEnglishLocal(pendingKey,{},owner))){
@@ -76,27 +87,46 @@ window.addEventListener('online',()=>{if(sync.store)sendPending(sync.store,uid)}
 const sync=mountEnglishAccount(accountBar,['placement','rabbit','million'],{
   canSignOut:()=>!mode || finished,
   account(next){
-    if(uid===next)return;
+    if(accountReady && uid===next)return;
     uid=next;
+    accountReady=true;accountFailed=false;placementFailed=false;
+    readyModes.clear();failedModes.clear();
+    const cached=uid?readEnglishLocal(cacheKey,{},uid):{};
+    placement=uid?(cached.placement?.value||null):readEnglishLocal(placementKey,null);
     saved=uid?{}:readEnglishLocal(key,{});
-    placement=uid?null:readEnglishLocal(placementKey,null);
+    placementReady=!uid||Object.prototype.hasOwnProperty.call(cached,'placement');
+    for(const id of ['rabbit','million'])if(Object.prototype.hasOwnProperty.call(cached,id)){
+      readyModes.add(id);if(cached[id]?.value)saved[id]=cached[id].value;
+    }
     mode='';
     home();
   },
   record(id,record){
-    if(id==='placement') placement=record?.value || null;
-    else if(record) saved[id]=record.value;
-    if(!mode) home();
+    const beforeReady=placementReady,beforeLevel=placement?.level||null;
+    if(uid){
+      const cache=readEnglishLocal(cacheKey,{},uid);
+      cache[id]={value:record?.value||null};
+      writeEnglishLocal(cacheKey,cache,uid);
+    }
+    if(id==='placement'){placement=record?.value||null;placementReady=true;placementFailed=false;}
+    else{readyModes.add(id);failedModes.delete(id);if(record?.value)saved[id]=record.value;else delete saved[id];}
+    if(!mode && id==='placement' && (!beforeReady||beforeLevel!==(placement?.level||null)))home();
     if(id==='placement' && sync.store) sendPending(sync.store,uid);
+  },
+  unavailable(id){
+    if(id==='account'){accountFailed=true;if(!mode)home();}
+    else if(id==='placement'&&!placementReady){placementFailed=true;if(!mode)home();}
+    else failedModes.add(id);
   },
 });
 let mode='',level=0,turn=0,correct=0,items=[],seen=new Set(),current=null,answered=false,hidden=[],used={},assisted=false,swapped=false,earned=0,highest=0;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function home(){mode='';if (placementLevel(placement) === null){document.body.className='comic-cover';app.innerHTML='<section class="hero"><h1>Rabbit Hole</h1><p>'+(placement ? 'Hop Hop and Dig Dig start at B1. Review A1–A2 foundations before trying these chapters.' : 'Complete your English Placement Quest before beginning Hop Hop or Dig Dig.')+'</p><p><a href="../english-placement/">English Placement Quest →</a></p></section>';return}mode='';document.body.className='comic-cover';app.innerHTML='<section class="hero comic-intro"><p class="label">NOEL LEARNING WORLD · ADVANCED ENGLISH</p><h1>Rabbit Hole</h1><p class="muted">B1 · B2 · C1 · C2</p></section><section class="level-picker"><label for="level-start">Starting level</label><select id="level-start"><option value="auto">Continue / adaptive</option><option value="0">B1</option><option value="1">B2</option><option value="2">C1</option><option value="3">C2</option></select></section><div class="choices comic-choices"><article class="chapter"><button class="mode comic-enter" data-start="rabbit" aria-label="Hop Hop to the Moon"><span class="adventure-art moon"><span class="space-icon" aria-hidden="true">🐇 🌙</span><strong>Hop Hop<br>to the Moon</strong><small>USE OF ENGLISH</small></span><span class="mode-copy">Hop aboard! ➜</span></button><div class="chapter-caption"><b>ENGLISH</b><span>Vocabulary, collocations & grammar</span></div></article><article class="chapter"><button class="mode comic-enter" data-start="million" aria-label="Dig Dig into the Earth"><span class="adventure-art earth"><span class="space-icon" aria-hidden="true">🐇 💎</span><strong>Dig Dig<br>into the Earth</strong><small>GRAMMAR</small></span><span class="mode-copy">Start digging! ➜</span></button><div class="chapter-caption"><b>GRAMMAR</b><span>Dig through the prize ladder</span></div></article></div>';const fallback=document.createElement('div');fallback.className='rh-fallback';while(app.firstChild)fallback.appendChild(app.firstChild);app.append(fallback);app.insertAdjacentHTML('afterbegin',"<section class=\"rh-comic-menu\" id=\"rh-comic-menu\" hidden aria-label=\"Rabbit Hole illustrated adventure menu\"><img id=\"rh-menu-art\" src=\"rabbit-hole-menu.webp?v=noel2030\" width=\"1536\" height=\"1024\" alt=\"Noel 2030 Learning World: Rabbit Hole, Hop Hop to the Moon and Dig Dig into the Earth\"><button class=\"rh-spot\" data-start=\"rabbit\" aria-label=\"Hop Hop to the Moon\" style=\"left:1.2%;top:30%;width:48%;height:55%\"></button><button class=\"rh-spot\" data-start=\"million\" aria-label=\"Dig Dig into the Earth\" style=\"left:50%;top:30%;width:48.6%;height:55%\"></button><button class=\"rh-spot\" data-level=\"0\" aria-label=\"Start at B1\" aria-pressed=\"false\" style=\"left:51%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" data-level=\"1\" aria-label=\"Start at B2\" aria-pressed=\"false\" style=\"left:56.980000000000004%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" data-level=\"2\" aria-label=\"Start at C1\" aria-pressed=\"false\" style=\"left:62.96%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" data-level=\"3\" aria-label=\"Start at C2\" aria-pressed=\"false\" style=\"left:68.94%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" id=\"rh-enter\" aria-label=\"Enter the Rabbit Hole: choose an adventure\" style=\"left:28%;top:87.4%;width:44%;height:10%\"></button></section><p class=\"rh-menu-help\" id=\"rh-menu-help\" hidden aria-live=\"polite\">Tap either adventure to begin.</p>");let chosen='auto';app.querySelector('.level-picker')?.remove();const art=$('rh-menu-art'),menu=$('rh-comic-menu'),help=$('rh-menu-help');function showArt(){if(!art.naturalWidth)return;menu.hidden=false;fallback.hidden=true;help.hidden=false}art.onload=showArt;if(art.complete)showArt();art.onerror=()=>{menu.hidden=true;fallback.hidden=false;help.hidden=true};app.querySelectorAll('[data-level]').forEach(b=>b.disabled=true);app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.level?'auto':b.dataset.level;app.querySelectorAll('[data-level]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.level===chosen)));help.textContent=chosen==='auto'?'Adaptive starting level. Choose an adventure.':'Starting at '+levels[Number(chosen)]+'. Choose an adventure.'});$('rh-enter').onclick=()=>{help.textContent='Choose Hop Hop to the Moon or Dig Dig into the Earth.';menu.querySelector('[data-start="rabbit"]').focus({preventScroll:true})};app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>start(b.dataset.start,chosen));app.insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center">Placement: '+esc(placement.level)+' · adaptive practice <a href="../english-placement/">Retake placement</a></p>');window.scrollTo(0,0)}
+function home(){mode='';document.body.className='comic-cover';if(!accountReady||!placementReady){app.innerHTML='<section class="rh-wait" role="status">'+(accountFailed||placementFailed?'Account or placement is unavailable. Please reconnect and reload.':'Checking your learning progress…')+'</section>';return}if (placementLevel(placement) === null){document.body.className='comic-cover';app.innerHTML='<section class="hero"><h1>Rabbit Hole</h1><p>'+(placement ? 'Hop Hop and Dig Dig start at B1. Review A1–A2 foundations before trying these chapters.' : 'Complete your English Placement Quest before beginning Hop Hop or Dig Dig.')+'</p><p><a href="../english-placement/">English Placement Quest →</a></p></section>';return}mode='';document.body.className='comic-cover';app.innerHTML='<section class="hero comic-intro"><p class="label">NOEL LEARNING WORLD · ADVANCED ENGLISH</p><h1>Rabbit Hole</h1><p class="muted">B1 · B2 · C1 · C2</p></section><section class="level-picker"><label for="level-start">Starting level</label><select id="level-start"><option value="auto">Continue / adaptive</option><option value="0">B1</option><option value="1">B2</option><option value="2">C1</option><option value="3">C2</option></select></section><div class="choices comic-choices"><article class="chapter"><button class="mode comic-enter" data-start="rabbit" aria-label="Hop Hop to the Moon"><span class="adventure-art moon"><span class="space-icon" aria-hidden="true">🐇 🌙</span><strong>Hop Hop<br>to the Moon</strong><small>USE OF ENGLISH</small></span><span class="mode-copy">Hop aboard! ➜</span></button><div class="chapter-caption"><b>ENGLISH</b><span>Vocabulary, collocations & grammar</span></div></article><article class="chapter"><button class="mode comic-enter" data-start="million" aria-label="Dig Dig into the Earth"><span class="adventure-art earth"><span class="space-icon" aria-hidden="true">🐇 💎</span><strong>Dig Dig<br>into the Earth</strong><small>GRAMMAR</small></span><span class="mode-copy">Start digging! ➜</span></button><div class="chapter-caption"><b>GRAMMAR</b><span>Dig through the prize ladder</span></div></article></div>';const fallback=document.createElement('div');fallback.className='rh-fallback';fallback.hidden=true;while(app.firstChild)fallback.appendChild(app.firstChild);app.append(fallback);app.insertAdjacentHTML('afterbegin',"<section class=\"rh-comic-menu\" id=\"rh-comic-menu\" aria-label=\"Rabbit Hole illustrated adventure menu\"><img id=\"rh-menu-art\" src=\"rabbit-hole-menu.webp?v=noel2030\" width=\"1536\" height=\"1024\" alt=\"Noel 2030 Learning World: Rabbit Hole, Hop Hop to the Moon and Dig Dig into the Earth\"><button class=\"rh-spot\" data-start=\"rabbit\" aria-label=\"Hop Hop to the Moon\" style=\"left:1.2%;top:30%;width:48%;height:55%\"></button><button class=\"rh-spot\" data-start=\"million\" aria-label=\"Dig Dig into the Earth\" style=\"left:50%;top:30%;width:48.6%;height:55%\"></button><button class=\"rh-spot\" data-level=\"0\" aria-label=\"Start at B1\" aria-pressed=\"false\" style=\"left:51%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" data-level=\"1\" aria-label=\"Start at B2\" aria-pressed=\"false\" style=\"left:56.980000000000004%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" data-level=\"2\" aria-label=\"Start at C1\" aria-pressed=\"false\" style=\"left:62.96%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" data-level=\"3\" aria-label=\"Start at C2\" aria-pressed=\"false\" style=\"left:68.94%;top:22.7%;width:5.1%;height:5.4%\"></button><button class=\"rh-spot\" id=\"rh-enter\" aria-label=\"Enter the Rabbit Hole: choose an adventure\" style=\"left:28%;top:87.4%;width:44%;height:10%\"></button></section><p class=\"rh-menu-help\" id=\"rh-menu-help\" hidden aria-live=\"polite\">Tap either adventure to begin.</p>");let chosen='auto';app.querySelector('.level-picker')?.remove();const art=$('rh-menu-art'),menu=$('rh-comic-menu'),help=$('rh-menu-help');function showArt(){if(!art.naturalWidth)return;menu.hidden=false;fallback.hidden=true;help.hidden=false}art.onload=showArt;if(art.complete)showArt();art.onerror=()=>{menu.hidden=true;fallback.hidden=false;help.hidden=true};app.querySelectorAll('[data-level]').forEach(b=>b.disabled=true);app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.level?'auto':b.dataset.level;app.querySelectorAll('[data-level]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.level===chosen)));help.textContent=chosen==='auto'?'Adaptive starting level. Choose an adventure.':'Starting at '+levels[Number(chosen)]+'. Choose an adventure.'});$('rh-enter').onclick=()=>{help.textContent='Choose Hop Hop to the Moon or Dig Dig into the Earth.';menu.querySelector('[data-start="rabbit"]').focus({preventScroll:true})};app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>start(b.dataset.start,chosen));app.insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center">Placement: '+esc(placement.level)+' · adaptive practice <a href="../english-placement/">Retake placement</a></p>');window.scrollTo(0,0)}
 function start(m,chosen='auto'){
 const startingLevel=placementLevel(placement);
-if(startingLevel===null){home();return;}
+if(startingLevel===null||!accountReady){home();return;}
+if(uid&&!readyModes.has(m)){const notice=document.querySelector('#rh-menu-help');if(notice){notice.hidden=false;notice.textContent=failedModes.has(m)?'Progress unavailable. Reconnect and reload to continue.':'Syncing this chapter. Please try again shortly.';}else sync.notice('Checking chapter progress.');return;}
 roundStarted=Date.now();
 roundId=crypto.randomUUID();
 roundOwner=uid;
