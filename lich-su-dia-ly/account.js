@@ -10,7 +10,7 @@ let auth, db, sdk, pending=0;
 window.addEventListener('beforeunload',e=>{if(user&&(pending>0||blocked)){e.preventDefault();e.returnValue='';}});
 const busy = on => {window.MKBusy=on; $('accountBack').disabled=on; $('accountBtn').disabled=on; $('signOut').disabled=on; $('linkParent').disabled=on; $('importGuest').disabled=on;};
 const reference = uid => sdk.doc(db,'players_hg',uid);
-const isEmpty = s => !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
+const isEmpty = s => !Object.keys(s.mockExams||{}).length && !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
 function cloudFailure(e){blocked=true;status('Cloud sync stopped · local copy retained');notice('Sync stopped: '+errText(e)+'. Export your Quest Journal before reloading cloud progress.');toggle('retrySync',true);}
 function push(snapshot, email=parentEmail){
  if(!user || !onlineReady || blocked)return Promise.resolve(false);
@@ -23,7 +23,9 @@ function push(snapshot, email=parentEmail){
    await sdk.runTransaction(db,async tx=>{
     const ref=reference(uid), old=await tx.get(ref);
     if(!old.exists()||old.data().rev!==expected)throw Error('Progress changed on another device');
-    tx.set(ref,{state:snapshot,parentEmail:email,rev:expected+1,updatedAt:sdk.serverTimestamp()});
+    const existingExams=old.data().state?.mockExams;
+    const preservedState={...snapshot,...(existingExams?{mockExams:existingExams}:{})};
+    tx.set(ref,{state:preservedState,parentEmail:email,rev:expected+1,updatedAt:sdk.serverTimestamp()});
    });
    rev=expected+1;status('✓ Cloud saved');return true;
   }catch(e){cloudFailure(e);return false;}finally{pending--;}
