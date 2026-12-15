@@ -1,0 +1,199 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Placement Quest</title><style>*{box-sizing:border-box}body{margin:0;background:#e9dfc8;color:#382b21;font:18px/1.5 system-ui}main{max-width:760px;margin:auto;padding:24px}h1,h2{font-family:Georgia}button,input,textarea{font:inherit;padding:12px;border:1px solid #92754d;border-radius:7px}button{background:#59452e;color:#fff5dc;cursor:pointer;min-height:48px}button.opt{background:#fff8e9;color:#382b21;text-align:left;width:100%;margin:6px 0}button.selected{outline:3px solid #627548;background:#e1e6cc}input,textarea{width:100%;background:#fff8e9}a{color:#59452e}section{background:#f9f1df;border:1px solid #ac9572;padding:22px;border-radius:12px;margin:18px 0}small{color:#695a45}progress{width:100%;accent-color:#627548}button:disabled{opacity:.45}nav{display:flex;gap:12px;flex-wrap:wrap}</style><main><a href="../">← Learning World</a><div id="english-account"></div><div id="app"></div></main><script type="module">
+import { mountEnglishAccount, readEnglishLocal, writeEnglishLocal } from '../english-sync.js';
+const Q=[["A2","Grammar","My brother ___ to school every day.","goes|go|going|gone","goes"],["A2","Vocabulary","We missed the bus, so we arrived ___.","late|laterly|slow|last","late"],["A2","Word formation","The instructions were very ___. (HELP)","","helpful"],["A2","Grammar","There aren't ___ apples left.","many|much|any of|a little","many"],["A2","Transformation","This bag is cheaper than that one. That bag is ___ this one.","","more expensive than"],["A2","Reading","Leo took an umbrella because the sky was dark. Why did he take it?","He expected rain.|He wanted shade.|He lost his bag.|He was cold.","He expected rain."],["A2","Collocation","Please ___ your homework before dinner.","do|make|take|put","do"],["A2","Vocabulary","A person who repairs cars is a ___.","","mechanic"],["A2","Grammar","We ___ a film when the phone rang.","were watching|watch|have watched|are watching","were watching"],["A2","Reading","The library closes at six. Mia arrived at 6:10 and went home with no books. Why?","The library was closed.|She had no money.|She disliked books.|She forgot the time of school.","The library was closed."],["B1","Grammar","If I ___ more time, I would learn Japanese.","had|have|will have|having","had"],["B1","Word formation","Her ___ to finish the model impressed us. (DETERMINE)","","determination"],["B1","Collocation","We need to ___ a decision by Friday.","make|do|take up|set","make"],["B1","Transformation","I last saw him in May. I haven't ___ May.","","seen him since"],["B1","Grammar","He asked me where ___.","I lived|did I live|do I live|I did lived","I lived"],["B1","Reading","A museum removed its most popular exhibit for repairs. Visitor numbers fell, although admission was free. What probably attracted many visitors?","The exhibit.|The admission price.|The repairs.|The museum shop.","The exhibit."],["B1","Vocabulary","She was reluctant to speak. Reluctant means ___.","unwilling|eager|unable to hear|angry","unwilling"],["B1","Word formation","The machine stopped working ___. (EXPECT)","","unexpectedly"],["B1","Gapped text","The path was flooded. ___. We reached the village before dark.","Fortunately, a local showed us another route.|The village had no inhabitants.|The water was blue yesterday.|We decided to stay at home.","Fortunately, a local showed us another route."],["B1","Collocation","We have run ___ paper.","out of|away with|into|over","out of"],["B2","Grammar","Had I known about the delay, I ___ at home.","would have stayed|would stay now|had stayed|will stay","would have stayed"],["B2","Word formation","The two accounts were apparently ___. (CONSIST)","","inconsistent"],["B2","Collocation","His apology helped ___ the tension.","ease|do|perform|lift up","ease"],["B2","Transformation","She only realised the mistake after checking the figures. Only after checking the figures ___ the mistake.","","did she realise|did she realize"],["B2","Reading","A school introduced optional reading sessions. Attendance was initially low but rose when students could choose their own books. What does this suggest?","Autonomy may encourage participation.|Reading is unpopular everywhere.|Compulsory sessions are better.|Students dislike choice.","Autonomy may encourage participation."],["B2","Vocabulary","The evidence was inconclusive. It ___.","did not settle the question|proved the claim|was deliberately false|was irrelevant by definition","did not settle the question"],["B2","Idioms","When the printer broke, we used handwritten signs in a ___.","","pinch"],["B2","Grammar","Not until the final page ___ the mystery.","did I understand|I understood|I did understand it|had I understand","did I understand"],["B2","Gapped text","The experiment appeared successful. ___. A second trial was therefore necessary.","However, one sensor had malfunctioned.|Everyone celebrated the confirmed result.|The researchers had already published a definitive proof.|The equipment was brand new.","However, one sensor had malfunctioned."],["B2","Word formation","The proposal was rejected because it was financially ___. (VIABLE)","","unviable|nonviable|inviable"],["C1","Word formation","The findings were so surprising that the outcome had seemed ___. (CONCEIVE)","","inconceivable"],["C1","Idioms","Before announcing the controversial decision, she tried to read the ___.","","room"],["C1","Transformation","Without your advice, we would have failed. Had it not ___, we would have failed.","","been for your advice"],["C1","Grammar","Much ___ I respect his expertise, I question his conclusion.","as|despite|however|even","as"],["C1","Vocabulary","The report's apparently impartial language masked a ___ bias present throughout.","pervasive|fleeting|fortuitous|tangential","pervasive"],["C1","Reading","A policy reduced average waiting times, but the longest waits increased. Officials called it a success. What is the most defensible criticism?","The average obscures unequal outcomes.|The average must be incorrect.|The policy helped nobody.|The officials fabricated data.","The average obscures unequal outcomes."],["C1","Word formation","Removing repeated records is called ___. (DUPLICATE)","","deduplication"],["C1","Gapped text","The historian rejects the assumption that silence implies consent. ___. Her interpretation therefore rests on a distinction between absence of evidence and evidence of absence.","Records may be missing for reasons unrelated to agreement.|All historical documents are complete.|Silence always signals approval.|The distinction is irrelevant to historical research.","Records may be missing for reasons unrelated to agreement."],["C1","Collocation","The discovery gave ___ to a fresh debate.","rise|raise|arise|rising","rise"],["C1","Transformation","They delayed making a decision. They dragged their ___ about making a decision.","","feet"],["C2","Vocabulary","The argument appeared persuasive but was fundamentally misleading: it was ___.","specious|cogent|tenable|verifiable","specious"],["C2","Grammar","Try ___ she might, she could not reconcile the accounts.","as|although|despite|however","as"],["C2","Word formation","The author's deliberately ambiguous wording creates considerable ___. (EQUIVOCATE)","","equivocation"],["C2","Reading","The essay argues that measuring creativity may change what creators value, even if the measure is accurate. What is its central concern?","Measurement can reshape the activity measured.|Creativity cannot ever be measured.|All accurate measures are unethical.|Creators reject feedback.","Measurement can reshape the activity measured."],["C2","Idioms","His conclusion did not follow from the premises; it was a non ___.","","sequitur"]], L=['A2','B1','B2','C1','C2'];
+const key = 'nlw.englishPlacement.v1';
+const draft = 'nlw.englishPlacement.draft.v1';
+const app = document.getElementById('app');
+const accountBar = document.getElementById('english-account');
+const fresh = () => ({i:0, answers:[], writing:'', started:Date.now()});
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => (
+  {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]
+));
+const norm = value => String(value ?? '').trim().toLowerCase().replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
+let uid = null, rev = 0, changed = false, inTest = false, conflict = false, generation = 0;
+let latest = readEnglishLocal(key, null);
+let s = readEnglishLocal(draft, fresh());
+let queue = Promise.resolve(), timer;
+let cloudReady = false;
+
+const restore = document.createElement('button');
+restore.type = 'button';
+restore.textContent = 'Restore saved report';
+restore.hidden = true;
+const input = document.createElement('input');
+input.type = 'file';
+input.accept = 'application/json,.json';
+input.hidden = true;
+const sync = mountEnglishAccount(accountBar, ['placement','draft'], {
+  canSignOut: () => !inTest,
+  account(next) {
+    if (uid === next) return;
+    generation++;
+    uid = next;
+    cloudReady = !uid;
+    rev = 0;
+    changed = conflict = inTest = false;
+    clearTimeout(timer);
+    queue = Promise.resolve();
+    s = readEnglishLocal(draft, fresh(), uid);
+    latest = uid ? null : readEnglishLocal(key, null);
+    restore.hidden = !uid;
+    start();
+  },
+  record(id, record) {
+    if (id === 'placement') {
+      latest = record?.value || null;
+      if (latest) writeEnglishLocal(key, latest, uid);
+    } else {
+      cloudReady = true;
+      if (!changed && !inTest) {
+        rev = record?.rev || 0;
+        s = record?.value || fresh();
+        writeEnglishLocal(draft, record?.value, uid);
+      }
+    }
+    if (!inTest && !app.querySelector('#export')) start();
+  },
+});
+accountBar.append(' ', restore, input);
+
+function save() {
+  changed = true;
+  writeEnglishLocal(draft, s, uid);
+  if (!sync.store || conflict) return;
+  clearTimeout(timer);
+  timer = setTimeout(flush, 450);
+}
+
+function flush() {
+  clearTimeout(timer);
+  if (!sync.store || !changed || conflict || !cloudReady) return queue;
+  const engine = sync.store, id = generation, value = {...s, answers:Array.from(s.answers, value => String(value ?? ''))};
+  const current = JSON.stringify(s);
+  queue = queue.then(async () => {
+    if (id !== generation || conflict || !changed || current !== JSON.stringify(s)) return;
+    const result = await engine.saveDraft(value, rev);
+    if (id !== generation) return;
+    if (result.conflict) {
+      conflict = true;
+      writeEnglishLocal(draft + '.conflict', s, uid);
+      sync.notice('Another device saved a newer draft. Your edits remain on this device.');
+      return;
+    }
+    rev = result.rev;
+    if (current === JSON.stringify(s)) changed = false;
+  }).catch(() => { if (id === generation) sync.notice('Draft saved on this device. Cloud save did not finish.'); });
+  return queue;
+}
+
+function grade(source) {
+  const tiers = {}, skills = {};
+  const answers = Q.map((_, i) => String(source.answers[i] ?? '').slice(0, 500));
+  Q.forEach((question, i) => {
+    const correct = question[4].split('|').some(x => norm(x) === norm(answers[i]));
+    for (const [table, group] of [[tiers, question[0]], [skills, question[1]]]) {
+      table[group] ??= {n:0,c:0};
+      table[group].n++;
+      table[group].c += Number(correct);
+    }
+  });
+  let level = 'Below A2';
+  for (const tier of L) {
+    if (tiers[tier].c / tiers[tier].n < .7) break;
+    level = tier;
+  }
+  return {
+    level, tiers, skills, answers, writing: source.writing,
+    score: Object.values(tiers).reduce((sum, item) => sum + item.c, 0),
+    gradingVersion: 2, minutes: source.minutes, date: source.date,
+  };
+}
+
+restore.onclick = () => {
+  if (!inTest && sync.store) input.click();
+  else sync.notice('Finish the current session before restoring a report.');
+};
+input.onchange = async () => {
+  const file = input.files[0], engine = sync.store;
+  input.value = '';
+  if (!file || !engine || inTest) return;
+  restore.disabled = true;
+  try {
+    if (file.size > 65536) throw new Error('Report is too large.');
+    const source = JSON.parse(await file.text());
+    const date = Date.parse(source.date);
+    if (!Array.isArray(source.answers) || source.answers.length > Q.length ||
+        !source.answers.every(value => value == null || typeof value === 'string') ||
+        typeof source.writing !== 'string' || source.writing.length > 12000 ||
+        !Number.isFinite(date) || date < Date.UTC(2025,0,1) || date > Date.now() + 300000) {
+      throw new Error('Invalid placement report.');
+    }
+    const result = grade({
+      ...source, date: new Date(date).toISOString(),
+      minutes: Math.max(0, Math.min(10080, Math.trunc(Number(source.minutes) || 0))),
+    });
+    if (sync.store !== engine) return;
+    const outcome = await engine.savePlacement(result);
+    if (sync.store !== engine) return;
+    sync.notice(outcome.status === 'archived'
+      ? 'Report archived. Your newer placement remains active.'
+      : 'Report restored to your Google account.');
+    if (outcome.status === 'current') showResult(result);
+  } catch {
+    if (sync.store === engine) sync.notice('Could not restore this report. Check the file and connection.');
+  } finally {
+    restore.disabled = false;
+  }
+};
+function start(){app.innerHTML='<h1>English Placement Quest</h1><section><p>45 questions · A2–C2 · one writing task</p><p>Work independently. No dictionary, translator or hints. There is no countdown. Choose “Not sure” rather than guessing. Sign in to sync progress between devices. Guest progress stays on this device.</p><button id="go">Begin / resume</button></section>';document.getElementById('go').onclick=()=>{
+  if (uid && !cloudReady) {
+    sync.notice('Wait for your cloud draft to load before starting.');
+    return;
+  }
+  if (conflict) {
+    sync.notice('Cloud draft conflict. The newer cloud draft will load after you reload.');
+    return;
+  }
+  inTest=true;
+  show();
+};
+if (latest) {
+  const nav=document.createElement('nav');
+  const view=document.createElement('button');
+  view.type='button';
+  view.textContent='View saved result';
+  view.onclick=()=>showResult(latest);
+  nav.append(view);
+  app.append(nav);
+}}function show(){if(s.i>=Q.length){writing();return}let q=Q[s.i];app.innerHTML='<small>Question '+(s.i+1)+' of '+Q.length+' · '+q[1]+'</small><progress max="'+Q.length+'" value="'+s.i+'"></progress><section><h2>'+esc(q[2])+'</h2><div id="options"></div><button id="skip">Not sure</button></section><nav><button id="back" '+(!s.i?'disabled':'')+'>Previous</button><button id="next">Next</button></nav>';let value=s.answers[s.i]||'',o=document.getElementById('options');if(q[3]){let opts=q[3].split('|');let rot=s.i%opts.length;opts=opts.slice(rot).concat(opts.slice(0,rot));opts.forEach(x=>{let b=document.createElement('button');b.textContent=x;b.className='opt'+(x===value?' selected':'');b.onclick=()=>{value=x;o.querySelectorAll('button').forEach(y=>y.classList.toggle('selected',y===b))};o.append(b)})}else{let f=document.createElement('input');f.placeholder='Type your answer';f.value=value;f.autocomplete='off';f.maxLength=500;f.oninput=()=>value=f.value;o.append(f)}function move(n){s.answers[s.i]=value;s.i+=n;save();show()}document.getElementById('skip').onclick=()=>{value='';move(1)};document.getElementById('next').onclick=()=>move(1);document.getElementById('back').onclick=()=>move(-1)}function writing(){app.innerHTML='<h1>Writing Challenge</h1><section><p>Should students be allowed to choose what they learn at school? Write 120–180 words, give reasons and an example. Do not use AI or a dictionary.</p><textarea id="w" rows="9" maxlength="12000">'+esc(s.writing)+'</textarea><p><small>Writing is saved for human review, not automatically scored.</small></p><button id="finish">Submit placement</button> <button id="prev">Previous</button></section>';let w=document.getElementById('w');w.oninput=()=>{s.writing=w.value;save()};document.getElementById('prev').onclick=()=>{s.i--;save();show()};document.getElementById('finish').onclick=finish}async function finish() {
+  const button=document.getElementById('finish');
+  button.disabled=true;
+  const engine=sync.store, owner=uid, id=generation;
+  const result=grade({
+    answers:s.answers, writing:s.writing,
+    minutes:Math.max(0, Math.min(10080, Math.round((Date.now()-s.started)/60000))),
+    date:new Date().toISOString(),
+  });
+  if (engine) {
+    await flush();
+    if (generation !== id) return;
+    try {
+      const outcome = await engine.savePlacement(result, conflict ? null : {started:s.started, rev});
+      if (generation !== id) return;
+      sync.notice(outcome.status === 'archived' ? 'Submitted and archived. Your newer result remains active.' : 'Placement saved to your Google account.');
+    } catch {
+      if (generation !== id) return;
+      sync.notice('Cloud save did not finish. Export this report and restore it when connected.');
+    }
+  } else {
+    latest=result;
+    writeEnglishLocal(key,result);
+  }
+  writeEnglishLocal(draft,null,owner);
+  s=fresh();
+  changed=inTest=false;
+  showResult(result);
+}
+function showResult(result) {
+app.innerHTML='<h1>Placement result: '+esc(level)+'</h1><p>Provisional reading and use-of-English estimate. Not a certified CEFR level. Writing awaits review.</p><section>'+Object.entries(tiers).map(([k,v])=>'<p>'+k+' · '+v.c+'/'+v.n+'</p>').join('')+'</section><section><h2>Skill profile</h2>'+Object.entries(skills).map(([k,v])=>'<p>'+k+' · '+v.c+'/'+v.n+'</p>').join('')+'</section><nav><button id="export">Export report</button><a href="../math-rabbit-hole/">Enter Rabbit Hole →</a><button id="return-home">Back</button></nav>';document.getElementById('return-home').onclick=start;document.getElementById('export').onclick=()=>{let b=new Blob([JSON.stringify(result,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='english-placement.json';a.click();URL.revokeObjectURL(u)}}start();
+</script></html>
