@@ -40,7 +40,11 @@ body.comic-cover .rh-spot[aria-pressed=true]{outline:3px solid #252525;outline-o
 body.comic-cover .rh-menu-help{text-align:center;font-size:13px;color:#49392a;margin:8px 0}
 @media(max-width:600px) and (orientation:portrait){body.comic-cover .rh-comic-menu{border-width:1px;border-radius:5px;box-shadow:2px 2px #252525}body.comic-cover .rh-spot{border-radius:5px}body.comic-cover .rh-spot[aria-pressed=true]{outline-width:2px;outline-offset:0}}
  .rh-account{position:relative;margin-left:auto;flex:none}.rh-account summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border:1px solid currentColor;border-radius:50%;font-size:19px}.rh-account summary::-webkit-details-marker{display:none}.rh-account .actions{position:absolute;right:0;top:100%;z-index:20;width:min(260px,80vw);padding:12px;display:grid;gap:8px;background:var(--panel);color:var(--gold);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px #0004}.rh-account:not([open]) .actions{display:none}.rh-account small{color:inherit;overflow-wrap:anywhere}.rh-account .actions button{min-height:36px;padding:6px}.rh-wait{text-align:center;min-height:100px;padding:20px}.rh-menu-notice{text-align:center;font-size:13px;min-height:1.5em}
-</style><link rel="preload" as="image" href="rabbit-hole-menu.webp?v=noel2030"></head><body class="comic-cover"><main><header><a href="../">← Learning World</a><a href="../marketplace/">Grand Marketplace</a></header><div id="app"><section class="rh-wait" role="status">Checking your learning progress…</section></div></main><script type="module">
+ .rh-journal{display:none}
+body.comic-cover .rh-journal{display:block;width:100%;max-width:430px;margin:20px auto 0;text-decoration:none}
+.rh-journal img{display:block;width:100%;height:auto}
+.rh-journal:focus-visible{outline:3px solid #252525;outline-offset:4px}
+</style><link rel="preload" as="image" href="rabbit-hole-menu.webp?v=noel2030"></head><body class="comic-cover"><main><header><a href="../">← Learning World</a><a href="../marketplace/">Grand Marketplace</a></header><div id="app"><section class="rh-wait" role="status">Checking your learning progress…</section></div><a class="comic-enter rh-journal" href="./travellers-journal/"><img src="./travellers-journal-cover.webp" width="1200" height="800" alt="The Traveller’s Journal"></a></main><script type="module">
 import { mountEnglishAccount, placementLevel, readEnglishLocal, writeEnglishLocal } from '../english-sync.js';
 
 'use strict';
