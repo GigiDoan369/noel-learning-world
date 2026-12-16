@@ -1,7 +1,13 @@
 import './firebase-config.js';
 import { readEnglishLocal } from './english-sync.js';
 
+const practiceSources = [
+  {id:'literature',name:'Language Legends · Ngữ Văn',url:'./ngu-van/',collection:'players_lit',journal:'log',topic:'realm'},
+  {id:'atlantis',name:'Atlantis · Science',url:'./science/',collection:'players_science',journal:'log',topic:'realm'},
+  {id:'mathcraft',name:'Mathcraft · Toán Việt',url:'./toan-viet/battle/',collection:'players_vn_battle',journal:'history',topic:'topic'}
+];
 const modules = {
+  ...Object.fromEntries(practiceSources.map(source=>[source.id,{...source,practice:'Mở '+source.name}])),
   hg: {name:'World Explorer · LSĐL HK1', url:'./lich-su-dia-ly/review-hk1.html#mockRemedialStart', practice:'Mở trạm sửa sai trong Ôn tập HK1'},
   placement: {name:'English Placement Quest', url:'./english-placement/', practice:'Mở English Placement Quest'},
   rabbit: {name:'Rabbit Hole', url:'./math-rabbit-hole/', practice:'Chọn Hop Hop hoặc Dig Dig'}
@@ -85,6 +91,69 @@ function focusItem(root,id,title,description) {
   node('p',description,section);
   link(section,id);
 }
+function practiceAnswers(source,result) {
+  const journal = content(result)?.state?.[source.journal];
+  if (!Array.isArray(journal)) return [];
+  return journal.filter(entry=>typeof entry?.correct==='boolean').map(entry=>({
+    ...entry, topic:typeof entry[source.topic]==='string' && entry[source.topic].trim() || 'Chưa rõ chủ đề'
+  }));
+}
+function practiceTopics(answers) {
+  const topics = new Map();
+  for (const answer of answers) {
+    const tally = topics.get(answer.topic) || {name:answer.topic,total:0,correct:0};
+    tally.total++;
+    if (answer.correct) tally.correct++;
+    topics.set(answer.topic,tally);
+  }
+  return [...topics.values()];
+}
+function practiceMistakes(answers) {
+  const latest = new Map();
+  for (const answer of answers) {
+    if (typeof answer.question === 'string' && answer.question.trim()) {
+      latest.set(JSON.stringify([answer.topic,answer.question]),answer);
+    }
+  }
+  return [...latest.values()].filter(answer=>!answer.correct).reverse();
+}
+function practiceActivity(answers,name,period) {
+  const days = new Map();
+  for (const answer of answers) {
+    if (!withinPeriod(answer.time,period)) continue;
+    const at = time(answer.time), day = dateKey.format(at);
+    const entry = days.get(day) || {at,count:0};
+    entry.at = Math.max(entry.at,at);
+    entry.count++;
+    days.set(day,entry);
+  }
+  return [...days.values()].map(({at,count})=>[at,name+' · '+count+' lượt trả lời',true]);
+}
+function renderPractice(panel,source,result,answers) {
+  if (!answers.length) node('p',state(result)||'Chưa có lượt trả lời đã lưu.',panel);
+  if (answers.length) {
+    const correct = answers.filter(answer=>answer.correct).length;
+    node('p',correct+'/'+answers.length+' lượt trả lời đúng trong nhật ký đã lưu.',panel);
+    const latest = answers.reduce((at,answer)=>Math.max(at,time(answer.time)||0),0);
+    if (latest) node('p','Lần luyện gần nhất · '+dated(latest),panel);
+    node('h3','Kết quả theo chủ đề',panel);
+    list(panel,practiceTopics(answers).map(topic=>topic.name+' · '+topic.correct+'/'+topic.total+' lượt đúng'));
+    const mistakes = practiceMistakes(answers);
+    if (mistakes.length) {
+      const review = node('details','',panel);
+      node('summary','Câu cần xem lại ('+mistakes.length+')',review);
+      for (const answer of mistakes) {
+        const item = node('details','',review);
+        node('summary',answer.question,item);
+        node('p',answer.topic,item);
+        if (['string','number'].includes(typeof answer.answer)) node('p','Câu trả lời của em · '+answer.answer,item);
+        if (['string','number'].includes(typeof answer.correctAnswer)) node('p','Đáp án · '+answer.correctAnswer,item);
+      }
+    }
+  }
+  link(panel,source.id);
+  syncLine(panel,[['Nhật ký luyện tập',result]]);
+}
 function render() {
   const [focus,recent,activity,subjects] = ['focus','recent','activity','subjects'].map($);
   for (const el of [focus,recent,activity,subjects]) el.replaceChildren();
@@ -109,6 +178,15 @@ function render() {
       !million?.data?.value && million?.readAt ? 'million' : null;
     if (next) focusItem(focus,'rabbit','Rabbit Hole',chapterNames[next]+' · Đủ điều kiện theo Placement '+current.level+'.');
   }
+  const practice = practiceSources.map(source=>{
+    const result = model.practice?.[source.id];
+    const answers = practiceAnswers(source,result);
+    const next = practiceMistakes(answers)[0];
+    if (next && next.topic !== 'Chưa rõ chủ đề') {
+      focusItem(focus,source.id,source.name,'Xem lại chủ đề '+next.topic+' từ lần luyện đã lưu.');
+    }
+    return {source,result,answers};
+  });
   if (!focus.childElementCount) node('p','Chưa đủ dữ liệu để đề xuất bài tiếp theo.',focus);
 
   if (latestExam) node('p',modules.hg.name+' · '+examSummary(latestExam),recent);
@@ -116,11 +194,12 @@ function render() {
   if (!recent.childElementCount) node('p','Chưa có kết quả thi để hiển thị.',recent);
 
   const entries = [
+    ...practice.flatMap(({source,answers})=>practiceActivity(answers,source.name,$('period').value)),
     ...exams.map(r=>[r.submittedAt,'World Explorer · '+examName(r)]),
     ...history.map(r=>[r.date,'English Placement Quest']),
     ...Object.entries({rabbit,million}).map(([key,r])=>[r?.data?.value?.lastStarted,'Rabbit Hole · Lần chơi gần nhất của '+chapterNames[key]])
   ].filter(([at])=>withinPeriod(at,$('period').value)).sort((a,b)=>time(b[0])-time(a[0]));
-  if (entries.length) list(activity,entries.map(([at,label])=>dated(at)+' · '+label));
+  if (entries.length) list(activity,entries.map(([at,label,byDay])=>(byDay ? dateKey.format(time(at)).split('-').reverse().join('/') : dated(at))+' · '+label));
   else node('p','Chưa có hoạt động có thời điểm trong khoảng này.',activity);
 
   const detail = id => {
@@ -171,6 +250,7 @@ function render() {
   }
   link(rh,'rabbit');
   syncLine(rh,[['Hop Hop',rabbit],['Dig Dig',million]]);
+  for (const {source,result,answers} of practice) renderPractice(detail(source.id),source,result,answers);
 }
 
 function localPending(key, read) {
@@ -209,12 +289,16 @@ async function load(user) {
   $('notice').textContent = 'Đang đọc dữ liệu học tập…';
   const uid = user.uid;
   const english = id => readDoc(['english_learning',uid,'records',id]);
-  const [hg,placement,archive,rabbit,million] = await Promise.all([readDoc(['players_hg',uid]),english('placement'),readArchive(uid),english('rabbit'),english('million')]);
+  const practiceReads = practiceSources.map(async source=>[source.id,await readDoc([source.collection,uid])]);
+  const [hg,placement,archive,rabbit,million,practice] = await Promise.all([
+    readDoc(['players_hg',uid]),english('placement'),readArchive(uid),english('rabbit'),english('million'),
+    Promise.all(practiceReads).then(Object.fromEntries)
+  ]);
   if (request!==generation || auth.currentUser?.uid!==uid) return;
-  model = {hg,placement,archive,rabbit,million,
+  model = {hg,placement,archive,rabbit,million,practice,
     pendingHG:localPending('lsdl-mock-pending-v2:'+uid),
     pendingRabbit:localPending(null,()=>readEnglishLocal('nlw.englishRoundQueue.v1',{},uid))};
-  $('notice').textContent = [hg,placement,archive,rabbit,million].some(r=>r.error) ?
+  $('notice').textContent = [hg,placement,archive,rabbit,million,...Object.values(practice)].some(r=>r.error) ?
     'Một số nguồn chưa đọc được. Xem trạng thái trong từng môn.' : 'Đã kiểm tra các nguồn học tập.';
   render();
 }
