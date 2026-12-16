@@ -6,7 +6,10 @@ const status = document.getElementById('siteAccountStatus');
 const login = document.getElementById('siteAccountGoogle');
 const progress = document.getElementById('siteAccountProgress');
 const controls = document.querySelectorAll('[data-site-account]');
-let auth, sdk, setup;
+const actions = document.getElementById('siteAccountActions');
+const switchAccount = document.getElementById('siteAccountSwitch');
+const logout = document.getElementById('siteAccountLogout');
+let auth, sdk, setup, busy = false;
 
 function render(user) {
   const signedIn = verifiedGoogleUser(user);
@@ -18,6 +21,7 @@ function render(user) {
   }
   login.hidden = signedIn;
   progress.hidden = !signedIn;
+  actions.hidden = !user || user.isAnonymous === true;
   status.textContent = signedIn
     ? (user.displayName ? 'Signed in as ' + user.displayName + '.' : 'Signed in with Google.')
     : 'Use your Google account to open your saved learning progress.';
@@ -48,9 +52,14 @@ for (const button of controls) button.addEventListener('click', () => {
   dialog.showModal();
   connect();
 });
-login.addEventListener('click', async () => {
-  if (!auth || login.disabled) return;
-  login.disabled = true;
+function setBusy(value) {
+  busy = value;
+  for (const button of [login, switchAccount, logout]) button.disabled = value;
+}
+
+async function chooseAccount() {
+  if (!auth || busy) return;
+  setBusy(true);
   status.textContent = 'Opening Google sign-in…';
   try {
     const provider = new sdk.GoogleAuthProvider();
@@ -59,11 +68,28 @@ login.addEventListener('click', async () => {
     render(result.user);
     if (!verifiedGoogleUser(result.user)) status.textContent = 'Use a verified Google account.';
   } catch (error) {
-    status.textContent = error?.code === 'auth/popup-closed-by-user'
-      ? 'Sign-in was cancelled. You can try again.'
-      : 'Could not sign in. Please try again.';
+    render(auth.currentUser);
+    status.textContent += error?.code === 'auth/popup-closed-by-user'
+      ? ' Sign-in was cancelled.'
+      : ' Could not sign in. Please try again.';
   } finally {
-    login.disabled = false;
+    setBusy(false);
+  }
+}
+
+login.addEventListener('click', chooseAccount);
+switchAccount.addEventListener('click', chooseAccount);
+logout.addEventListener('click', async () => {
+  if (!auth || busy) return;
+  setBusy(true);
+  try {
+    await sdk.signOut(auth);
+    render(auth.currentUser);
+  } catch {
+    render(auth.currentUser);
+    status.textContent += ' Could not log out. Please try again.';
+  } finally {
+    setBusy(false);
   }
 });
 connect();
