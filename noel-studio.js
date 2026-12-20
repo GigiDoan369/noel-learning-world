@@ -3,7 +3,7 @@ import './firebase-config.js';
 import { verifiedGoogleUser } from './shared-site-auth.js';
 const sdkRoot = 'https://www.gstatic.com/firebasejs/11.10.0/';
 const avatars = {Noel:'🎮',Momy:'👩🏻',LoftAi:'🐶'};
-const gameLabels = {'travellers-journal':"Traveller's Journal"};
+const gameLabels = {'travellers-journal':"Traveller's Journal",'math-mutts':'Math Mutts','mathlionaire':'Mathlionaire','math-rabbit-hole':'Rabbit Hole','math':'Math Kingdom','toan-viet':'Toán Việt','science':'Atlantis','khtn':'Natura Lab','ela':'ELA','ngu-van':'Language Legends','lich-su-dia-ly':'World Explorer','english-placement':'English Placement Quest','ancient-worlds':'Ancient Worlds','bomb-arena':'Bomb Arena','bomb-arena-online':'Bomb Arena Online','bomb-arena-relay':'Bomb Arena Relay','food-empire':'Food Empire','marketplace':'Marketplace','gdcd-hk1':'The Compass of Choices','world-explorer-ix':'World Explorer IX'};
 const endpointPattern = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
 const css = `
 :host{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26374b;color-scheme:light;display:block}
@@ -161,6 +161,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  const signIn=el('button',{type:'button',class:'signin',text:'Sign in with Google',hidden:true});
  const gate=el('section',{class:'gate'},[gateText,signIn]);
  const filter=el('select',{'aria-label':'Filter by game'},[el('option',{value:'all',text:'All Games'}),el('option',{value:game,text:niceGame(game)})]);
+ filter.value=game;
  const signed=el('span',{class:'signed'});
  const switcher=el('button',{type:'button',class:'switch',text:'Switch account'});
  const toolbar=el('div',{class:'toolbar',hidden:true},[filter,signed,switcher]);
@@ -170,7 +171,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  const status=el('div',{class:'status',role:'status',hidden:true});
  const upload=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/heic,image/heif',hidden:true});
  const attach=iconButton('Attach image','📎','attach'),send=iconButton('Send message','➜','send');
- const input=el('textarea',{placeholder:'Got an idea?','aria-label':'Message',maxlength:'6000',rows:'1'});
+ const input=el('textarea',{placeholder:'Message about '+niceGame(game)+'…','aria-label':'Message',maxlength:'6000',rows:'1'});
  const previewImg=el('img',{alt:'Attachment preview'});
  const remove=iconButton('Remove attachment','×','remove');remove.textContent='Remove';
  const preview=el('div',{class:'preview',hidden:true},[previewImg,el('span',{text:'Image ready'}),remove]);
@@ -352,6 +353,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  for(const l of launchers){
   if(!l.container)continue;
   const launch=makeLauncher(l.container,open);
+  if(l.placement==='floating')launch.style.cssText+='position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:9999;width:44px;height:44px;';
   if(l.placement==='intro')launch.style.cssText+='float:right;margin-left:6px;';
   if(l.placement==='map'){
    if(getComputedStyle(l.container).position==='static')l.container.style.position='relative';

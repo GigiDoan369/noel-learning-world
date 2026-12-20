@@ -168,4 +168,4 @@ moveSpots(1,[[87,47],[69,83],[33,72],[25,70],[17,89],[38,36],[25,53],[55,70]]);D
 moveSpots(2,[[23,50],[64,22],[12,79],[86,32],[92,54],[52,59]]);
 moveSpots(3,[[43,18],[39,67],[91,47],[79,22],[21,20],[23,44],[12,72],[61,29]]);
 moveSpots(4,[[55,35],[53,52],[92,27],[90,55],[62,72],[12,58],[13,86],[80,12]]);
-const atlasPreload=new Image();atlasPreload.src=ATLAS_ART;const atlasReady=atlasPreload.decode().catch(()=>{});const stepPreloads=[IMAGES[2],...STEPS.map(q=>q[4])].map(src=>{const im=new Image();im.src=src;return im});const stepsReady=Promise.all(stepPreloads.map(im=>im.decode().catch(()=>{})));draw();[SEAFARER,IMAGES[1],IMAGES[2],ATLAS_ART].forEach(prepareImage);</script></html>
+const atlasPreload=new Image();atlasPreload.src=ATLAS_ART;const atlasReady=atlasPreload.decode().catch(()=>{});const stepPreloads=[IMAGES[2],...STEPS.map(q=>q[4])].map(src=>{const im=new Image();im.src=src;return im});const stepsReady=Promise.all(stepPreloads.map(im=>im.decode().catch(()=>{})));draw();[SEAFARER,IMAGES[1],IMAGES[2],ATLAS_ART].forEach(prepareImage);</script><script src="quiz.js"></script></html>

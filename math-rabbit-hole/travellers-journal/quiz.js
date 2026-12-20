@@ -1,0 +1,88 @@
+/* Island quizzes: reads the Journal's existing treasure data and progress only. */
+(() => {
+  'use strict';
+  const complete = r => entries(r).length > 0 && entries(r).every(x => saved.found[x.k]);
+  const seenComplete = DATA.map((_,r)=>complete(r));
+  const shuffle = xs => { const a=[...xs]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a };
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  function makeQuestions(r) {
+    const pool = entries(r).map(x=>({...x,answer:x.t[0],clue:x.t[2]}));
+    // One retrieval question per station, using the exact discovered definition.
+    const picks=DATA[r].map((_,i)=>{
+      const options=pool.filter(x=>x.i===i && x.clue && !norm(x.clue).includes(norm(x.answer)));
+      return shuffle(options.length?options:pool.filter(x=>x.i===i))[0];
+    }).filter(Boolean);
+    return shuffle(picks).slice(0,8).map(x=>{
+      const distractors=shuffle(pool.filter(y=>y.t[1]===x.t[1] && y.answer!==x.answer)).concat(shuffle(pool.filter(y=>y.answer!==x.answer)));
+      const unique=[...new Set(distractors.map(y=>y.answer))].slice(0,3);
+      return {question:x.clue,answer:x.answer,options:shuffle([x.answer,...unique]),explanation:x.t[3].split('|').slice(1).join(' | ')};
+    });
+  }
+  const style=document.createElement('style');
+  style.textContent=`
+    #journal-quiz{width:min(530px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#f8e5bc;border:2px solid #94632d;border-radius:12px;color:#38200e;padding:clamp(14px,4vw,24px);font-family:Georgia,serif;box-shadow:0 8px 32px #140e0966}
+    #journal-quiz::backdrop{background:#140e09aa}
+    #journal-quiz h2{font-size:clamp(20px,4.5vw,27px);margin:0 0 10px}
+    #journal-quiz p{line-height:1.4}
+    #journal-quiz .quiz-options{display:grid;gap:8px}
+    #journal-quiz button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+    #journal-quiz .quiz-options button{text-align:left;background:#fff4d8}
+    #journal-quiz .quiz-options button[data-correct]{background:#d6e7b5;border-color:#527b3f}
+    #journal-quiz .quiz-options button[data-wrong]{background:#f1c0ac;border-color:#a4563b}
+    #journal-quiz .quiz-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+    #journal-quiz .quiz-feedback{min-height:1.5em}
+    #mapTools .quiz-launch{min-height:44px;align-self:center;max-width:100%;font-weight:bold}
+  `;
+  document.head.append(style);
+  const dialog=document.createElement('dialog');dialog.id='journal-quiz';dialog.setAttribute('aria-labelledby','journal-quiz-title');
+  document.body.append(dialog);
+  function element(tag,text,parent=dialog,cls='') { const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n }
+  function button(text,action,parent=dialog,cls='chip'){const n=element('button',text,parent,cls);n.type='button';n.addEventListener('click',action);return n}
+  function openQuiz(r) {
+    if(!complete(r)||dialog.open)return;
+    let questions=makeQuestions(r),index=0,score=0;
+    const heading=()=>{dialog.replaceChildren();const h=element('h2',names[r]+' · Pop Quiz');h.id='journal-quiz-title'};
+    function show(){
+      heading();
+      if(index===questions.length){
+        element('p','Quiz completed! '+score+' / '+questions.length+' correct.');
+        const footer=element('div','',dialog,'quiz-footer');
+        button('Back to island',()=>dialog.close(),footer);
+        button('Try again',()=>{questions=makeQuestions(r);index=0;score=0;show()},footer);
+        return;
+      }
+      const q=questions[index];
+      element('p','Question '+(index+1)+' of '+questions.length);
+      element('p','Which treasure matches this clue?');
+      element('p',q.question);
+      const opts=element('div','',dialog,'quiz-options');
+      const feedback=element('p','',dialog,'quiz-feedback');feedback.setAttribute('role','status');
+      const footer=element('div','',dialog,'quiz-footer');
+      button('Close',()=>dialog.close(),footer);
+      const next=button(index===questions.length-1?'See results':'Next question',()=>{index++;show()},footer);next.disabled=true;
+      for(const answer of q.options)button(answer,e=>{
+        if(!next.disabled)return;
+        const correct=answer===q.answer;if(correct)score++;
+        for(const b of opts.children){b.disabled=true;if(b.textContent===q.answer)b.dataset.correct='';}
+        if(!correct)e.currentTarget.dataset.wrong='';
+        feedback.textContent=(correct?'Correct! ':'Not quite. The answer is '+q.answer+'. ')+q.question+(q.explanation?' '+q.explanation:'');
+        next.disabled=false;next.focus();
+      },opts);
+    }
+    show();dialog.showModal();
+  }
+  const originalRender=renderMapTools;
+  renderMapTools=function(r,mode){
+    originalRender(r,mode);
+    if(r===null || !complete(r))return;
+    const tools=document.getElementById('mapTools');
+    const launch=button('✦ Pop Quiz',()=>openQuiz(r),tools,'chip quiz-launch');launch.setAttribute('aria-label','Pop Quiz — '+names[r]);
+    if(!seenComplete[r]){
+      seenComplete[r]=true;
+      // Wait for the final treasure's existing claim handler to finish.
+      queueMicrotask(()=>{if(regionScenes.includes(scene)&&region===r)openQuiz(r)});
+    }
+  };
+  // Existing completed islands unlock on revisit, without resetting progress.
+  if(regionScenes.includes(scene))draw();
+})();

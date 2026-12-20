@@ -64,4 +64,4 @@ const originalMap=renderMap;renderMap=function(){atlasDispose();originalMap();co
 const originalStation=openStation;openStation=function(id){atlasDispose();originalStation(id);const p=root.querySelector('.panel');if(p){let b=document.createElement('button');b.className='btn';b.style.margin='0 0 12px 0';b.textContent='🌍 Xem vị trí trên bản đồ';b.onclick=()=>atlasPanel(id);p.insertBefore(b,p.querySelector('.note'))}}
 
 nav('map');
-</script></body></html>
+</script><script type="module" src="../noel-studio-pilot.js?game=world-explorer-ix"></script></body></html>

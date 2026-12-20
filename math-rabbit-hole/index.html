@@ -163,4 +163,4 @@ if(engine){
 }
 let unassisted=items.filter(x=>x.ok&&!x.assisted).length;app.innerHTML='<section class="hero"><p class="label">ROUND COMPLETE</p><h1>'+(mode==='million'?(correct===15?'Earth treasure unlocked!':money(earned)):'Moon mission complete!')+'</h1><p>'+correct+' / '+items.length+' correct · '+unassisted+' without help</p></section><div class="panel"><h2>Your difficulty journey</h2><div class="chart">'+items.map((x,i)=>'<div class="'+(x.ok?'ok':'bad')+'" style="height:'+((x.level+1)/4*100)+'%" title="Question '+(i+1)+': '+levels[x.level]+'">'+levels[x.level]+'</div>').join('')+'</div><p>Highest attempted: <b>'+levels[highest]+'</b></p><p>Next practice starts at: <b>'+levels[level]+'</b></p><p class="muted">CEFR-inspired practice only, not an official proficiency assessment. Virtual prizes are not Marketplace currency.</p></div><div class="actions"><button id="again" class="primary">Play again</button><button id="menu">Main menu</button></div>';$('again').onclick=()=>start(mode);$('menu').onclick=home()}
 home();
-</script></body></html>
+</script><script type="module" src="../noel-studio-pilot.js?game=math-rabbit-hole"></script></body></html>
