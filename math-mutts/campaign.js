@@ -39,12 +39,15 @@ function cover(){document.body.classList.add('mm-cover-view');clearRank();stopWo
  for(const [id,x,y,w,h] of positions){const q=quests.find(v=>v.id===id);if(!q)continue;const b=btn('',()=>openCoverEpisode(q),menu,'mm-cover-hotspot');b.setAttribute('aria-label','Episode '+episodeNumber(q)+': '+episodeName(q)+' · '+englishTitles[id]);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})}
  const more=btn('',()=>{map();window.scrollTo({top:0,behavior:'instant'})},menu,'mm-cover-hotspot');more.setAttribute('aria-label','Xem tất cả Episode');Object.assign(more.style,{left:'57.4%',top:'88.8%',width:'29.5%',height:'7.2%'});
  const mathlionaire=make('a','♛ Mathlionaire',c,'mm-mathlionaire');mathlionaire.href='./mathlionaire.html';
+ addMathcraft(c);
  const row=make('div',undefined,c,'mm-cover-links');btn('📚 Tất cả Episode / Hồ sơ',()=>{map();window.scrollTo({top:0,behavior:'instant'})},row);
  if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>openCoverEpisode(q),row,'primary')}
  hud()}
+function addMathcraft(parent){const link=make('a','⚔️ Mathcraft · Toán Việt',parent,'mm-mathlionaire mm-mathcraft');link.href='../toan-viet/battle/?from=math-mutts';return link}
 function map(){document.body.classList.remove('mm-cover-view');hasEntered=true;clearRank();stopWorld();active=null;root.replaceChildren();const p=make('section',undefined,root,'panel');make('div','MATH MUTTS 2030 · THE COMIC ADVENTURES',p,'eyebrow');make('h2','Chọn vụ án tiếp theo!',p);make('p','Mỗi tập là một bài toán theo phương pháp của thầy Triết. Chọn tập cần luyện, không cần mở khóa tập trước.',p);if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>resume(q),p,'primary')}
  const g=make('div',undefined,p,'mm-episode-list');quests.forEach((q,i)=>{const b=btn('',()=>{start(q);if(active===q)window.scrollTo({top:0,behavior:'instant'})},g,'mm-episode');makeEpisodeArt(q,b);make('span','EPISODE '+episodeNumber(q),b,'mm-tag');make('strong',episodeName(q),b);make('small',episodeMethods[q.id]||q.method,b);make('small',s.checkpoint?.id===q.id?'Đang làm dở · tiếp tục':s.best[q.id]===100?'💎 Đã nhận gem':s.best[q.id]!==undefined?'Kỷ lục '+s.best[q.id]+'%':q.questions.length+' bước giải',b)});
  make('p','EPISODE '+String(quests.length+1).padStart(2,'0')+' trở đi · Bổ sung theo bài học tiếp theo của thầy Triết.',p,'mm-next-episode');
+ addMathcraft(p);
  const row=make('div',undefined,p,'row');btn('← Bìa truyện',()=>{cover();window.scrollTo({top:0,behavior:'instant'})},row);btn('📜 Nhật ký luyện tập',journal,row);hud();focusTop()}
 function questUnlocked(i){return Number.isInteger(i)&&i>=0&&i<quests.length}
 function renderTrack(q,parent){const track=make('div',undefined,parent,'mm-step-track');track.setAttribute('aria-label','Tiến trình các bước giải');q.questions.forEach((step,i)=>{const n=make('div',undefined,track,'mm-step '+(i<idx?'done':i===idx?'current':'pending'));if(i===idx)n.setAttribute('aria-current','step');make('b',i<idx?'✓':String(i+1),n);make('span',stepLabels[q.id]?.[i]||'Bước '+(i+1),n)})}
