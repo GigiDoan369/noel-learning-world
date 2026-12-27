@@ -46,7 +46,7 @@ async function loadAccount(u){
   rev=data.rev;parentEmail=data.parentEmail||'';const cached=M.get();if(!isEmpty(cached)&&JSON.stringify(cached)!==JSON.stringify(data.state)){try{localStorage.setItem('lich-su-dia-ly-backup:'+u.uid,JSON.stringify(cached))}catch{}}M.set(data.state,'lich-su-dia-ly-account:'+u.uid);onlineReady=true;
   $('parentEmail').value=parentEmail;toggle('importGuest',isEmpty(data.state)&&!isEmpty(M.guest()));
   status('✓ Cloud connected');notice('Cloud tracking active. Finish or sync on one device before opening another.');
- }catch(e){cloudFailure(e);M.showAccount();}finally{busy(false);M.showAccount();}
+ }catch(e){cloudFailure(e);}finally{busy(false);}
 }
 async function boot(){
  if(!cfg?.apiKey||!cfg?.projectId||!cfg?.authDomain||!cfg?.appId){$('setupNotice').textContent='Cloud tracking is not configured. Ask the game owner to complete Firebase setup.';return;}
