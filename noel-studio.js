@@ -145,7 +145,7 @@ function makeLauncher(container,open) {
  return host;
 }
 
-export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,launchers=[]}) {
+export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,launchers=[],library=false}) {
  if(document.querySelector('[data-noel-studio]'))return;
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(game))throw Error('Invalid Studio game');
  const host=el('div',{'data-noel-studio':'true'});
@@ -161,7 +161,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  const signIn=el('button',{type:'button',class:'signin',text:'Sign in with Google',hidden:true});
  const gate=el('section',{class:'gate'},[gateText,signIn]);
  const filter=el('select',{'aria-label':'Filter by game'},[el('option',{value:'all',text:'All Games'}),el('option',{value:game,text:niceGame(game)})]);
- filter.value=game;
+ filter.value=library?'all':game;
  const signed=el('span',{class:'signed'});
  const switcher=el('button',{type:'button',class:'switch',text:'Switch account'});
  const toolbar=el('div',{class:'toolbar',hidden:true},[filter,signed,switcher]);
@@ -189,7 +189,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  }
  function clearDraft(){pending=null;image=null;input.value='';previewImg.removeAttribute('src');preview.hidden=true;upload.value='';updateControls()}
  function updateControls(){
-  const locked=posting||!!pending||preparing||!actor;
+  const chosen=library?(Object.hasOwn(gameLabels,filter.value)?filter.value:null):game;const locked=posting||!!pending||preparing||!actor||!chosen;if(library){filter.disabled=posting||!!pending;input.placeholder=chosen?'Message about '+niceGame(chosen)+'…':'Choose a game to send a message…';}
   input.disabled=locked;attach.disabled=locked;remove.disabled=locked;send.disabled=locked||(!input.value.trim()&&!image);
   retry.hidden=!pending||posting;retry.disabled=posting||!actor;
  }
@@ -201,7 +201,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
   return res;
  }
  function filterOptions(){
-  const old=filter.value;const games=new Set([game,...Array.from(rows.values(),x=>x.game)]);
+  const old=filter.value;const games=new Set([game,...(library?Object.keys(gameLabels):[]),...Array.from(rows.values(),x=>x.game)]);
   filter.replaceChildren(el('option',{value:'all',text:'All Games'}),...Array.from(games).sort().map(id=>el('option',{value:id,text:niceGame(id)})));
   filter.value=games.has(old)?old:'all';
  }
@@ -316,7 +316,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  signIn.addEventListener('click',chooseAccount);switcher.addEventListener('click',chooseAccount);
  window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);window.addEventListener('resize',syncViewport);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dialog.open&&actor){stopPoll();poll()}});
- filter.addEventListener('change',()=>render('bottom'));
+ filter.addEventListener('change',()=>{render('bottom');updateControls()});
  older.addEventListener('click',async()=>{
   if(loading||!actor||!hasOlder)return;loading=true;older.disabled=true;const g=generation;
   try{const res=await call('read',{before:oldest},g);merge(res);oldest=res.oldest;hasOlder=res.hasOlder;render('older')}
@@ -334,7 +334,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  remove.addEventListener('click',()=>{image=null;previewImg.removeAttribute('src');preview.hidden=true;updateControls()});
  async function sendMessage(){
   if(!actor||posting||preparing)return;
-  if(!pending){if(!input.value.trim()&&!image)return;pending={id:crypto.randomUUID(),game,text:input.value,image:image?{mime:image.mime,base64:image.base64}:null}}
+  if(!pending){if(!input.value.trim()&&!image)return;const target=library?(Object.hasOwn(gameLabels,filter.value)?filter.value:null):game;if(!target)return;pending={id:crypto.randomUUID(),game:target,text:input.value,image:image?{mime:image.mime,base64:image.base64}:null}}
   posting=true;updateControls();showStatus('Sending…');const g=generation;
   try{
    const res=await call('send',pending,g);
