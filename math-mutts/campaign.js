@@ -35,13 +35,10 @@ let hasEntered=false;
 function openCoverEpisode(q){if(!q)return;start(q);if(active===q||!document.body.classList.contains('mm-cover-view'))window.scrollTo({top:0,behavior:'instant'})}
 function cover(){document.body.classList.add('mm-cover-view');clearRank();stopWorld();active=null;root.replaceChildren();
  const c=make('section',undefined,root,'mm-cover');const menu=make('div',undefined,c,'mm-cover-menu');const im=make('img',undefined,menu,'mm-cover-image');im.src='frenchie-cover.webp';im.width=1200;im.height=800;im.alt='Math Mutts 2030: The Comic Adventures. Frenchie thám tử cầm kính lúp cạnh quân cờ.';
- const positions=[['tournament',45,37.8,53.3,15.7],['divisibility',45,54.7,53.3,14.9],['money',45,70.8,53.3,15.4]];
- for(const [id,x,y,w,h] of positions){const q=quests.find(v=>v.id===id);if(!q)continue;const b=btn('',()=>openCoverEpisode(q),menu,'mm-cover-hotspot');b.setAttribute('aria-label','Episode '+episodeNumber(q)+': '+episodeName(q)+' · '+englishTitles[id]);Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})}
- const more=btn('',()=>{map();window.scrollTo({top:0,behavior:'instant'})},menu,'mm-cover-hotspot');more.setAttribute('aria-label','Xem tất cả Episode');Object.assign(more.style,{left:'57.4%',top:'88.8%',width:'29.5%',height:'7.2%'});
+ const row=make('div',undefined,menu,'mm-cover-actions');btn('📚 Tất cả Episode / Hồ sơ',()=>{map();window.scrollTo({top:0,behavior:'instant'})},row);
+ if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>openCoverEpisode(q),row,'primary')}
  const mathlionaire=make('a','♛ Mathlionaire',c,'mm-mathlionaire');mathlionaire.href='./mathlionaire.html';
  addMathcraft(c);
- const row=make('div',undefined,c,'mm-cover-links');btn('📚 Tất cả Episode / Hồ sơ',()=>{map();window.scrollTo({top:0,behavior:'instant'})},row);
- if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>openCoverEpisode(q),row,'primary')}
  hud()}
 function addMathcraft(parent){const link=make('a','⚔️ Mathcraft · Toán Việt',parent,'mm-mathlionaire mm-mathcraft');link.href='../toan-viet/battle/?from=math-mutts';return link}
 function map(){document.body.classList.remove('mm-cover-view');hasEntered=true;clearRank();stopWorld();active=null;root.replaceChildren();const p=make('section',undefined,root,'panel');make('div','MATH MUTTS 2030 · THE COMIC ADVENTURES',p,'eyebrow');make('h2','Chọn vụ án tiếp theo!',p);make('p','Mỗi tập là một bài toán theo phương pháp của thầy Triết. Chọn tập cần luyện, không cần mở khóa tập trước.',p);if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>resume(q),p,'primary')}
