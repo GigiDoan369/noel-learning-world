@@ -45,7 +45,7 @@ async function loadAccount(u){
   $('parentEmail').value=parentEmail;toggle('importGuest',isEmpty(data.state)&&!isEmpty(M.guest()));
   status('✓ Cloud connected');notice('Cloud tracking active. Finish or sync on one device before opening another.');
   const review=M.reviewHistory(M.get());toggle('reviewScores',review.count>0);$('reviewNotice').textContent=review.count?`${review.count} previously misgraded answer(s) found. Review and apply to your journal. Other answers and game rewards stay unchanged.`:'';
- }catch(e){cloudFailure(e);M.showAccount();}finally{busy(false);M.showAccount();}
+ }catch(e){cloudFailure(e);}finally{busy(false);}
 }
 async function boot(){
  if(!cfg?.apiKey||!cfg?.projectId||!cfg?.authDomain||!cfg?.appId){$('setupNotice').textContent='Cloud tracking is not configured. Ask the game owner to complete Firebase setup.';return;}
