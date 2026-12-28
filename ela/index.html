@@ -113,4 +113,8 @@ function go(id){if(switching)return;history.pushState(null,'','#'+id);sync()}
 enter.addEventListener('click',()=>go(episode));back.addEventListener('click',()=>go('cover'));
 window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);
 main.inert=!isEpisode();sync();
-})();</script><script type="module" src="../noel-studio-pilot.js?game=ela"></script></body></html>
+})();</script><script type="module" src="../noel-studio/noel-studio-pilot.js?game=ela"></script><script type="module">
+import { mountEnglishProgramme } from '../english-programme.js?v=1';
+const programme=mountEnglishProgramme({host:'ela'});
+const button=document.createElement('button');button.type='button';button.textContent='Phase III · Language Use';button.style.cssText='display:block;margin:12px auto;min-height:44px;padding:8px 14px;border:2px solid #222;border-radius:9px;background:#f5d84a;color:#222;font-weight:800';button.addEventListener('click',()=>programme.open(0));document.getElementById('elaEpisodeTitle').parentElement.after(button);
+</script></body></html>

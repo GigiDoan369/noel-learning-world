@@ -109,3 +109,16 @@
   // Existing completed islands unlock on revisit, without resetting progress.
   if(regionScenes.includes(scene))draw();
 })();
+
+/* PTNK study extension: preserves the original map render, quiz and save state. */
+import('../../english-programme.js?v=1').then(({mountEnglishProgramme})=>{
+  const programme=mountEnglishProgramme({islandNames:Array.from(names)});
+  const original=renderMapTools;
+  function attach(r){
+    const tools=document.getElementById('mapTools');
+    if(!tools||tools.querySelector('[data-english-programme]'))return;
+    const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.englishProgramme='';b.textContent='Reading & Writing';b.addEventListener('click',()=>programme.open(Number.isInteger(r)?r:null));tools.append(b);
+  }
+  renderMapTools=function(r,mode){original(r,mode);attach(r);};
+  if(regionScenes.includes(scene))draw();else attach(null);
+}).catch(error=>console.warn('Reading & Writing unavailable',error));
