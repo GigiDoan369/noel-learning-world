@@ -21,6 +21,28 @@
   if (!apply()) document.addEventListener('DOMContentLoaded', apply, {once:true});
 })();
 
+/* The map-level home icon returns one level at a time; intro navigation is unchanged. */
+(() => {
+  const home=document.querySelector('#mapHead .world-home');
+  if(!home)return;
+  const worldHref=home.getAttribute('href');
+  function syncHome(){
+    const atlas=scene===7;
+    const label=atlas?'Back to Learning World':'Back to the Traveller’s Atlas';
+    home.setAttribute('href',atlas?worldHref:'#atlas');
+    home.setAttribute('aria-label',label);
+    home.title=label;
+  }
+  home.addEventListener('click',event=>{
+    if(scene===7)return;
+    event.preventDefault();
+    go(7);
+  });
+  const previousHeader=showMapHeader;
+  showMapHeader=function(...args){const result=previousHeader.apply(this,args);syncHome();return result;};
+  syncHome();
+})();
+
 /* Island quizzes: reads the Journal's existing treasure data and progress only. */
 (() => {
   'use strict';
@@ -118,10 +140,11 @@ import('../../english-programme.js?v=2').then(({mountEnglishProgramme})=>{
   stage.after(lessons);
   const style=document.createElement('style');style.textContent=`
   #journal-island-lessons[hidden]{display:none!important}
-  #journal-island-lessons{margin:12px auto 80px;padding:14px;max-width:780px;border:2px solid #9c6b34;background:linear-gradient(100deg,#e4c28b,#f8e7bb 18%,#f8e7bb 82%,#e4c28b);color:#4a2916;border-radius:10px;box-shadow:inset 0 0 0 2px #f8e4b7;font-family:Georgia,serif}
-  #journal-island-lessons h2{font-size:clamp(18px,4vw,25px);font-weight:normal;font-style:italic;margin:0 0 10px;text-align:center}
-  #journal-island-lessons .lesson-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  #journal-island-lessons button{min-height:44px;padding:8px 4px;border:1px solid #795329;background:#fff1ce;border-radius:7px;box-shadow:0 2px 4px #7b532d44;font-size:clamp(13px,3.7vw,17px);white-space:normal}
+  #journal-island-lessons{margin:5px auto 60px;padding:5px 8px;max-width:780px;border:1px solid #9c6b34;background:linear-gradient(100deg,#e4c28b,#f8e7bb 18%,#f8e7bb 82%,#e4c28b);color:#4a2916;border-radius:6px;box-shadow:inset 0 0 0 1px #f8e4b7;font-family:Georgia,serif}
+  #journal-island-lessons h2{font-size:clamp(12px,2.8vw,16px);line-height:1.25;font-weight:normal;font-style:italic;margin:0 0 3px;text-align:center}
+  #journal-island-lessons .lesson-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #journal-island-lessons button{min-height:36px;padding:3px 4px;border:1px solid #795329;background:#fff1ce;border-radius:5px;box-shadow:0 1px 2px #7b532d33;font-size:clamp(12px,2.8vw,15px);line-height:1.2;white-space:normal}
+  @media(min-width:600px){#journal-island-lessons:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}#journal-island-lessons h2{margin:0;flex:1;text-align:left}#journal-island-lessons .lesson-actions{flex:1;max-width:50%}}
   body.journal-lesson-active #shell{display:none!important}
   `;document.head.append(style);
   let lastFocus=null,scrollBefore=0;
