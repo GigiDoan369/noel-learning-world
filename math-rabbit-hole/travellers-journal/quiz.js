@@ -110,15 +110,35 @@
   if(regionScenes.includes(scene))draw();
 })();
 
-/* PTNK study extension: preserves the original map render, quiz and save state. */
-import('../../english-programme.js?v=1').then(({mountEnglishProgramme})=>{
-  const programme=mountEnglishProgramme({islandNames:Array.from(names)});
-  const original=renderMapTools;
-  function attach(r){
-    const tools=document.getElementById('mapTools');
-    if(!tools||tools.querySelector('[data-english-programme]'))return;
-    const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.englishProgramme='';b.textContent='Reading & Writing';b.addEventListener('click',()=>programme.open(Number.isInteger(r)?r:null));tools.append(b);
+/* Island lessons: use the existing artwork and map, never add a toolbar tab. */
+import('../../english-programme.js?v=2').then(({mountEnglishProgramme})=>{
+  const shell=document.getElementById('shell'),stage=document.getElementById('stage');
+  if(!shell||!stage)return;
+  const lessons=document.createElement('section');lessons.id='journal-island-lessons';lessons.hidden=true;
+  stage.after(lessons);
+  const style=document.createElement('style');style.textContent=`
+  #journal-island-lessons[hidden]{display:none!important}
+  #journal-island-lessons{margin:12px auto 80px;padding:14px;max-width:780px;border:2px solid #9c6b34;background:linear-gradient(100deg,#e4c28b,#f8e7bb 18%,#f8e7bb 82%,#e4c28b);color:#4a2916;border-radius:10px;box-shadow:inset 0 0 0 2px #f8e4b7;font-family:Georgia,serif}
+  #journal-island-lessons h2{font-size:clamp(18px,4vw,25px);font-weight:normal;font-style:italic;margin:0 0 10px;text-align:center}
+  #journal-island-lessons .lesson-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #journal-island-lessons button{min-height:44px;padding:8px 4px;border:1px solid #795329;background:#fff1ce;border-radius:7px;box-shadow:0 2px 4px #7b532d44;font-size:clamp(13px,3.7vw,17px);white-space:normal}
+  body.journal-lesson-active #shell{display:none!important}
+  `;document.head.append(style);
+  let lastFocus=null,scrollBefore=0;
+  const programme=mountEnglishProgramme({islandNames:Array.from(names),inline:true,onEnter:()=>{lastFocus=document.activeElement;scrollBefore=window.scrollY;document.body.classList.add('journal-lesson-active');},onExit:()=>{document.body.classList.remove('journal-lesson-active');window.scrollTo(0,scrollBefore);lastFocus?.focus({preventScroll:true});}});
+  const originalDraw=draw;
+  const skills=['Reading comprehension','Gapped text','True / False / Not Given & Summary','Word Formation & Error Correction','Sentence Transformation'];
+  function displayLessons(){
+    lessons.hidden=!regionScenes.includes(scene);
+    lessons.replaceChildren();
+    if(lessons.hidden)return;
+    const r=regionScenes.indexOf(scene);
+    const title=document.createElement('h2');title.textContent=skills[r];lessons.append(title);
+    const actions=document.createElement('div');actions.className='lesson-actions';lessons.append(actions);
+    for(const [label,mode] of [['Study','study'],['Practice','practice'],['Exam','exam']]){
+      const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>programme.open(r,mode));actions.append(b);
+    }
   }
-  renderMapTools=function(r,mode){original(r,mode);attach(r);};
-  if(regionScenes.includes(scene))draw();else attach(null);
-}).catch(error=>console.warn('Reading & Writing unavailable',error));
+  draw=function(){originalDraw();displayLessons();};
+  displayLessons();
+}).catch(error=>console.warn('Island lessons unavailable',error));
