@@ -23,3 +23,13 @@ html.nlw-cover-active #nlwCover{display:block;visibility:visible;position:fixed;
 
 /* Approved illustrated covers; no drawn navigation or duplicate title strip. */
 #nlwCover .nlw-approved-art{display:block;width:100%;height:auto;overflow:hidden;background:var(--nlw-card);max-height:65dvh}#nlwCover .nlw-stage{max-width:920px}@media(max-width:560px){#nlwCover .nlw-approved-art{max-height:none}}
+
+/* ELA comic-style return to the main bookshelf; used only for explicit home links. */
+a.nlw-home-back,#nlwCover .nlw-back{
+  box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;
+  padding:9px 12px!important;border:2px solid #252525!important;border-radius:5px!important;
+  background:#fffdf6!important;color:#252525!important;box-shadow:3px 3px #252525!important;
+  font:800 16px/1.25 system-ui,Arial,sans-serif!important;text-decoration:none!important;
+  white-space:nowrap;touch-action:manipulation;
+}
+a.nlw-home-back:focus-visible,#nlwCover .nlw-back:focus-visible{outline:3px solid #306f9f!important;outline-offset:3px}

@@ -1,3 +1,26 @@
+/* Presentation only: match the Journal's existing full-text home link, never the compact map controls. */
+(() => {
+  const root = new URL('../../', location.href);
+  const apply = () => {
+    const link = [...document.querySelectorAll('a[href]')].find(a => {
+      const target = new URL(a.href, location.href);
+      const label = a.textContent.replace(/\s+/g, ' ').trim().replace(/^[←‹⟵]\s*/, '');
+      return target.origin === root.origin &&
+        (target.pathname === root.pathname || target.pathname === root.pathname + 'index.html') &&
+        /^(?:Back to |Noel )?Learning World$/i.test(label);
+    });
+    if (!link) return false;
+    if (!document.querySelector('link[data-nlw-home-style]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = new URL('learning-cover.css?v=3', root).href;
+      css.dataset.nlwHomeStyle = ''; document.head.append(css);
+    }
+    link.classList.add('nlw-home-back'); link.textContent = '← Learning World';
+    return true;
+  };
+  if (!apply()) document.addEventListener('DOMContentLoaded', apply, {once:true});
+})();
+
 /* Island quizzes: reads the Journal's existing treasure data and progress only. */
 (() => {
   'use strict';
