@@ -1,6 +1,8 @@
 // Shared Studio entry. The approved public gateway URL is not an authorization credential.
-import { mountNoelStudio } from './noel-studio.js?v=floating3';
-const game=new URL(import.meta.url).searchParams.get('game') || 'travellers-journal';
+import { mountNoelStudio } from './noel-studio.js?v=registry4';
+import { challengeGame } from './noel-game-registry.js?v=1';
+const requested=new URL(import.meta.url).searchParams.get('game') || 'travellers-journal';
+const game=requested==='challenge-arena'?challengeGame(new URLSearchParams(location.search).get('lang')):requested;
 const library=new URL(import.meta.url).searchParams.get('library')==='1';
 const floating=new URL(import.meta.url).searchParams.get('floating')==='1';
 // An embedded sub-map uses its parent's already-visible Studio; standalone maps still mount their own.

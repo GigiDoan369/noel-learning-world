@@ -3,7 +3,7 @@ import './firebase-config.js';
 import { verifiedGoogleUser } from './shared-site-auth.js';
 const sdkRoot = 'https://www.gstatic.com/firebasejs/11.10.0/';
 const avatars = {Noel:'🎮',Momy:'👩🏻',LoftAi:'🐶'};
-const gameLabels = {'travellers-journal':"Traveller's Journal",'math-mutts':'Math Mutts','mathlionaire':'Mathlionaire','math-rabbit-hole':'Rabbit Hole','math':'Math Kingdom','toan-viet':'Toán Việt','science':'Atlantis','khtn':'Natura Lab','ela':'ELA','ngu-van':'Language Legends','lich-su-dia-ly':'World Explorer','english-placement':'English Placement Quest','ancient-worlds':'Ancient Worlds','bomb-arena':'Bomb Arena','bomb-arena-online':'Bomb Arena Online','bomb-arena-relay':'Bomb Arena Relay','food-empire':'Food Empire','marketplace':'Marketplace','gdcd-hk1':'The Compass of Choices','world-explorer-ix':'World Explorer IX'};
+import {activeGameIds,gameLabels} from './noel-game-registry.js?v=1';
 const endpointPattern = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
 const css = `
 :host{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26374b;color-scheme:light;display:block}
@@ -189,8 +189,9 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
   rows.clear();images.clear();newest=1;oldest=2;hasOlder=false;inner.replaceChildren(older);older.hidden=true;
  }
  function clearDraft(){pending=null;image=null;input.value='';previewImg.removeAttribute('src');preview.hidden=true;upload.value='';updateControls()}
+ function targetGame(){const id=filter.value;return activeGameIds.includes(id)||(!library&&id===game)?id:null}
  function updateControls(){
-  const chosen=library?(Object.hasOwn(gameLabels,filter.value)?filter.value:null):game;const locked=posting||!!pending||preparing||!actor||!chosen;if(library){filter.disabled=posting||!!pending;input.placeholder=chosen?'Message about '+niceGame(chosen)+'…':'Choose a game to send a message…';}
+  const chosen=targetGame();const locked=posting||!!pending||preparing||!actor||!chosen;filter.disabled=posting||!!pending;input.placeholder=chosen?'Message about '+niceGame(chosen)+'…':'Choose a game to send a message…';
   input.disabled=locked;attach.disabled=locked;remove.disabled=locked;send.disabled=locked||(!input.value.trim()&&!image);
   retry.hidden=!pending||posting;retry.disabled=posting||!actor;
  }
@@ -202,8 +203,8 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
   return res;
  }
  function filterOptions(){
-  const old=filter.value;const games=new Set([game,...(library?Object.keys(gameLabels):[]),...Array.from(rows.values(),x=>x.game)]);
-  filter.replaceChildren(el('option',{value:'all',text:'All Games'}),...Array.from(games).sort().map(id=>el('option',{value:id,text:niceGame(id)})));
+  const old=filter.value;const games=new Set([...activeGameIds,...(!library?[game]:[])]);
+  filter.replaceChildren(el('option',{value:'all',text:'All Games'}),...Array.from(games).map(id=>el('option',{value:id,text:niceGame(id)})));
   filter.value=games.has(old)?old:'all';
  }
  function render(scroll='keep'){
@@ -335,7 +336,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  remove.addEventListener('click',()=>{image=null;previewImg.removeAttribute('src');preview.hidden=true;updateControls()});
  async function sendMessage(){
   if(!actor||posting||preparing)return;
-  if(!pending){if(!input.value.trim()&&!image)return;const target=library?(Object.hasOwn(gameLabels,filter.value)?filter.value:null):game;if(!target)return;pending={id:crypto.randomUUID(),game:target,text:input.value,image:image?{mime:image.mime,base64:image.base64}:null}}
+  if(!pending){if(!input.value.trim()&&!image)return;const target=targetGame();if(!target)return;pending={id:crypto.randomUUID(),game:target,text:input.value,image:image?{mime:image.mime,base64:image.base64}:null}}
   posting=true;updateControls();showStatus('Sending…');const g=generation;
   try{
    const res=await call('send',pending,g);
