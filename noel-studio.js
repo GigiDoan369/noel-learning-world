@@ -149,6 +149,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  if(document.querySelector('[data-noel-studio]'))return;
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(game))throw Error('Invalid Studio game');
  const host=el('div',{'data-noel-studio':'true'});
+ host.style.setProperty('visibility','visible','important');
  document.body.append(host);
  const root=host.attachShadow({mode:'open'});
  const style=el('style',{text:css});
@@ -350,16 +351,15 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  send.addEventListener('click',sendMessage);retry.addEventListener('click',sendMessage);
  composer.addEventListener('submit',e=>{e.preventDefault();sendMessage()});
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendMessage()}});
- for(const l of launchers){
-  if(!l.container)continue;
-  const launch=makeLauncher(l.container,open);
-  if(l.placement==='floating')launch.style.cssText+='position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:9999;width:44px;height:44px;';
-  if(l.placement==='intro')launch.style.cssText+='float:right;margin-left:6px;';
-  if(l.placement==='map'){
-   if(getComputedStyle(l.container).position==='static')l.container.style.position='relative';
-   launch.style.cssText+='position:absolute;right:3px;top:4px;width:44px;height:44px;';
-  }
+ // Game entry points all use one viewport-anchored launcher, including legacy Journal callers.
+ const wantsLauncher=launchers.length>0;
+ if(wantsLauncher){
+  const launch=makeLauncher(document.body,open);
+  launch.style.cssText+='position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483647;width:44px;height:44px;';
+  // Illustrated cover screens hide other body children; the Studio must remain accessible above them.
+  launch.style.setProperty('visibility','visible','important');
  }
+
  updateControls();
  return {open,close:()=>dialog.close()};
 }
