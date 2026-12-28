@@ -15,6 +15,7 @@ export function validateResult(d) {
  d.finishedAt>=1735689600000 && d.finishedAt<=4102444800000 &&
  Array.isArray(d.missed) && d.missed.length<=d.total && d.missed.every(token);
 }
+const errorCode=e=>{const code=typeof e?.code==='string'?e.code.split('/').at(-1):null;return ['permission-denied','unauthenticated','unavailable','deadline-exceeded','failed-precondition','resource-exhausted','aborted','internal','invalid-argument','cancelled','network-request-failed'].includes(code)?code:code==='unknown'?'unknown':'unconfirmed';};
 const equal=(a,b)=>fields.every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
 export function createResultStore(db,sdk,auth,uid){
  function owner(){const u=auth.currentUser;if(!u||u.uid!==uid||u.isAnonymous||!u.emailVerified||!u.providerData?.some(p=>p.providerId==='google.com'))throw Error('Account changed or not verified');}
@@ -67,7 +68,8 @@ function connect(){
  return connection;
 }
 export function createSession(scope, matches, cloud){
- let sessionRows=getLocal(scope), active=null, status=scope==='guest'?'guest':'local';
+ let sessionRows=getLocal(scope), active=null, status=scope==='guest'?'guest':'local',readError=null,writeError=null;
+ const report=()=>({status,readError,writeError,pending:[...sessionRows.values()].filter(x=>!x.confirmed).length});
  const refreshLocal=()=>{for(const [id,x] of getLocal(scope))if(!sessionRows.get(id)?.confirmed||x.confirmed)sessionRows.set(id,x);};
  const rows=game=>{if(!matches())return [];refreshLocal();return [...sessionRows].map(([id,x])=>({id,...x.result,confirmed:!!x.confirmed})).filter(x=>!game||x.game===game).sort((a,b)=>a.finishedAt-b.finishedAt||a.id.localeCompare(b.id));};
  function record(id,result){
@@ -82,23 +84,23 @@ export function createSession(scope, matches, cloud){
   if(!cloud||!matches())return status;
   if(active)return active;
   active=(async()=>{
-   status='syncing';refreshLocal();let failure=false;
+   status='syncing';readError=null;writeError=null;refreshLocal();let failure=false;
    try{
     const incoming=await cloud.list();
-    if(!matches())return 'changed';
-    for(const {id,...result} of incoming){const old=sessionRows.get(id);if(old&&!equal(old.result,result)){failure=true;continue;}
+    if(!matches())return status='changed';
+    for(const {id,...result} of incoming){const old=sessionRows.get(id);if(old&&!equal(old.result,result)){failure=true;readError='conflict';continue;}
       const row={result,confirmed:true};sessionRows.set(id,row);putLocal(scope,id,row);}
-   }catch{failure=true;}
+   }catch(error){failure=true;readError=errorCode(error);}
    for(const [id,row] of sessionRows){
-    if(!matches())return 'changed';
+    if(!matches())return status='changed';
     if(row.confirmed)continue;
-    try{await cloud.upload(id,row.result);if(!matches())return 'changed';const confirmed={...row,confirmed:true};sessionRows.set(id,confirmed);putLocal(scope,id,confirmed);}
-    catch{failure=true;}
+    try{await cloud.upload(id,row.result);if(!matches())return status='changed';const confirmed={...row,confirmed:true};sessionRows.set(id,confirmed);putLocal(scope,id,confirmed);}
+    catch(error){failure=true;writeError=errorCode(error);}
    }
    status=failure?'pending':'synced';return status;
   })().finally(()=>{active=null;});return active;
  }
- return {scope,matches,rows,record,sync,status:()=>status};
+ return {scope,matches,rows,record,sync,status:()=>status,report,confirmed:id=>matches()&&sessionRows.get(id)?.confirmed===true};
 }
 export async function getResultSession(){
  try {
@@ -110,3 +112,11 @@ export async function getResultSession(){
  }catch{return createSession(null,()=>true,null);}
 }
 export function waitBrief(promise,ms=4000){return Promise.race([promise,new Promise(resolve=>setTimeout(()=>resolve(null),ms))]);}
+
+export function syncDiagnostic(session){
+ const r=session?.report?.();if(!r)return '';
+ if(r.status==='syncing')return 'Checking cloud…';
+ if(r.status==='synced')return 'Cloud checked';
+ if(r.status!=='pending')return '';
+ return ['Cloud pending',r.readError?'read: '+r.readError:null,r.writeError?'write: '+r.writeError:null,r.pending+' awaiting confirmation'].filter(Boolean).join(' · ');
+}

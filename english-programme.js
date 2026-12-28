@@ -1,9 +1,9 @@
 import { englishProgramme as P } from './english-content.js?v=2';
-import {getResultSession,createSession,stableResultId,freshResultId,waitBrief} from './learning-results.js?v=1';
+import {getResultSession,createSession,stableResultId,freshResultId,waitBrief,syncDiagnostic} from './learning-results.js?v=2';
 const normal=s=>String(s).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'');
 export function matches(q,answer){return [q.answer,...(q.alternatives||[])].some(a=>normal(a)===normal(answer));}
 
-/* Local, identity-scoped adaptive assessment. No Firestore/Studio writes. */
+/* Identity-scoped adaptive assessment and cloud result synchronization. */
 export function adaptivePlan(sets,history){
  const rows=Array.isArray(history)?history:[];
  const existing=rows.filter(r=>r&&sets.some(p=>p.id===r.setId)&&Number.isFinite(r.score)&&r.score>=0&&r.score<=100);
@@ -44,12 +44,12 @@ async function adaptiveSession(session){
   return [...merged.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
  };
  const label=()=>!session.matches()?'Account changed · reopen lesson':scope==='guest'?'Guest · this device only':!scope?'Session only · no account confirmed':session.status()==='synced'?'Google account · cloud checked':'Google account · local / cloud pending';
- return {rows,label,sync:()=>session.sync(),record(skill,set,marks,independent){
+ return {rows,label,sync:()=>session.sync(),diagnostic:()=>syncDiagnostic(session),canSync:scope?.startsWith('uid:'),record(skill,set,marks,independent){
   if(!session.matches())return {saved:false,changed:true};
   const prior=rows(skill).some(r=>r.setId===set.id&&r.independent===true);
   const result={game:'travellers-journal',skill,setId:set.id,correct:marks.filter(m=>m.ok).length,total:marks.length,assisted:0,independent:independent&&!prior,finishedAt:Date.now(),missed:marks.filter(m=>!m.ok).map(m=>m.id)};
   const output=session.record(freshResultId(),result);
-  return {...output,cloud:scope?.startsWith('uid:')&&!output.changed&&!output.invalid&&!output.conflict?session.sync():null};
+  return {...output,cloud:scope?.startsWith('uid:')&&!output.changed&&!output.invalid&&!output.conflict?session.sync():null,retry:()=>session.sync(),diagnostic:()=>syncDiagnostic(session),confirmed:()=>session.confirmed(output.id)};
  }};
 }
 
@@ -97,7 +97,7 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
  const packs=host==='ela'?[P.ela]:P.packs;
  let adaptive=null, opening=0;
  const plan=i=>adaptive&&P.adaptive?.[packs[i].id]?adaptivePlan(P.adaptive[packs[i].id],adaptive.rows(packs[i].id)):null;
- function pathway(i){const p=plan(i);if(!p)return;el('p',adaptive.label()+' · '+p.level+' · '+p.passed+'/2 distinct B1 assessments at 80% or above.');if(p.last)el('p','Last assessment: '+p.last.score+'% · '+({foundation:'Review foundational skills and missed questions.', 'new-context':'Practise in a different context.',advance:'B1 checkpoint reached; B2 is open.',confirm:'Confirm with another independent assessment.',start:'Start here.'}[p.action]||''));if(p.exhausted)el('p','No unseen assessment remains at this level. Review is available; more original sets are needed to continue independent mastery checks.');}
+ function pathway(i){const p=plan(i);if(!p)return;const line=el('p',adaptive.label()+' · '+p.level+' · '+p.passed+'/2 distinct B1 assessments at 80% or above.');if(adaptive.canSync){const session=adaptive,info=el('p',session.diagnostic());const retry=btn('Retry cloud sync',async()=>{retry.disabled=true;info.textContent='Checking cloud…';await session.sync();if(info.isConnected){info.textContent=session.diagnostic()||session.label();const refreshed=plan(i);if(refreshed)line.textContent=session.label()+' · '+refreshed.level+' · '+refreshed.passed+'/2 distinct B1 assessments at 80% or above.';retry.disabled=false;}});}if(p.last)el('p','Last assessment: '+p.last.score+'% · '+({foundation:'Review foundational skills and missed questions.', 'new-context':'Practise in a different context.',advance:'B1 checkpoint reached; B2 is open.',confirm:'Confirm with another independent assessment.',start:'Start here.'}[p.action]||''));if(p.exhausted)el('p','No unseen assessment remains at this level. Review is available; more original sets are needed to continue independent mastery checks.');}
  function practiceFor(i){const p=plan(i),base=packs[i];if(!p?.last?.missed?.length)return base;const set=P.adaptive[base.id].find(x=>x.id===p.last.setId);const items=set?.items.filter(q=>p.last.missed.includes(q.id));return items?.length?{...set,items}:base;}
  function assessment(i){const p=plan(i);if(!p)return exam([packs[i]],i);if(!p.next){head('Assessment · '+packs[i].title);pathway(i);btn('Review mistakes',()=>practice(practiceFor(i),i));btn('Back to skills',()=>menu(i));return;}exam([p.next],i,true);}
  const label=(p,i)=>host==='journal'&&islandNames[i]?islandNames[i]+' · '+p.title:p.title;
@@ -119,7 +119,15 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
  }
  function result(q,answer,parent){const ok=matches(q,answer);const f=el('p',(ok?'Correct! ':answer?'Review this answer. ':'Not answered. ')+'\nAnswer: '+q.answer+'\n'+q.why,parent);f.className=ok?'ep-good':'ep-bad';f.setAttribute('role','status');return ok;}
  function practice(p,index){let i=0,score=0,marks=[];const session=adaptive;function show(){head('Practice · '+p.title);if(i===p.items.length){el('p',score+' / '+p.items.length+' matched the answer key. Alternative valid answers can be reviewed manually.');if(host==='journal'&&session){const saved=session.record(packs[index]?.id||'mixed',{id:'practice:'+p.id},marks,false);showSaved(saved);}btn('Back to skills',()=>menu(index));return;}const meter=el('progress');meter.className='ep-progress';meter.max=p.items.length;meter.value=i;meter.setAttribute('aria-label','Practice progress');el('p','Question '+(i+1)+' / '+p.items.length+' · '+score+' correct');passage(p);const q=p.items[i],f=field(q,root),r=row(),check=btn('Check',()=>{if(!f.get().trim())return;f.lock();check.disabled=true;const ok=result(q,f.get(),root);marks.push({id:q.id,ok});if(ok)score++;meter.value=i+1;next.disabled=false;},r),next=btn('Next',()=>{i++;show();},r);next.disabled=true;btn('Back',()=>menu(index),r);}show();}
- function showSaved(recorded){if(!recorded)return;const msg=el('p',recorded.changed?'Account changed · result not attributed.':recorded.saved?'Saved on this device. Checking cloud…':'Result not durably saved.');if(!recorded.cloud&&recorded.saved)msg.textContent='Saved on this device only.';if(recorded.cloud)recorded.cloud.then(state=>{if(msg.isConnected)msg.textContent=state==='synced'?'Cloud checked · result saved.':state==='changed'?'Account changed · local record retained.':recorded.saved?'Cloud pending · local record retained.':'Cloud not confirmed · local storage unavailable.';});}
+ function showSaved(recorded){
+ if(!recorded)return;
+ const msg=el('p',recorded.changed?'Account changed · result not attributed.':recorded.saved?'Saved on this device. Checking cloud…':'Result not durably saved.');
+ if(!recorded.cloud){if(recorded.saved)msg.textContent='Saved on this device only.';return;}
+ const diagnostic=el('p','Checking cloud…');
+ const render=state=>{if(!msg.isConnected)return;msg.textContent=recorded.confirmed()?'Cloud checked · result saved.':state==='changed'?'Account changed · local record retained.':recorded.saved?'Cloud pending · local record retained.':'Cloud not confirmed · local storage unavailable.';diagnostic.textContent=recorded.diagnostic();};
+ const retry=btn('Retry cloud sync',async()=>{retry.disabled=true;diagnostic.textContent='Checking cloud…';render(await recorded.retry());if(retry.isConnected)retry.disabled=false;});
+ recorded.cloud.then(render);
+ }
  function exam(list,index,independent=false){head('Mini Exam · '+(list.length===1?list[0].title:'Reading & Writing'));const count=list.reduce((n,p)=>n+p.items.length,0),minutes=Math.ceil(count*1.4);el('p',count+' questions · '+minutes+' minutes · practice-bank mini exam, not a full official PTNK paper. Explanations appear only after submission. Exact-key score; alternative written answers need manual review.');const clock=el('p','Time remaining: '+minutes+':00');clock.setAttribute('role','timer');const all=[];for(const p of list){el('h3',p.title);passage(p);for(const q of p.items)all.push({q,field:field(q,root)});}
   const footer=row();let finished=false;const done=btn('Submit exam',()=>{if(finished)return;finished=true;stop();const answers=all.map(x=>({...x,answer:x.field.get()}));const recorded=host==='journal'&&adaptive?adaptive.record(packs[index]?.id||'mixed',independent?list[0]:{id:'mini:'+(list.length===1?list[0].id:'mixed')},answers.map(x=>({id:x.q.id,ok:matches(x.q,x.answer)})),independent):null;head('Exam results');showSaved(recorded);if(independent&&recorded&&!recorded.changed)pathway(index);el('p',answers.filter(x=>matches(x.q,x.answer)).length+' / '+count+' · exact-key score');for(const x of answers){el('h3',x.q.prompt);el('p','Your answer: '+(x.answer||'—'));result(x.q,x.answer,root);}btn('Back to skills',()=>menu(index));root.scrollTop=0;},footer);
   const until=Date.now()+minutes*60000;timer=setInterval(()=>{const s=Math.max(0,Math.ceil((until-Date.now())/1000));clock.textContent='Time remaining: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)done.click();},250);
