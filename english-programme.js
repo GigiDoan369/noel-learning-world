@@ -1,4 +1,5 @@
 import { englishProgramme as P } from './english-content.js?v=2';
+import {getResultSession,createSession,stableResultId,freshResultId,waitBrief} from './learning-results.js?v=1';
 const normal=s=>String(s).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'');
 export function matches(q,answer){return [q.answer,...(q.alternatives||[])].some(a=>normal(a)===normal(answer));}
 
@@ -16,33 +17,39 @@ export function adaptivePlan(sets,history){
  const action=last?(last.score<60?'foundation':last.score<80?'new-context':passed>=2?'advance':'confirm'):'start';
  return {level,passed,next,last,action,exhausted:!next};
 }
-function localAdaptiveIdentity(){
- let auth=null,ready=false;
- const base='https://www.gstatic.com/firebasejs/11.10.0/';
- Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import('./firebase-config.js'),import('./shared-site-auth.js')]).then(async([a,f,_,{verifiedGoogleUser}])=>{
-  const app=a.getApps().find(x=>x.name==='[DEFAULT]')||a.initializeApp(globalThis.MK_FIREBASE_CONFIG);
-  auth=f.getAuth(app);await auth.authStateReady();ready=true;
-  identity.verified=verifiedGoogleUser;
- }).catch(()=>{});
- const identity={verified:()=>false,scope(){if(!ready||!auth)return null;const u=auth.currentUser;if(!u||u.isAnonymous)return 'guest';return identity.verified(u)?'uid:'+u.uid:null;}};
- return identity;
-}
-function adaptiveSession(identity){
- const scope=identity.scope(),key=scope?'nlw:traveller-adaptive:v1:'+scope:null;
- let data={};let durable=!!key;
- try{if(key){const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))data=raw;}}catch{durable=false;}
- const rows=skill=>Array.isArray(data[skill])?data[skill]:[];
- const label=()=>durable?(scope==='guest'?'Guest · saved on this device':'Google account · saved on this device'):'Session only · no cross-device sync';
- return {rows,label,record(skill,set,marks,independent){
-  if(scope!==identity.scope())return {saved:false,changed:true};
-  const score=Math.round(100*marks.filter(m=>m.ok).length/marks.length);
+async function adaptiveSession(session){
+ const scope=session.scope, key=scope?'nlw:traveller-adaptive:v1:'+scope:null;
+ let legacy={};
+ try{if(key){const value=JSON.parse(localStorage.getItem(key)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))legacy=value;}}catch{}
+ const legacyRows=skill=>Array.isArray(legacy[skill])?legacy[skill]:[];
+ // Only an already UID-scoped, validated assessment can be migrated. Guest and unscoped histories stay local.
+ if(scope?.startsWith('uid:')&&session.matches()){
+  for(const [skill,sets] of Object.entries(P.adaptive||{})){
+   for(const entry of legacyRows(skill)){
+    const set=sets.find(s=>s.id===entry?.setId);
+    if(!set||!Array.isArray(entry.missed)||new Set(entry.missed).size!==entry.missed.length||!entry.missed.every(id=>set.items.some(q=>q.id===id)))continue;
+    const result={game:'travellers-journal',skill,setId:set.id,correct:set.items.length-entry.missed.length,total:set.items.length,assisted:0,independent:entry.independent===true,finishedAt:Date.parse(entry.at),missed:entry.missed};
+    if(Math.round(100*result.correct/result.total)!==entry.score)continue;
+    try{const id=await stableResultId(result);if(session.matches())session.record(id,result);}catch{}
+   }
+  }
+ }
+ const toRow=r=>({setId:r.setId,score:Math.round(100*r.correct/r.total),independent:r.independent,at:new Date(r.finishedAt).toISOString(),missed:r.missed});
+ const rows=skill=>{
+  if(!session.matches())return [];
+  const merged=new Map();
+  const add=r=>{if(!r||!Array.isArray(r.missed)||!Number.isFinite(Date.parse(r.at)))return;const k=JSON.stringify([r.setId,r.score,r.independent,r.at,r.missed]);if(!merged.has(k))merged.set(k,r);};
+  legacyRows(skill).forEach(add);
+  session.rows('travellers-journal').filter(r=>r.skill===skill).map(toRow).forEach(add);
+  return [...merged.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+ };
+ const label=()=>!session.matches()?'Account changed · reopen lesson':scope==='guest'?'Guest · this device only':!scope?'Session only · no account confirmed':session.status()==='synced'?'Google account · cloud checked':'Google account · local / cloud pending';
+ return {rows,label,sync:()=>session.sync(),record(skill,set,marks,independent){
+  if(!session.matches())return {saved:false,changed:true};
   const prior=rows(skill).some(r=>r.setId===set.id&&r.independent===true);
-  const entry={setId:set.id,score,independent:independent&&!prior,at:new Date().toISOString(),missed:marks.filter(m=>!m.ok).map(m=>m.id)};
-  // Never drop the first independent result when appending ordinary retries.
-  const old=rows(skill);
-  data={...data,[skill]:[...old,entry]};
-  if(key&&durable){try{localStorage.setItem(key,JSON.stringify(data));}catch{durable=false;}}
-  return {saved:durable,entry};
+  const result={game:'travellers-journal',skill,setId:set.id,correct:marks.filter(m=>m.ok).length,total:marks.length,assisted:0,independent:independent&&!prior,finishedAt:Date.now(),missed:marks.filter(m=>!m.ok).map(m=>m.id)};
+  const output=session.record(freshResultId(),result);
+  return {...output,cloud:scope?.startsWith('uid:')&&!output.changed&&!output.invalid&&!output.conflict?session.sync():null};
  }};
 }
 
@@ -82,13 +89,13 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
  `;document.head.append(css);
  let timer=null;
  const stop=()=>{if(timer!==null)clearInterval(timer);timer=null;};
- root.addEventListener('close',stop); const close=()=>{stop();if(inline){root.hidden=true;onExit();}else root.close();};
+ root.addEventListener('close',stop); const close=()=>{opening++;stop();if(inline){root.hidden=true;onExit();}else root.close();};
  const el=(tag,text,parent=root)=>make(tag,text,parent);
  const btn=(text,fn,parent=root)=>{const b=el('button',text,parent);b.type='button';b.addEventListener('click',fn);return b;};
  const row=()=>{const r=el('div');r.className='ep-row';return r;};
  const head=title=>{stop();root.replaceChildren();const header=el('header');header.className='ep-header';btn(inline?'← Explore':'Close',close,header);const h=el('h2',title,header);h.id='nlw-english-heading';if(inline)window.scrollTo(0,0);};
  const packs=host==='ela'?[P.ela]:P.packs;
- const identity=host==='journal'?localAdaptiveIdentity():null;let adaptive=null;
+ let adaptive=null, opening=0;
  const plan=i=>adaptive&&P.adaptive?.[packs[i].id]?adaptivePlan(P.adaptive[packs[i].id],adaptive.rows(packs[i].id)):null;
  function pathway(i){const p=plan(i);if(!p)return;el('p',adaptive.label()+' · '+p.level+' · '+p.passed+'/2 distinct B1 assessments at 80% or above.');if(p.last)el('p','Last assessment: '+p.last.score+'% · '+({foundation:'Review foundational skills and missed questions.', 'new-context':'Practise in a different context.',advance:'B1 checkpoint reached; B2 is open.',confirm:'Confirm with another independent assessment.',start:'Start here.'}[p.action]||''));if(p.exhausted)el('p','No unseen assessment remains at this level. Review is available; more original sets are needed to continue independent mastery checks.');}
  function practiceFor(i){const p=plan(i),base=packs[i];if(!p?.last?.missed?.length)return base;const set=P.adaptive[base.id].find(x=>x.id===p.last.setId);const items=set?.items.filter(q=>p.last.missed.includes(q.id));return items?.length?{...set,items}:base;}
@@ -96,7 +103,7 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
  const label=(p,i)=>host==='journal'&&islandNames[i]?islandNames[i]+' · '+p.title:p.title;
  function menu(index){
   head(host==='ela'?'Detective Noel · Phase III':'Traveller’s Journal · PTNK 2030');
-  el('p',host==='journal'?'Adaptive pilot · B1 to B2. Two distinct first assessments at 80% unlock the next level. Results stay on this device; no cloud sync yet.':'Starter programme · B1–B2 activities now; B2–C2 expansion planned.');
+  el('p',host==='journal'?'Adaptive pilot · B1 to B2. Two distinct first assessments at 80% unlock the next level. Google account results sync to the cloud when confirmed; Guest stays on this device.':'Starter programme · B1–B2 activities now; B2–C2 expansion planned.');
   if(index===null){for(const [i,p] of packs.entries())btn(label(p,i),()=>menu(i),row());}
   else {const p=packs[index];el('h3',label(p,index));pathway(index);const r=row();btn('Study',()=>study(p,index),r);btn('Practice',()=>practice(practiceFor(index),index),r);btn('Exam',()=>assessment(index),r);btn('All skills',()=>menu(null),r);}
   if(host==='journal'){btn('Mixed mini exam',()=>exam(packs,null),row());const a=el('a','ELA · Language Use',row());a.href='../../ela/';}
@@ -111,10 +118,27 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
   return {get,lock:()=>group.querySelectorAll('input').forEach(n=>n.disabled=true)};
  }
  function result(q,answer,parent){const ok=matches(q,answer);const f=el('p',(ok?'Correct! ':answer?'Review this answer. ':'Not answered. ')+'\nAnswer: '+q.answer+'\n'+q.why,parent);f.className=ok?'ep-good':'ep-bad';f.setAttribute('role','status');return ok;}
- function practice(p,index){let i=0,score=0;function show(){head('Practice · '+p.title);if(i===p.items.length){el('p',score+' / '+p.items.length+' matched the answer key. Alternative valid answers can be reviewed manually.');btn('Back to skills',()=>menu(index));return;}const meter=el('progress');meter.className='ep-progress';meter.max=p.items.length;meter.value=i;meter.setAttribute('aria-label','Practice progress');el('p','Question '+(i+1)+' / '+p.items.length+' · '+score+' correct');passage(p);const q=p.items[i],f=field(q,root),r=row(),check=btn('Check',()=>{if(!f.get().trim())return;f.lock();check.disabled=true;if(result(q,f.get(),root))score++;meter.value=i+1;next.disabled=false;},r),next=btn('Next',()=>{i++;show();},r);next.disabled=true;btn('Back',()=>menu(index),r);}show();}
+ function practice(p,index){let i=0,score=0,marks=[];const session=adaptive;function show(){head('Practice · '+p.title);if(i===p.items.length){el('p',score+' / '+p.items.length+' matched the answer key. Alternative valid answers can be reviewed manually.');if(host==='journal'&&session){const saved=session.record(packs[index]?.id||'mixed',{id:'practice:'+p.id},marks,false);showSaved(saved);}btn('Back to skills',()=>menu(index));return;}const meter=el('progress');meter.className='ep-progress';meter.max=p.items.length;meter.value=i;meter.setAttribute('aria-label','Practice progress');el('p','Question '+(i+1)+' / '+p.items.length+' · '+score+' correct');passage(p);const q=p.items[i],f=field(q,root),r=row(),check=btn('Check',()=>{if(!f.get().trim())return;f.lock();check.disabled=true;const ok=result(q,f.get(),root);marks.push({id:q.id,ok});if(ok)score++;meter.value=i+1;next.disabled=false;},r),next=btn('Next',()=>{i++;show();},r);next.disabled=true;btn('Back',()=>menu(index),r);}show();}
+ function showSaved(recorded){if(!recorded)return;const msg=el('p',recorded.changed?'Account changed · result not attributed.':recorded.saved?'Saved on this device. Checking cloud…':'Result not durably saved.');if(!recorded.cloud&&recorded.saved)msg.textContent='Saved on this device only.';if(recorded.cloud)recorded.cloud.then(state=>{if(msg.isConnected)msg.textContent=state==='synced'?'Cloud checked · result saved.':state==='changed'?'Account changed · local record retained.':recorded.saved?'Cloud pending · local record retained.':'Cloud not confirmed · local storage unavailable.';});}
  function exam(list,index,independent=false){head('Mini Exam · '+(list.length===1?list[0].title:'Reading & Writing'));const count=list.reduce((n,p)=>n+p.items.length,0),minutes=Math.ceil(count*1.4);el('p',count+' questions · '+minutes+' minutes · practice-bank mini exam, not a full official PTNK paper. Explanations appear only after submission. Exact-key score; alternative written answers need manual review.');const clock=el('p','Time remaining: '+minutes+':00');clock.setAttribute('role','timer');const all=[];for(const p of list){el('h3',p.title);passage(p);for(const q of p.items)all.push({q,field:field(q,root)});}
-  const footer=row();let finished=false;const done=btn('Submit exam',()=>{if(finished)return;finished=true;stop();const answers=all.map(x=>({...x,answer:x.field.get()}));const recorded=independent&&adaptive?adaptive.record(packs[index].id,list[0],answers.map(x=>({id:x.q.id,ok:matches(x.q,x.answer)})),true):null;head('Exam results');if(recorded){if(recorded.changed)el('p','Account changed during this assessment; no result was saved.');else{el('p',recorded.saved?'Assessment saved on this device.':'Assessment kept in this session only.');pathway(index);}}el('p',answers.filter(x=>matches(x.q,x.answer)).length+' / '+count+' · exact-key score');for(const x of answers){el('h3',x.q.prompt);el('p','Your answer: '+(x.answer||'—'));result(x.q,x.answer,root);}btn('Back to skills',()=>menu(index));root.scrollTop=0;},footer);
+  const footer=row();let finished=false;const done=btn('Submit exam',()=>{if(finished)return;finished=true;stop();const answers=all.map(x=>({...x,answer:x.field.get()}));const recorded=host==='journal'&&adaptive?adaptive.record(packs[index]?.id||'mixed',independent?list[0]:{id:'mini:'+(list.length===1?list[0].id:'mixed')},answers.map(x=>({id:x.q.id,ok:matches(x.q,x.answer)})),independent):null;head('Exam results');showSaved(recorded);if(independent&&recorded&&!recorded.changed)pathway(index);el('p',answers.filter(x=>matches(x.q,x.answer)).length+' / '+count+' · exact-key score');for(const x of answers){el('h3',x.q.prompt);el('p','Your answer: '+(x.answer||'—'));result(x.q,x.answer,root);}btn('Back to skills',()=>menu(index));root.scrollTop=0;},footer);
   const until=Date.now()+minutes*60000;timer=setInterval(()=>{const s=Math.max(0,Math.ceil((until-Date.now())/1000));clock.textContent='Time remaining: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)done.click();},250);
  }
- return {open(index=null,mode=null){if(inline?!root.hidden:root.open)return;const valid=Number.isInteger(index)&&index>=0&&index<packs.length?index:null;if(identity)adaptive=adaptiveSession(identity);if(inline){root.hidden=false;onEnter();}if(valid!==null&&mode==='study')study(packs[valid],valid);else if(valid!==null&&mode==='practice')practice(practiceFor(valid),valid);else if(valid!==null&&mode==='exam')assessment(valid);else menu(valid);if(!inline)root.showModal();else{window.scrollTo(0,0);root.querySelector('h2')?.setAttribute('tabindex','-1');root.querySelector('h2')?.focus({preventScroll:true});}}};
+ return {async open(index=null,mode=null){
+  if(inline?!root.hidden:root.open)return;
+  const epoch=++opening,valid=Number.isInteger(index)&&index>=0&&index<packs.length?index:null;
+  if(inline){root.hidden=false;onEnter();}else root.showModal();
+  if(host==='journal'){
+   head('Reading & Writing');el('p','Checking account and saved progress…');
+   const session=await waitBrief(getResultSession())||createSession(null,()=>true,null);
+   if(epoch!==opening)return;
+   adaptive=await adaptiveSession(session);
+   const status=await waitBrief(adaptive.sync());
+   if(epoch!==opening)return;
+  }
+  if(valid!==null&&mode==='study')study(packs[valid],valid);
+  else if(valid!==null&&mode==='practice')practice(practiceFor(valid),valid);
+  else if(valid!==null&&mode==='exam')assessment(valid);else menu(valid);
+  if(inline){window.scrollTo(0,0);root.querySelector('h2')?.setAttribute('tabindex','-1');root.querySelector('h2')?.focus({preventScroll:true});}
+ }};
 }
