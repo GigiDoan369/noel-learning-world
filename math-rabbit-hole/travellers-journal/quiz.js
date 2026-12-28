@@ -133,7 +133,7 @@
 })();
 
 /* Island lessons: use the existing artwork and map, never add a toolbar tab. */
-import('../../english-programme.js?v=5').then(({mountEnglishProgramme})=>{
+import('../../english-programme.js?v=6').then(({mountEnglishProgramme})=>{
   const shell=document.getElementById('shell'),stage=document.getElementById('stage');
   if(!shell||!stage)return;
   const lessons=document.createElement('section');lessons.id='journal-island-lessons';lessons.hidden=true;

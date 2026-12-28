@@ -1,4 +1,4 @@
-import { englishProgramme as P } from './english-content.js?v=2';
+import { englishProgramme as P } from './english-content.js?v=3';
 import {getResultSession,createSession,stableResultId,freshResultId,waitBrief,syncDiagnostic} from './learning-results.js?v=2';
 const normal=s=>String(s).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'');
 export function matches(q,answer){return [q.answer,...(q.alternatives||[])].some(a=>normal(a)===normal(answer));}
@@ -102,13 +102,13 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
  function assessment(i){const p=plan(i);if(!p)return exam([packs[i]],i);if(!p.next){head('Assessment · '+packs[i].title);pathway(i);btn('Review mistakes',()=>practice(practiceFor(i),i));btn('Back to skills',()=>menu(i));return;}exam([p.next],i,true);}
  const label=(p,i)=>host==='journal'&&islandNames[i]?islandNames[i]+' · '+p.title:p.title;
  function menu(index){
-  head(host==='ela'?'Detective Noel · Phase III':'Traveller’s Journal · PTNK 2030');
-  el('p',host==='journal'?'Adaptive pilot · B1 to B2. Two distinct first assessments at 80% unlock the next level. Google account results sync to the cloud when confirmed; Guest stays on this device.':'Starter programme · B1–B2 activities now; B2–C2 expansion planned.');
+  head(host==='ela'?'Detective Noel · Language Use':'Traveller’s Journal · Reading & Writing');
+  el('p',host==='journal'?'Adaptive learning · B1 to B2. Two distinct first assessments at 80% unlock the next level. Google account results sync to the cloud when confirmed; Guest stays on this device.':'Starter programme · B1–B2 activities now; B2–C2 expansion planned.');
   if(index===null){for(const [i,p] of packs.entries())btn(label(p,i),()=>menu(i),row());}
   else {const p=packs[index];el('h3',label(p,index));pathway(index);const r=row();btn('Study',()=>study(p,index),r);btn('Practice',()=>practice(practiceFor(index),index),r);btn('Exam',()=>assessment(index),r);btn('All skills',()=>menu(null),r);}
   if(host==='journal'){btn('Mixed mini exam',()=>exam(packs,null),row());const a=el('a','ELA · Language Use',row());a.href='../../ela/';}
   else {const a=el('a','Traveller’s Journal · Reading & Writing',row());a.href='../math-rabbit-hole/travellers-journal/';}
-  const details=el('details');el('summary','Road to 2030',details);for(const [grade,level,goal] of P.roadmap)el('p',grade+' · '+level+' — '+goal,details);
+  const details=el('details');el('summary','Learning pathway',details);for(const [grade,level,goal] of P.roadmap)el('p',grade+' · '+level+' — '+goal,details);
  }
  function passage(p){const t=el('p',p.context);t.className='ep-passage';}
  function study(p,index){head('Study · '+p.title);el('p',p.study);passage(p);const q=p.items[0];el('h3','Worked example');el('p',q.prompt);el('p','Answer: '+q.answer+'\nWhy: '+q.why);const r=row();btn('Practice',()=>practice(practiceFor(index),index),r);btn('Back',()=>menu(index),r);}
@@ -128,7 +128,7 @@ export function mountEnglishProgramme({host='journal',islandNames=[],inline=fals
  const retry=btn('Retry cloud sync',async()=>{retry.disabled=true;diagnostic.textContent='Checking cloud…';render(await recorded.retry());if(retry.isConnected)retry.disabled=false;});
  recorded.cloud.then(render);
  }
- function exam(list,index,independent=false){head('Mini Exam · '+(list.length===1?list[0].title:'Reading & Writing'));const count=list.reduce((n,p)=>n+p.items.length,0),minutes=Math.ceil(count*1.4);el('p',count+' questions · '+minutes+' minutes · practice-bank mini exam, not a full official PTNK paper. Explanations appear only after submission. Exact-key score; alternative written answers need manual review.');const clock=el('p','Time remaining: '+minutes+':00');clock.setAttribute('role','timer');const all=[];for(const p of list){el('h3',p.title);passage(p);for(const q of p.items)all.push({q,field:field(q,root)});}
+ function exam(list,index,independent=false){head('Mini Exam · '+(list.length===1?list[0].title:'Reading & Writing'));const count=list.reduce((n,p)=>n+p.items.length,0),minutes=Math.ceil(count*1.4);el('p',count+' questions · '+minutes+' minutes · practice mini exam. Explanations appear only after submission. Exact-key score; alternative written answers need manual review.');const clock=el('p','Time remaining: '+minutes+':00');clock.setAttribute('role','timer');const all=[];for(const p of list){el('h3',p.title);passage(p);for(const q of p.items)all.push({q,field:field(q,root)});}
   const footer=row();let finished=false;const done=btn('Submit exam',()=>{if(finished)return;finished=true;stop();const answers=all.map(x=>({...x,answer:x.field.get()}));const recorded=host==='journal'&&adaptive?adaptive.record(packs[index]?.id||'mixed',independent?list[0]:{id:'mini:'+(list.length===1?list[0].id:'mixed')},answers.map(x=>({id:x.q.id,ok:matches(x.q,x.answer)})),independent):null;head('Exam results');showSaved(recorded);if(independent&&recorded&&!recorded.changed)pathway(index);el('p',answers.filter(x=>matches(x.q,x.answer)).length+' / '+count+' · exact-key score');for(const x of answers){el('h3',x.q.prompt);el('p','Your answer: '+(x.answer||'—'));result(x.q,x.answer,root);}btn('Back to skills',()=>menu(index));root.scrollTop=0;},footer);
   const until=Date.now()+minutes*60000;timer=setInterval(()=>{const s=Math.max(0,Math.ceil((until-Date.now())/1000));clock.textContent='Time remaining: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)done.click();},250);
  }

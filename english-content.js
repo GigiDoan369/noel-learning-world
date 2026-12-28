@@ -1,23 +1,23 @@
-/* Shared Content Library extension: original PTNK-oriented starter material; no private source text. */
+/* Shared Content Library extension: original English reading and writing material; no private source text. */
 export const englishProgramme = {
   "roadmap": [
     [
-      "Grade 6 · 2026–27",
+      "Grade 6",
       "B1 → B1+",
       "Main ideas, direct evidence, cohesion, common word families, basic transformations."
     ],
     [
-      "Grade 7 · 2027–28",
+      "Grade 7",
       "B1+ → B2",
       "Inference, paragraph structure, paraphrase, complex morphology and structures."
     ],
     [
-      "Grade 8 · 2028–29",
+      "Grade 8",
       "B2 → C1",
       "Longer academic texts, subtle distractors, idiom and precision under time limits."
     ],
     [
-      "Grade 9 · 2029–30",
+      "Grade 9",
       "C1; selected C2 stretch",
       "Full timed mocks, independent error review and annual format check; no guaranteed CEFR level."
     ]
