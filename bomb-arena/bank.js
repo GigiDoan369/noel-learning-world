@@ -271,9 +271,16 @@ if(journal){
  })));
 }
 
+// Optional Math Mutts transfer-practice records, independent of episode rewards.
+for(const chapter of window.CHAPTERS||[])for(const quest of chapter.quests)for(const original of quest.questions){
+ const q=window.MM_REPAIR?.[original.id];
+ if(!q)continue;
+ worldRecord('toan','vi','math-mutts-repair',q.id,quest.method,q.type==='choice'?'multiple-choice':'numeric',q.q,q.options||null,q.type==='choice'?q.options[q.answer]:q.answer,q.why,{hint:q.hint,repairFor:original.id,quest:quest.id,sessionOnly:true},quest.id);
+}
+
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
 window.NLW_CONTENT=Object.freeze({
- version:7,
+ version:8,
  list(filters={}){const allowed=['subject','language','topic','difficulty','type','source','zone','legacyId'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
  get(id){return byId.get(id)||null},
  challenge(language){
