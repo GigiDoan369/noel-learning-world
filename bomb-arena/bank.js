@@ -191,9 +191,51 @@ for(const {topic,legacyId,question:q} of window.MathcraftReview02?.catalog?.()||
  worldRecord('toan','vi','mathcraft-review02',legacyId,topic,type,q.prompt,q.tiles||null,answer,q.why,{hint:q.hint,solution:q.solution??null},topic);
 }
 
+// Humanities sources are canonical public data only; no private essay or saved learner data.
+const vd=window.NLW_VAN_DATA,ld=window.NLW_LSDL_DATA,gd=window.NLW_GDCD_DATA;
+const historySubject=zone=>['orbit','core'].includes(zone)?'geography':'history';
+for(const [source,world] of [['language-legends',vd],['world-explorer',ld]]){
+ if(!world)continue;
+ for(const [zone,title,icon,topic,questions] of world.zones){
+  questions.forEach(([q,opts,correct,why,label,meta],index)=>{
+   const subject=source==='language-legends'?'van':zone==='boss'&&[3,4].includes(index)?'geography':historySubject(zone);
+   const type=meta?.kind==='match'?'matching':'multiple-choice';
+   const answer=type==='matching'?meta.solution.map(i=>opts[i]):opts[correct];
+   worldRecord(subject,'vi',source,zone+':'+index,topic,type,q,opts,answer,why,{...meta,lessonLabel:label,figures:world.figureQuestions?.[zone]?.[index]||[]},zone);
+  });
+ }
+}
+if(vd){
+ for(const [zone,data] of Object.entries(vd.quickReviewBank)){
+  const context=data.passages.map(([title,text])=>title+'\n'+text).join('\n\n');
+  data.questions.forEach((q,index)=>{
+   const mc=q.kind==='choice';
+   worldRecord('van','vi','language-legends-review',zone+':'+index,data.title,mc?'multiple-choice':'writing',q.prompt,q.options||null,mc?q.options[q.correct]:q.sample,mc?q.why:q.check,{lead:q.lead??null},zone,context);
+  });
+ }
+ vd.notebookPrompts.forEach(([topic,q],index)=>worldRecord('van','vi','language-legends-writing','prompt-'+(index+1),topic,'writing',q,null,null,null,{manualReview:true},'notebook'));
+}
+if(ld){
+ const subjectForTopic=i=>i>=3?'geography':'history';
+ const topics=ld.reviewData.map(x=>x[0]);
+ ld.reviewData.forEach(([topic,qs],i)=>qs.forEach(([q,a,hint],j)=>worldRecord(subjectForTopic(i),'vi','world-explorer-review','topic-'+i+':'+j,topic,'recall',q,null,a,null,{hint},'topic-'+i)));
+ ld.tests.forEach((exam,i)=>{
+  const prefix='exam-'+(i+1);
+  exam.mc.forEach(([topic,q,opts,correct,why],j)=>worldRecord(subjectForTopic(topic),'vi','world-explorer-exam',prefix+':mc:'+j,topics[topic],'multiple-choice',q,opts,opts[correct],why,null,prefix));
+  exam.tf.forEach(([topic,stem,items],j)=>items.forEach(([q,truth,why],k)=>worldRecord(subjectForTopic(topic),'vi','world-explorer-exam',prefix+':tf:'+j+':'+k,topics[topic],'multiple-choice',q,['Đúng','Sai'],truth?'Đúng':'Sai',why,null,prefix,stem)));
+  exam.essay.forEach(([topic,q,rubric],j)=>worldRecord(subjectForTopic(topic),'vi','world-explorer-exam',prefix+':essay:'+j,topics[topic],'writing',q,null,rubric.map(x=>x[0]),null,{legacyRubric:rubric,guides:ld.essayGuides[i]?.[j]||null,manualReview:true},prefix));
+ });
+ ld.prompts.forEach(([topic,q],i)=>worldRecord(i===0?'history':'geography','vi','world-explorer-writing','prompt-'+(i+1),topic,'writing',q,null,null,null,{manualReview:true},'notebook'));
+}
+if(gd){
+ gd.B.forEach(([topic,q,a,b,c,d,why],i)=>worldRecord('gdcd','vi','civic-quest','mc-'+i,gd.L[topic].title,'multiple-choice',q,[a,b,c,d],a,why,null,'lesson-'+topic));
+ gd.TF.forEach(([topic,q,truth,why],i)=>worldRecord('gdcd','vi','civic-quest','tf-'+i,gd.L[topic].title,'multiple-choice',q,['Đúng','Sai'],truth?'Đúng':'Sai',why,null,'lesson-'+topic));
+ gd.E.forEach(({t,q,parts},i)=>worldRecord('gdcd','vi','civic-quest-writing','essay-'+i,gd.L[t].title,'writing',q,null,parts.map(x=>x[2]),null,{parts,manualReview:true},'lesson-'+t));
+}
+
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
 window.NLW_CONTENT=Object.freeze({
- version:5,
+ version:6,
  list(filters={}){const allowed=['subject','language','topic','difficulty','type','source','zone','legacyId'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
  get(id){return byId.get(id)||null},
  challenge(language){

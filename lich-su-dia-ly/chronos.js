@@ -84,9 +84,7 @@ function draw(){get('ch-history').setAttribute('aria-pressed',String(mode==='his
 function choose(i){selected=Math.max(0,Math.min(eras.length-1,i));draw();}
 get('ch-range').max=eras.length-1;get('ch-range').oninput=e=>choose(+e.target.value);eras.forEach((e,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=e[1]+' · '+e[2];get('ch-era-select').append(o)});get('ch-era-select').onchange=e=>choose(+e.target.value);get('ch-prev').onclick=()=>choose(selected-1);get('ch-next').onclick=()=>choose(selected+1);get('ch-overview').onclick=()=>map?.setView([20,40],2);get('ch-history').onclick=()=>{mode='history';draw();};get('ch-geo').onclick=()=>{mode='geo';draw();};
 get('ch-writing').onclick=()=>openWriting();
-const prompts=[
-['Lịch sử · tự luận','Giải thích vì sao các nền văn minh Ai Cập, Lưỡng Hà hình thành ven sông. Nêu một thành tựu văn hóa và ý nghĩa của nó.'],
-['Địa lí · tự luận','Giải thích vì sao có ngày đêm luân phiên và các mùa. Phân biệt tác động nội sinh, ngoại sinh đối với địa hình núi.']];
+const prompts=window.NLW_LSDL_DATA.prompts;
 function openWriting(){
  if(window.MKBusy){status('Đang đồng bộ tài khoản.');return}
  const dlg=document.createElement('dialog');dlg.style.cssText='width:min(760px,92vw);max-height:85vh;overflow:auto;background:#213d43;color:#f5e8cb;border:1px solid #a89b65;border-radius:14px;padding:20px';
