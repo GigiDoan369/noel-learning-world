@@ -1,3 +1,4 @@
+import('../../learning-review.js?v=1').catch(()=>{});
 /* Presentation only: match the Journal's existing full-text home link, never the compact map controls. */
 (() => {
   const root = new URL('../../', location.href);
@@ -85,15 +86,15 @@
   function button(text,action,parent=dialog,cls='chip'){const n=element('button',text,parent,cls);n.type='button';n.addEventListener('click',action);return n}
   function openQuiz(r) {
     if(!complete(r)||dialog.open)return;
-    let questions=makeQuestions(r),index=0,score=0;
+    let questions=makeQuestions(r),index=0,score=0,missed=[];
     const heading=()=>{dialog.replaceChildren();const h=element('h2',names[r]+' · Pop Quiz');h.id='journal-quiz-title'};
     function show(){
       heading();
       if(index===questions.length){
-        element('p','Quiz completed! '+score+' / '+questions.length+' correct.');
+        element('p','Quiz completed! '+score+' / '+questions.length+' correct.');window.NLWReview?.mount(dialog,missed);
         const footer=element('div','',dialog,'quiz-footer');
         button('Back to island',()=>dialog.close(),footer);
-        button('Try again',()=>{questions=makeQuestions(r);index=0;score=0;show()},footer);
+        button('Try again',()=>{questions=makeQuestions(r);index=0;score=0;missed=[];show()},footer);
         return;
       }
       const q=questions[index];
@@ -109,7 +110,7 @@
         if(!next.disabled)return;
         const correct=answer===q.answer;if(correct)score++;
         for(const b of opts.children){b.disabled=true;if(b.textContent===q.answer)b.dataset.correct='';}
-        if(!correct)e.currentTarget.dataset.wrong='';
+        if(!correct){e.currentTarget.dataset.wrong='';missed.push({question:q.question,answer:q.answer,why:q.explanation});}
         feedback.textContent=(correct?'Correct! ':'Not quite. The answer is '+q.answer+'. ')+q.question+(q.explanation?' '+q.explanation:'');
         next.disabled=false;next.focus();
       },opts);
@@ -133,7 +134,7 @@
 })();
 
 /* Island lessons: use the existing artwork and map, never add a toolbar tab. */
-import('../../english-programme.js?v=6').then(({mountEnglishProgramme})=>{
+import('../../english-programme.js?v=7-recall').then(({mountEnglishProgramme})=>{
   const shell=document.getElementById('shell'),stage=document.getElementById('stage');
   if(!shell||!stage)return;
   const lessons=document.createElement('section');lessons.id='journal-island-lessons';lessons.hidden=true;

@@ -10,7 +10,7 @@ let generation=0;
 function open(i){
  if(window.MKBusy)return;const data=cases[i],zone=M.zones[i],id=zone[0];if(!data)return;
  const run=++generation;body.replaceChildren();dlg.classList.add('comic-mission');let opening=true;
- const wrap=e('div',undefined,'cm-shell');body.append(wrap);let step=0;body.scrollTop=0;
+ const wrap=e('div',undefined,'cm-shell');body.append(wrap);let step=0;const missed=new Set();body.scrollTop=0;
  function turn(change,reverse=false){const update=()=>{if(run!==generation||!dlg.open)return;change();draw();body.scrollTop=0};if(window.ELAPageTurn)window.ELAPageTurn(wrap,update,{reverse});else update()}
  function draw(){
  if(run!==generation||(!dlg.open&&!opening))return;wrap.replaceChildren();
@@ -19,13 +19,13 @@ function open(i){
  const task=e('div',undefined,'cm-task');wrap.append(task);
  if(step===data.steps.length){
  const saved=M.saveComicCase(id);task.classList.add('cm-solved');task.append(e('h3',saved?'Adventure solved!':'Adventure solved on this screen'),e('p','Adventure completion is separate from exam marks.'));
- const row=e('div',undefined,'row'),back=e('button','Back to the trail','primary'),again=e('button','Play again'),review=e('button','Exam practice');back.onclick=()=>dlg.close();again.onclick=()=>turn(()=>{step=0},true);review.onclick=()=>{dlg.close();M.openQuest(i)};row.append(back,again,review);task.append(row);return;
+ window.NLWReview?.mount(task,[...missed].map(j=>{const q=data.steps[j];return {question:q.task,context:q.source,answer:q.kind==='evidence'?q.correct.map(i=>q.lines[i]).join('\n'):q.kind==='build'?q.parts.join(' '):q.answer?.join(' / '),why:q.after};}),{mode:'ela'});const row=e('div',undefined,'row'),back=e('button','Back to the trail','primary'),again=e('button','Play again'),review=e('button','Exam practice');back.onclick=()=>dlg.close();again.onclick=()=>turn(()=>{step=0;missed.clear()},true);review.onclick=()=>{dlg.close();M.openQuest(i)};row.append(back,again,review);task.append(row);return;
  }
  if(step===0)task.append(e('p',data.intro,'cm-caption'));
  const q=data.steps[step];task.append(e('h3',q.task));const status=e('p','','cm-status');status.setAttribute('aria-live','polite');const check=e('button','Check clue','primary'),next=e('button','Use clue →','primary'),hint=e('button','Ask Professor Pencil');next.hidden=true;check.disabled=true;let solved=false;
  const actions=e('div',undefined,'row');actions.append(check,hint,next);
  const success=()=>{if(solved)return;solved=true;task.classList.add('cm-solved');pic.classList.add('cm-unlocked');status.textContent='BAM! '+q.after;check.hidden=true;hint.hidden=true;next.hidden=false;task.querySelectorAll('input,button.cm-chip,button.cm-line,button.cm-placed').forEach(b=>b.disabled=true)};
- const fail=()=>{status.textContent='Not yet! '+q.hint};hint.onclick=()=>{status.textContent=q.hint};next.onclick=()=>{if(solved)turn(()=>{step++})};
+ const fail=()=>{missed.add(step);status.textContent='Not yet! '+q.hint};hint.onclick=()=>{missed.add(step);status.textContent=q.hint};next.onclick=()=>{if(solved)turn(()=>{step++})};
  if(q.kind==='type'){const input=e('input');input.placeholder='Type the missing word';input.setAttribute('aria-label',q.task);input.autocomplete='off';input.oninput=()=>{check.disabled=!input.value.trim()};input.onkeydown=ev=>{if(ev.key==='Enter'&&!check.disabled&&!solved)check.click()};task.append(input);check.onclick=()=>q.answer.includes(norm(input.value))?success():fail()}
  if(q.kind==='evidence'){
  const article=e('div',undefined,'cm-text cm-markable'),picked=new Set();
