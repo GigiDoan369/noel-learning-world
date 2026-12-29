@@ -233,9 +233,47 @@ if(gd){
  gd.E.forEach(({t,q,parts},i)=>worldRecord('gdcd','vi','civic-quest-writing','essay-'+i,gd.L[t].title,'writing',q,null,parts.map(x=>x[2]),null,{parts,manualReview:true},'lesson-'+t));
 }
 
+// English public source adapters. Never access learner records, saved treasure flags or essays.
+const ela=window.NLW_ELA_DATA,programme=window.NLW_ENGLISH_PROGRAMME,journal=window.NLW_JOURNAL_PUBLIC;
+if(ela){
+ for(const [zone,title,icon,topic,questions] of ela.zones){
+  questions.forEach(([q,opts,correct,why,label,meta],index)=>{
+   const matching=meta?.kind==='match';
+   const answer=matching?meta.solution.map(i=>opts[i]):opts[correct];
+   worldRecord('ela','en','ela-stations',zone+':'+index,topic,matching?'matching':'multiple-choice',q,opts,answer,why,{...meta,lessonLabel:label},zone);
+  });
+ }
+ ela.cases.forEach((c,i)=>c.steps.forEach((q,j)=>{
+  const zone=ela.zones[i][0],kind=q.kind==='type'?'short-answer':q.kind==='evidence'?'evidence-selection':'sequence';
+  const options=q.kind==='evidence'?q.lines:q.kind==='build'?q.parts:null;
+  const answer=q.kind==='evidence'?q.correct.map(k=>q.lines[k]):q.kind==='build'?q.parts:q.answer;
+  worldRecord('ela','en','ela-comic',zone+':'+j,c.title,kind,q.task,options,answer,null,{hint:q.hint,feedback:q.after,legacyKind:q.kind,caseIndex:i,stepIndex:j},zone,[q.say,q.source].filter(Boolean).join('\n\n'));
+ }));
+ ela.prompts.forEach(([topic,q],i)=>worldRecord('ela','en','ela-writing','prompt-'+(i+1),topic,'writing',q,null,null,null,{manualReview:true},'writing-desk'));
+ for(const [topic,items] of Object.entries(ela.miniSets)){
+  items.forEach(([context,q,opts,correct,why],i)=>worldRecord('ela','en','ela-mini',topic+':'+i,topic,'multiple-choice',q,opts,opts[correct],why,null,topic,context));
+ }
+}
+if(programme){
+ const sets=[...programme.packs,programme.ela,...Object.values(programme.adaptive).flat()];
+ for(const set of sets){
+  for(const q of set.items){
+   const isMC=Array.isArray(q.options);
+   worldRecord('ela','en','english-programme',q.id,set.title,isMC?'multiple-choice':q.kind==='key'?'keyword-transformation':'short-answer',q.prompt,q.options||null,q.answer,q.why,{setId:set.id,skill:set.skill??null,level:q.level??set.level??null,legacyKind:q.kind,alternatives:q.alternatives||[]},set.id,set.context);
+  }
+ }
+}
+if(journal){
+ const categories={E:'Word origin',I:'Idiom',W:'Wordplay',R:'Rare word',C:'Collocation',S:'Secret treasure'};
+ journal.data.forEach((region,r)=>region.forEach(([station,x,y,treasures],i)=>treasures.forEach(([answer,category,clue,detail],j)=>{
+  const legacyId=r+'-'+i+'-'+j;
+  worldRecord('ela','en','traveller-treasure',legacyId,categories[category]||category,'recall',clue,null,answer,detail,{island:journal.names[r],station,category,regionIndex:r,stationIndex:i,treasureIndex:j,generatedQuiz:true},'island-'+r);
+ })));
+}
+
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
 window.NLW_CONTENT=Object.freeze({
- version:6,
+ version:7,
  list(filters={}){const allowed=['subject','language','topic','difficulty','type','source','zone','legacyId'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
  get(id){return byId.get(id)||null},
  challenge(language){

@@ -165,3 +165,12 @@ import('../../english-programme.js?v=6').then(({mountEnglishProgramme})=>{
   draw=function(){originalDraw();displayLessons();};
   displayLessons();
 }).catch(error=>console.warn('Island lessons unavailable',error));
+
+/* Shared read-only public content catalog. Do not read saved.found, favourites or identity. */
+(()=>{
+  window.NLW_JOURNAL_PUBLIC={data:DATA,names};
+  Promise.all([import('../../english-content.js?v=3'),import('../../ela/questions.js?v=1')]).then(([{englishProgramme}])=>{
+    window.NLW_ENGLISH_PROGRAMME=englishProgramme;
+    return import('../../bomb-arena/bank.js?v=shared-context7');
+  }).catch(error=>console.warn('Shared English content catalog unavailable',error));
+})();
