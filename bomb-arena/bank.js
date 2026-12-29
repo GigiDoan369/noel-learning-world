@@ -124,10 +124,44 @@ for(const [language,rows,subject] of [['en',en,'ela'],['vi',vn,'van']]){
  }
 }
 warmup.en=advanced.en.slice();
+// World sources are optional: load their canonical data scripts before this registry.
+// Preserve legacy mission keys; do not use prompt hashes for already-progress-tracked worlds.
+const deepCopy=value=>value===undefined?null:JSON.parse(JSON.stringify(value));
+const deepFreeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(deepFreeze);Object.freeze(value)}return value};
+function worldRecord(subject,language,source,legacyId,topic,type,question,options,answer,explanation,interaction=null,zone=null){
+ const id='nlw-'+source+'-'+legacyId;
+ if(byId.has(id))throw new Error('Duplicate Shared Content ID: '+id);
+ const row=deepFreeze({id,subject,language,source,legacyId,zone,topic,difficulty:'standard',type,question,options:deepCopy(options),answer:deepCopy(answer),explanation,context:null,fragment:null,interaction:deepCopy(interaction)});
+ byId.set(id,row);records.push(row);
+}
+for(const [zone,title,icon,topic,questions] of window.NLW_ATLANTIS_ZONES||[]){
+ questions.forEach(([q,opts,correct,why,label,meta],index)=>{
+  const kind=meta?.kind||'mc';
+  const type=kind==='mc'?'multiple-choice':kind==='input'?'numeric':kind==='match'?'matching':'simulation';
+  const answer=kind==='match'?meta.solution.map(i=>opts[i]):opts[correct];
+  worldRecord('science','en','atlantis-science',zone+':'+index,topic,type,q,kind==='mc'||kind==='match'?opts:null,answer,why,{...meta,lessonLabel:label},zone);
+ });
+}
+const cq=window.CQData;
+if(cq){
+ const zoneNames=Object.fromEntries(cq.zones.map(z=>[z.id,z.name]));
+ for(const z of cq.zones){
+  for(const q of cq.bank[z.id]){
+   const {id,type,q:prompt,a,opts,why,source,...interaction}=q;
+   const kind=type==='mc'?'multiple-choice':type==='num'?'numeric':type==='seq'?'sequence':type;
+   worldRecord('khtn','vi','atlantis-khtn',id,z.name,kind,prompt,opts||null,a,why,interaction,z.id);
+  }
+ }
+ for(const q of cq.writings)worldRecord('khtn','vi','atlantis-khtn-writing',q.id,zoneNames[q.zone]||'Tự luận','writing',q.q,null,q.rubric,null,null,q.zone);
+ // Review-only items have no prior persistent IDs. Stable position keys retain the original order.
+ for(const [i,[zone,q,a,...opts]] of (cq.review?.extra||[]).entries())worldRecord('khtn','vi','atlantis-khtn-review','mc-'+(i+1),zoneNames[zone],'multiple-choice',q,[a,...opts],a,null,null,zone);
+ for(const [i,[q,rubric]] of (cq.review?.essays||[]).entries())worldRecord('khtn','vi','atlantis-khtn-review','essay-'+(i+1),'Ôn tập HK1','writing',q,null,rubric,null);
+}
+
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
 window.NLW_CONTENT=Object.freeze({
- version:3,
- list(filters={}){const allowed=['subject','language','topic','difficulty','type','source'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
+ version:4,
+ list(filters={}){const allowed=['subject','language','topic','difficulty','type','source','zone','legacyId'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
  get(id){return byId.get(id)||null},
  challenge(language){
   if(!Object.hasOwn(advanced,language))return {advanced:[],shared:[]};
