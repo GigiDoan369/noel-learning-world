@@ -85,4 +85,4 @@
     return q;
   }
   return {next,pools};
-})();window.MathcraftReview02={next:bank.next};})();
+})();window.MathcraftReview02={next:bank.next,catalog:()=>Object.entries(bank.pools).flatMap(([topic,pool],topicIndex)=>pool.map((make,index)=>({topic,legacyId:(topicIndex+1)+'-'+(index+1),question:make()})))};})();

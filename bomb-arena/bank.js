@@ -128,10 +128,10 @@ warmup.en=advanced.en.slice();
 // Preserve legacy mission keys; do not use prompt hashes for already-progress-tracked worlds.
 const deepCopy=value=>value===undefined?null:JSON.parse(JSON.stringify(value));
 const deepFreeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(deepFreeze);Object.freeze(value)}return value};
-function worldRecord(subject,language,source,legacyId,topic,type,question,options,answer,explanation,interaction=null,zone=null){
+function worldRecord(subject,language,source,legacyId,topic,type,question,options,answer,explanation,interaction=null,zone=null,context=null){
  const id='nlw-'+source+'-'+legacyId;
  if(byId.has(id))throw new Error('Duplicate Shared Content ID: '+id);
- const row=deepFreeze({id,subject,language,source,legacyId,zone,topic,difficulty:'standard',type,question,options:deepCopy(options),answer:deepCopy(answer),explanation,context:null,fragment:null,interaction:deepCopy(interaction)});
+ const row=deepFreeze({id,subject,language,source,legacyId,zone,topic,difficulty:'standard',type,question,options:deepCopy(options),answer:deepCopy(answer),explanation,context,fragment:null,interaction:deepCopy(interaction)});
  byId.set(id,row);records.push(row);
 }
 for(const [zone,title,icon,topic,questions] of window.NLW_ATLANTIS_ZONES||[]){
@@ -158,9 +158,42 @@ if(cq){
  for(const [i,[q,rubric]] of (cq.review?.essays||[]).entries())worldRecord('khtn','vi','atlantis-khtn-review','essay-'+(i+1),'Ôn tập HK1','writing',q,null,rubric,null);
 }
 
+// Math family sources are optional and canonical; generators remain in their original game.
+// Comic puzzle IDs with specialized renderers must not be treated as generic MC.
+const comicPuzzles=new Set(['t2','t3','d1','d2','d5','m1','m2','m5']);
+for(const chapter of window.CHAPTERS||[]){
+ for(const quest of chapter.quests){
+  for(const q of quest.questions){
+   const custom=comicPuzzles.has(q.id);
+   const kind=custom?'comic-puzzle':q.type==='choice'?'multiple-choice':q.type==='number'?'numeric':q.type;
+   const answer=q.type==='choice'?q.options[q.answer]:q.answer??null;
+   worldRecord('toan','vi','math-mutts',chapter.id+':'+quest.id+':'+q.id,quest.method,kind,q.q,q.options||null,answer,q.why,{chapter:chapter.id,quest:quest.id,questionId:q.id,legacyType:q.type,legacyAnswer:q.answer??null,hint:q.hint,renderer:custom?'renderComicPuzzle':q.type==='allocation'?'validAllocation':null},quest.id,quest.intro);
+  }
+ }
+}
+const millionaire=window.NLW_MATHLIONAIRE;
+if(millionaire){
+ millionaire.bank.forEach((rows,level)=>rows.forEach(([q,a,b,c,d,why,topic],index)=>{
+  worldRecord('math','en','mathlionaire','level-'+(level+1)+':'+index,topic,'multiple-choice',q,[a,b,c,d],a,why,{level:level+1,levelLabel:millionaire.levels[level]},'level-'+(level+1));
+ }));
+}
+for(const [zone,title,icon,topic,questions] of window.NLW_TOAN_ZONES||[]){
+ questions.forEach(([q,opts,correct,why,label,meta],index)=>{
+  const kind=meta?.kind||'mc';
+  const type=kind==='mc'?'multiple-choice':kind==='input'?'numeric':kind==='drag'?'matching':kind==='line'?'number-line':kind;
+  const answer=kind==='drag'?meta.solution.map(i=>opts[i]):kind==='line'?opts[meta.solution[0]]:opts[correct];
+  worldRecord('toan','vi','mathcraft-legacy',zone+':'+index,topic,type,q,['mc','drag','line'].includes(kind)?opts:null,answer,why,{...meta,lessonLabel:label},zone);
+ });
+}
+for(const {topic,legacyId,question:q} of window.MathcraftReview02?.catalog?.()||[]){
+ const type=q.kind==='choice'?'multiple-choice':q.kind==='drag'?'sequence':'numeric';
+ const answer=q.kind==='drag'?q.solution.map(i=>q.tiles[i]):q.answer;
+ worldRecord('toan','vi','mathcraft-review02',legacyId,topic,type,q.prompt,q.tiles||null,answer,q.why,{hint:q.hint,solution:q.solution??null},topic);
+}
+
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
 window.NLW_CONTENT=Object.freeze({
- version:4,
+ version:5,
  list(filters={}){const allowed=['subject','language','topic','difficulty','type','source','zone','legacyId'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
  get(id){return byId.get(id)||null},
  challenge(language){
