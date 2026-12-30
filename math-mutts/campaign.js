@@ -38,15 +38,14 @@ function cover(){document.body.classList.add('mm-cover-view');clearRank();stopWo
  const row=make('div',undefined,menu,'mm-cover-actions');btn('📚 Tất cả Episode / Hồ sơ',()=>{map();window.scrollTo({top:0,behavior:'instant'})},row);
  if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>openCoverEpisode(q),row,'primary')}
  const mathlionaire=make('a','♛ Mathlionaire',c,'mm-mathlionaire');mathlionaire.href='./mathlionaire.html';
- btn('📐 Math English · Toán Việt · 20 Episodes',openDrills,c,'mm-mathlionaire');
- addMathcraft(c);
+ addMathTabs(c);
  hud()}
+function addMathTabs(parent){const tabs=make('div',undefined,parent,'mm-math-tabs');btn('Holy Silly Endlessly Math probs',openDrills,tabs,'mm-mathlionaire mm-drill-tab');addMathcraft(tabs)}
 function addMathcraft(parent){const link=make('a','⚔️ Mathcraft · Toán Việt',parent,'mm-mathlionaire mm-mathcraft');link.href='../toan-viet/battle/?from=math-mutts';return link}
 function openDrills(){document.body.classList.remove('mm-cover-view');hasEntered=true;clearRank();stopWorld();active=null;window.MMDrillsUI.open(root,map);hud();focusTop();window.scrollTo({top:0,behavior:'instant'})}
 function map(){document.body.classList.remove('mm-cover-view');hasEntered=true;clearRank();stopWorld();active=null;root.replaceChildren();const p=make('section',undefined,root,'panel');make('div','MATH MUTTS · THE COMIC ADVENTURES',p,'eyebrow');make('h2','Chọn vụ án tiếp theo!',p);make('p','Mỗi tập luyện một dạng toán. Chọn tập cần luyện, không cần mở khóa tập trước.',p);if(s.checkpoint){const q=quests.find(x=>x.id===s.checkpoint.id);if(q)btn('Tiếp tục Episode '+episodeNumber(q)+' →',()=>resume(q),p,'primary')}
  const g=make('div',undefined,p,'mm-episode-list');quests.forEach((q,i)=>{const b=btn('',()=>{start(q);if(active===q)window.scrollTo({top:0,behavior:'instant'})},g,'mm-episode');makeEpisodeArt(q,b);make('span','EPISODE '+episodeNumber(q),b,'mm-tag');make('strong',episodeName(q),b);make('small',episodeMethods[q.id]||q.method,b);make('small',s.checkpoint?.id===q.id?'Đang làm dở · tiếp tục':s.best[q.id]===100?'💎 Đã nhận gem':s.best[q.id]!==undefined?'Kỷ lục '+s.best[q.id]+'%':q.questions.length+' bước giải',b)});
- btn('📐 Math English · Toán Việt · 20 Episodes',openDrills,p,'primary');
- addMathcraft(p);
+ addMathTabs(p);
  const row=make('div',undefined,p,'row');btn('← Bìa truyện',()=>{cover();window.scrollTo({top:0,behavior:'instant'})},row);btn('📜 Nhật ký luyện tập',journal,row);hud();focusTop()}
 function questUnlocked(i){return Number.isInteger(i)&&i>=0&&i<quests.length}
 function renderTrack(q,parent){const track=make('div',undefined,parent,'mm-step-track');track.setAttribute('aria-label','Tiến trình các bước giải');q.questions.forEach((step,i)=>{const n=make('div',undefined,track,'mm-step '+(i<idx?'done':i===idx?'current':'pending'));if(i===idx)n.setAttribute('aria-current','step');make('b',i<idx?'✓':String(i+1),n);make('span',stepLabels[q.id]?.[i]||'Bước '+(i+1),n)})}
