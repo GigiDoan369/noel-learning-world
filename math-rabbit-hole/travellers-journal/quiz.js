@@ -133,38 +133,51 @@ import('../../learning-review.js?v=1').catch(()=>{});
   if(regionScenes.includes(scene))draw();
 })();
 
-/* Island lessons: use the existing artwork and map, never add a toolbar tab. */
+/* Island lessons: integrate into the original illustrated map toolbar. */
 import('../../english-programme.js?v=7-recall').then(({mountEnglishProgramme})=>{
-  const shell=document.getElementById('shell'),stage=document.getElementById('stage');
-  if(!shell||!stage)return;
-  const lessons=document.createElement('section');lessons.id='journal-island-lessons';lessons.hidden=true;
-  stage.after(lessons);
+  const shell=document.getElementById('shell'),tools=document.getElementById('mapTools');
+  if(!shell||!tools)return;
   const style=document.createElement('style');style.textContent=`
-  #journal-island-lessons[hidden]{display:none!important}
-  #journal-island-lessons{margin:5px auto 60px;padding:5px 8px;max-width:780px;border:1px solid #9c6b34;background:linear-gradient(100deg,#e4c28b,#f8e7bb 18%,#f8e7bb 82%,#e4c28b);color:#4a2916;border-radius:6px;box-shadow:inset 0 0 0 1px #f8e4b7;font-family:Georgia,serif}
-  #journal-island-lessons h2{font-size:clamp(12px,2.8vw,16px);line-height:1.25;font-weight:normal;font-style:italic;margin:0 0 3px;text-align:center}
-  #journal-island-lessons .lesson-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-  #journal-island-lessons button{min-height:36px;padding:3px 4px;border:1px solid #795329;background:#fff1ce;border-radius:5px;box-shadow:0 1px 2px #7b532d33;font-size:clamp(12px,2.8vw,15px);line-height:1.2;white-space:normal}
-  @media(min-width:600px){#journal-island-lessons:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}#journal-island-lessons h2{margin:0;flex:1;text-align:left}#journal-island-lessons .lesson-actions{flex:1;max-width:50%}}
+  #mapTools.journal-learning-tools{gap:clamp(4px,1.25vw,18px);flex-wrap:wrap;align-content:center}
+  #mapTools.journal-learning-tools .tool{font-size:clamp(11px,1.35vw,17px);gap:4px;white-space:nowrap;padding:0 3px}
+  #mapTools.journal-learning-tools .tool img{width:clamp(31px,4.3vw,54px);height:42px}
+  #mapTools.journal-learning-tools .journal-lesson-tool img{mask-image:none}
+  @media(max-width:650px){
+    #mapTools.journal-learning-tools{gap:2px 6px;padding:3px 5px}
+    #mapTools.journal-learning-tools .tool{flex-direction:column;justify-content:center;gap:1px;font-size:11px;min-height:44px}
+    #mapTools.journal-learning-tools .tool img{width:32px;height:29px}
+  }
+  body.journal-lesson-active{background:#f4e7c9}
   body.journal-lesson-active #shell{display:none!important}
+  body.journal-lesson-active .nlw-english-programme.ep-inline{width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;box-sizing:border-box;overflow-wrap:anywhere}
   `;document.head.append(style);
-  let lastFocus=null,scrollBefore=0;
-  const programme=mountEnglishProgramme({islandNames:Array.from(names),inline:true,onEnter:()=>{lastFocus=document.activeElement;scrollBefore=window.scrollY;document.body.classList.add('journal-lesson-active');},onExit:()=>{document.body.classList.remove('journal-lesson-active');window.scrollTo(0,scrollBefore);lastFocus?.focus({preventScroll:true});}});
-  const originalDraw=draw;
+  // Original, warm parchment-and-ink pictograms in the same image slots as the existing tools.
+  const glyphs={
+    study:'<path d="M32 14Q20 5 8 11L5 39Q19 34 32 43Q45 34 59 39L56 11Q44 5 32 14Z" fill="#8c4c24"/><path d="M32 14Q21 6 10 10L8 36Q21 32 32 41Q43 32 56 36L54 10Q43 6 32 14Z" fill="url(#paper)"/><path d="M32 14V40M14 16Q22 14 27 19M13 22Q21 20 27 25M12 28Q20 27 27 31M37 19Q44 14 50 16M37 25Q44 20 51 22M37 31Q45 26 52 28" fill="none"/>',
+    practice:'<path d="M13 10H44L51 17V42H13Z" fill="url(#paper)"/><path d="M44 10V17H51M18 21H34M18 27H31M18 33H28" fill="none"/><path d="M28 37Q38 20 58 5Q52 23 37 30L28 37Z" fill="#b46b32"/><path d="M29 38L53 12M37 30L42 29" fill="none"/><path d="M21 39L28 37L24 42Z" fill="#65401f"/>',
+    exam:'<path d="M12 8Q9 8 9 12V34H49V12Q49 8 45 8Z" fill="url(#paper)"/><path d="M9 12Q9 7 15 8V37Q15 42 20 42H49Q54 42 54 36V33H15" fill="url(#paper)"/><path d="M21 15H43M21 20H43M22 26H36" fill="none"/><circle cx="43" cy="33" r="7" fill="#a34429"/><path d="M39 38L37 46L43 43L48 46L47 38" fill="#a34429"/><path d="M40 33L42 35L46 30" stroke="#f7d28c" fill="none"/>'
+  };
+  function icon(mode){
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><defs><linearGradient id="paper" x2=".9" y2="1"><stop stop-color="#f8dea3"/><stop offset="1" stop-color="#c8914f"/></linearGradient></defs><g stroke="#75481f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+glyphs[mode]+'</g></svg>';
+    const im=document.createElement('img');im.alt='';im.src='data:image/svg+xml,'+encodeURIComponent(svg);return im;
+  }
+  let lastFocus=null,lastMode=null,scrollBefore=0;
+  const programme=mountEnglishProgramme({islandNames:Array.from(names),inline:true,onEnter:()=>{lastFocus=document.activeElement;scrollBefore=window.scrollY;document.body.classList.add('journal-lesson-active');},onExit:()=>{document.body.classList.remove('journal-lesson-active');window.scrollTo(0,scrollBefore);const target=lastFocus?.isConnected?lastFocus:tools.querySelector('[data-lesson-mode="'+lastMode+'"]');target?.focus({preventScroll:true});}});
   const skills=['Reading comprehension','Gapped text','True / False / Not Given & Summary','Word Formation & Error Correction','Sentence Transformation'];
-  function displayLessons(){
-    lessons.hidden=!regionScenes.includes(scene);
-    lessons.replaceChildren();
-    if(lessons.hidden)return;
-    const r=regionScenes.indexOf(scene);
-    const title=document.createElement('h2');title.textContent=skills[r];lessons.append(title);
-    const actions=document.createElement('div');actions.className='lesson-actions';lessons.append(actions);
-    for(const [label,mode] of [['Study','study'],['Practice','practice'],['Exam','exam']]){
-      const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>programme.open(r,mode));actions.append(b);
+  function displayLessons(r,mode){
+    const active=mode==='map'&&regionScenes.includes(scene)&&r===regionScenes.indexOf(scene);
+    tools.classList.toggle('journal-learning-tools',active);
+    tools.querySelectorAll('.journal-lesson-tool').forEach(b=>b.remove());
+    if(!active)return;
+    for(const [label,kind] of [['Study','study'],['Practice','practice'],['Exam','exam']]){
+      const b=document.createElement('button');b.type='button';b.className='tool journal-lesson-tool';b.dataset.lessonMode=kind;b.setAttribute('aria-label',label+' — '+skills[r]);b.title=skills[r]+' · '+label;
+      const text=document.createElement('span');text.textContent=label;b.append(icon(kind),text);
+      b.addEventListener('click',()=>{lastMode=kind;programme.open(r,kind)});tools.append(b);
     }
   }
-  draw=function(){originalDraw();displayLessons();};
-  displayLessons();
+  const previousRender=renderMapTools;
+  renderMapTools=function(r,mode){previousRender(r,mode);displayLessons(r,mode);};
+  if(!tools.hidden&&regionScenes.includes(scene))displayLessons(regionScenes.indexOf(scene),'map');
 }).catch(error=>console.warn('Island lessons unavailable',error));
 
 /* Shared read-only public content catalog. Do not read saved.found, favourites or identity. */
