@@ -278,14 +278,20 @@ for(const chapter of window.CHAPTERS||[])for(const quest of chapter.quests)for(c
  worldRecord('toan','vi','math-mutts-repair',q.id,quest.method,q.type==='choice'?'multiple-choice':'numeric',q.q,q.options||null,q.type==='choice'?q.options[q.answer]:q.answer,q.why,{hint:q.hint,repairFor:original.id,quest:quest.id,sessionOnly:true},quest.id);
 }
 
+// Optional source: original, levelled Noel Bá Khí expansion; no learner data.
+const expansion=(window.NLW_ADVANCED_VI||[]).map((q,i)=>{
+ const subject=q.subject==='Toán'?'toan':q.subject==='Ngữ Văn'?'van':'khtn';
+ worldRecord(subject,'vi','challenge-vi-expansion',String(i+1),q.topic,'multiple-choice',q.q,q.opts,q.a,q.why,{tier:q.tier},'challenge');
+ return {...q,opts:q.opts.slice()};
+});
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
 window.NLW_CONTENT=Object.freeze({
- version:8,
+ version:9,
  list(filters={}){const allowed=['subject','language','topic','difficulty','type','source','zone','legacyId'];return records.filter(row=>allowed.every(key=>filters[key]==null||row[key]===filters[key]))},
  get(id){return byId.get(id)||null},
  challenge(language){
   if(!Object.hasOwn(advanced,language))return {advanced:[],shared:[]};
-  return {advanced:advanced[language].map(classic),shared:warmup[language].map(row=>language==='vi'?{...classic(row),hard:row.difficulty==='stretch'}:classic(row))};
+  return {expansion:language==='vi'?expansion:[],advanced:advanced[language].map(classic),shared:warmup[language].map(row=>language==='vi'?{...classic(row),hard:row.difficulty==='stretch'}:classic(row))};
  }
 });
 })();
