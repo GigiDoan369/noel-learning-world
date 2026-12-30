@@ -281,7 +281,7 @@ for(const chapter of window.CHAPTERS||[])for(const quest of chapter.quests)for(c
 // Optional source: original, levelled Noel Bá Khí expansion; no learner data.
 const expansion=(window.NLW_ADVANCED_VI||[]).map((q,i)=>{
  const subject=q.subject==='Toán'?'toan':q.subject==='Ngữ Văn'?'van':'khtn';
- worldRecord(subject,'vi','challenge-vi-expansion',String(i+1),q.topic,'multiple-choice',q.q,q.opts,q.a,q.why,{tier:q.tier},'challenge');
+ worldRecord(subject,'vi','challenge-vi-expansion',String(i+1),q.topic,'multiple-choice',q.q,q.opts,q.a,q.why,{tier:q.tier},'challenge',q.context||null);
  return {...q,opts:q.opts.slice()};
 });
 const classic=row=>({topic:row.topic,q:row.question,a:row.answer,opts:row.options.slice(),why:row.explanation,context:row.context});
