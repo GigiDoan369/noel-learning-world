@@ -42,7 +42,7 @@ const shuffled=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.flo
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(label,fn,cls)=>{let b=el('button',label,cls);b.type='button';b.onclick=fn;return b};
 const stage=document.querySelector('#elaCover .cover-stage');
-const cards=el('section',undefined,'el-case-files');cards.setAttribute('aria-label','More Detective Noel episodes');stage.append(cards);
+const cards=el('section',undefined,'el-case-files');cards.setAttribute('aria-label','Detective Noel episodes');const firstCard=document.getElementById('elaEpisode01');firstCard.addEventListener('click',()=>document.getElementById('elaEnter').click());stage.append(cards);cards.append(firstCard);
 const root=el('section',undefined,'el-case-screen');root.id='elaLanguageCase';root.hidden=true;root.setAttribute('role','main');document.body.append(root);
 const css=el('style');css.textContent=`
 body.ela-language-case #elaCover,body.ela-language-case>main{display:none!important;visibility:hidden!important}
@@ -67,7 +67,7 @@ body.ela-language-case #elaCover,body.ela-language-case>main{display:none!import
 @media(max-width:450px){.el-story-panel{grid-template-columns:92px 1fr;gap:8px}.el-case-screen{padding:10px 12px 90px}.el-case-card{grid-template-columns:65px 1fr}.el-case-card .cartoon-frame{width:65px}}
 `;document.head.append(css);
 let active=null,step=0,scope=null,run=0,started=false,finished=false,missed=new Set();
-function refreshCards(){cards.replaceChildren();const state=M.get();for(const c of C){const b=btn('',()=>go(c.id),'el-case-card');const art=el('div',undefined,'cartoon-frame cartoon-'+c.scene),box=el('div');box.append(el('small','EPISODE '+c.num+(state.comicCases?.[c.id]?' · SOLVED':'')),el('strong',c.title),el('em',c.id==='episode-2'?'A sabotage mystery · Language Use':'A clock-tower mystery · Language Use'));b.append(art,box);cards.append(b);}}
+function refreshCards(){cards.replaceChildren(firstCard);const state=M.get();for(const c of C){const b=btn('',()=>go(c.id),'el-case-card');const art=el('div',undefined,'cartoon-frame cartoon-'+c.scene),box=el('div');box.append(el('small','EPISODE '+c.num+(state.comicCases?.[c.id]?' · SOLVED':'')),el('strong',c.title),el('em',c.id==='episode-2'?'A sabotage mystery · Language Use':'A clock-tower mystery · Language Use'));b.append(art,box);cards.append(b);}}
 function go(id){if(location.hash==='#'+id)sync();else location.hash=id;}
 function visible(){return !!active&&document.body.classList.contains('ela-language-case')}
 function safe(token){return token===run&&visible()&&scope===M.episodeScope()&&!window.MKBusy;}

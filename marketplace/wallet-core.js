@@ -36,7 +36,7 @@ function milestones(w,s){
  }
  return out;
 }
-function apply(wallet,sources){const n=JSON.parse(JSON.stringify(wallet));for(const {world,state} of sources){for(const m of milestones(world,state)){if(n.claims[m.key]===true)continue;n.claims[m.key]=true;n.gems+=m.gems;n.coins+=m.coins;n.xp+=m.xp;}if(['math','history','literature','science','ela'].includes(world.id)&&Array.isArray(state?.owned)){for(const it of catalog){if(state.owned.includes(it.icon)&&!n.owned.includes(it.id))n.owned.push(it.id)}}}return n;}
+function apply(wallet,sources){const n=JSON.parse(JSON.stringify(wallet));for(const {world,state} of sources){for(const m of milestones(world,state)){if(n.claims[m.key]===true)continue;n.claims[m.key]=true;const marker=m.key.slice(world.id.length+1),at=state?.ny2027Rewards?.[marker],mult=g.NLWNewYearRewards?.active(at)&&Number.isFinite(at)?2:1;n.gems+=m.gems*mult;n.coins+=m.coins*mult;n.xp+=m.xp;}if(['math','history','literature','science','ela'].includes(world.id)&&Array.isArray(state?.owned)){for(const it of catalog){if(state.owned.includes(it.icon)&&!n.owned.includes(it.id))n.owned.push(it.id)}}}return n;}
 function buy(wallet,id){const it=catalog.find(x=>x.id===id);if(!it)throw Error('Vật phẩm không tồn tại');const n=JSON.parse(JSON.stringify(wallet));if(!n.owned.includes(id)){if(n[it.currency]<it.cost)throw Error('Chưa đủ '+it.currency);n[it.currency]-=it.cost;n.owned.push(id)}n.equipped=id;return n;}
 g.NLWMarketCore={worlds,catalog,blank,milestones,apply,buy};
 })(globalThis);
