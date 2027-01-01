@@ -124,3 +124,11 @@
 .drink-glass{position:absolute;inset:1%;width:98%;height:98%;overflow:visible;filter:drop-shadow(0 4px 3px #30251a55);pointer-events:none}.drink-in-pan{display:none}.appliance-focus .drink-glass{display:none}.appliance-focus .drink-in-pan{display:block}.drink-liquid{transform-origin:60px 121px;transition:transform .35s ease,opacity .25s ease}.food-on-plate.drinking .dish-food-cluster{clip-path:none!important;opacity:1!important}.drinking.bite-progress-1 .drink-liquid{transform:scaleY(.66)}.drinking.bite-progress-2 .drink-liquid{transform:scaleY(.33)}.drinking.bite-progress-3 .drink-liquid{transform:scaleY(0);opacity:0}.drinking.sipping .dish-food-cluster{animation:lift-drink 1.8s ease-in-out 3;transform-origin:center 65%}@keyframes lift-drink{0%,100%{transform:translateY(0) rotate(0deg)}32%,57%{transform:translate(5%,18%) scale(1.35) rotate(-12deg)}78%{transform:translateY(0) rotate(0)}}
 
 .cook-prep-pool.chocolate-liquid{background:radial-gradient(ellipse at 40% 32%,#b47a4f,#87512e 68%,#4b2a1c)}
+
+/* Cooked components remain individual, editable objects on the prep board. */
+.cooked-piece-token{min-width:0;max-width:100%;width:100%;min-height:0;border-color:#d6b76c88!important;background:#12203385!important;padding:2px;touch-action:manipulation;overflow:hidden}
+.cooked-piece-token .cook-result{width:100%;height:100%;min-height:20px;max-height:100%;aspect-ratio:1.2}
+.cooked-piece-token>span:last-child{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:clamp(7px,.8vw,12px);padding:2px 3px;line-height:1.1}
+.postcut-art,.postcut-fragment{display:block;position:absolute;inset:0;pointer-events:none}
+.cook-baked .cooked-loaf,.cook-baked .gelatin-dessert{width:100%;height:100%;object-fit:contain}
+.layout-bread .cook-baked,.layout-gelatin .cook-baked{position:absolute;left:7%;top:7%;width:86%;height:86%}

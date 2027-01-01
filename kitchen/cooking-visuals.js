@@ -32,6 +32,20 @@
    else if(p.id==='lobster')sh='<path d="M19 54 Q10 8 49 12 Q86 10 80 50 Q75 78 52 75 Q29 76 19 54Z" fill="'+color+'" stroke="#8b3c21" stroke-width="3"/><path d="M22 28 Q49 45 77 27 M20 43 Q49 60 80 40 M25 58 Q49 73 74 55" fill="none" stroke="#f1a16d" stroke-width="5"/>';
    else if(p.id==='abalone')sh='<ellipse cx="50" cy="45" rx="39" ry="31" fill="#94784e" stroke="#644c37" stroke-width="3"/><ellipse cx="49" cy="43" rx="32" ry="24" fill="'+color+'"/><ellipse cx="46" cy="35" rx="23" ry="13" fill="#f9dfab" opacity=".58"/>';
    else if(p.id==='truffle')sh='<path d="M15 32 Q21 10 47 12 Q65 5 82 24 Q95 46 76 65 Q59 78 35 69 Q12 68 15 32Z" fill="'+color+'" stroke="#503c2b" stroke-width="2"/><path d="M25 30L47 46 69 22M47 46L66 60M47 46L31 60" stroke="#e7cb95" opacity=".6" stroke-width="2" fill="none"/>';
+   else if(p.id==='cheese'||p.id==='mozzarella')sh='<path d="M13 64L23 30L83 16L91 58L46 81Z" fill="'+color+'" stroke="#a0803d" stroke-width="3"/><path d="M23 30L46 48L91 58L83 16Z" fill="#fff1bc" stroke="#be9b50" stroke-width="2"/>'+([[46,58,5],[70,39,4],[33,40,3],[63,67,4]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+a[2]+'" fill="#ae8b42" opacity=".45"/>').join(''));
+   else if(p.id==='rosemary')sh='<path d="M15 80Q42 44 79 8M27 63L12 33M35 53L64 56M45 43L27 17M54 32L82 42M65 22L65 5" stroke="#5b854a" stroke-width="4" fill="none" stroke-linecap="round"/>'+Array.from({length:12},(_,i)=>'<path d="M'+(18+i*5)+' '+(75-i*5)+'l-12 -12m12 12l13 4" stroke="#3d773d" stroke-width="4" stroke-linecap="round" fill="none"/>').join('');
+   else if(p.id==='cinnamon')sh='<path d="M20 75L62 13Q70 6 81 15L39 79Q27 86 20 75M39 77L81 23Q91 23 90 36L54 81Z" fill="'+color+'" stroke="#774528" stroke-width="3"/><ellipse cx="70" cy="16" rx="10" ry="7" fill="#d49a64" stroke="#754325" stroke-width="2"/><path d="M66 16q4 -5 8 0q-3 4 -5 0" fill="none" stroke="#754325" stroke-width="2"/>';
+   else if(p.id==='bellpepper')sh='<path d="M49 20Q22 7 14 40Q10 81 35 83Q50 91 58 81Q82 88 88 49Q91 14 58 20Z" fill="'+color+'" stroke="#9f3928" stroke-width="3"/><path d="M51 24Q46 9 56 4L64 7Q56 15 57 25" fill="#43803b"/><path d="M32 28Q16 47 34 70M62 29Q78 46 64 74" fill="none" stroke="#ffb678" stroke-width="4" opacity=".6"/>';
+   else if(p.id==='spinach')sh='<path d="M49 80Q8 58 18 18Q47 10 51 45Q67 9 88 19Q99 52 54 72L53 86Z" fill="'+color+'" stroke="#2d6331" stroke-width="3"/><path d="M51 78L36 29M52 76L77 30M40 49L22 40M62 52L86 44" stroke="#aac784" stroke-width="3" fill="none"/>';
+   else if(p.id==='broccoli')sh='<path d="M40 44L33 80Q52 88 65 78L60 45Z" fill="#86ac61" stroke="#4f7237" stroke-width="3"/>'+[[24,37,18],[43,25,23],[67,33,22],[78,48,15],[43,46,19]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+a[2]+'" fill="'+color+'" stroke="#2d673c" stroke-width="2"/>').join('');
+   else if(p.id==='cucumber')sh='<path d="M16 57Q25 22 74 12Q91 12 93 27Q90 53 43 75Q17 85 16 57Z" fill="'+color+'" stroke="#326332" stroke-width="3"/><path d="M25 58Q36 34 82 22M34 68Q56 54 81 33" stroke="#cce6a1" stroke-width="4" fill="none" opacity=".6"/>';
+   else if(p.id==='apple')sh='<path d="M50 25Q24 7 14 32Q1 61 29 80Q44 91 51 80Q63 91 77 75Q99 48 83 28Q71 10 50 25Z" fill="'+color+'" stroke="#952e2d" stroke-width="3"/><path d="M50 25L56 8" stroke="#704326" stroke-width="5"/><path d="M54 13Q72 -1 84 10Q71 26 54 13Z" fill="#5c8e3d"/>';
+   else if(p.id==='banana')sh='<path d="M11 22Q18 78 70 79Q88 79 94 64L88 56Q43 73 25 15L17 9Z" fill="'+color+'" stroke="#b19a36" stroke-width="3"/><path d="M20 31Q44 84 86 66" fill="none" stroke="#fff1a2" stroke-width="5"/>';
+   else if(p.id==='strawberry')sh='<path d="M16 30Q20 12 49 18Q78 11 86 31Q88 52 54 81Q25 64 16 30Z" fill="'+color+'" stroke="#ad3845" stroke-width="3"/><path d="M49 21L22 9L40 8L50 1L61 10L80 8L63 25" fill="#57923f"/>'+[[30,36],[49,32],[68,35],[40,49],[60,50],[50,65]].map(a=>'<ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="2" ry="3" fill="#f9e1a2"/>').join('');
+   else if(p.id==='corn')sh='<path d="M22 59Q23 11 69 9Q88 12 79 43Q69 70 36 79Z" fill="'+color+'" stroke="#b89834" stroke-width="3"/>'+Array.from({length:15},(_,i)=>'<ellipse cx="'+(39+i%3*13)+'" cy="'+(22+Math.floor(i/3)*9)+'" rx="6" ry="4" fill="#f6d85e" stroke="#c7a13b" stroke-width="1"/>').join('')+'<path d="M18 35Q22 64 47 80Q24 88 18 35M78 43Q67 69 47 80Q85 73 78 43" fill="#61964a"/>';
+   else if(['oats','chickpeas'].includes(p.id))sh=Array.from({length:12},(_,i)=>{const xy=spiral(i,12,31,24);return '<ellipse cx="'+xy[0]+'" cy="'+xy[1]+'" rx="'+(p.id==='oats'?10:8)+'" ry="'+(p.id==='oats'?4:7)+'" fill="'+color+'" stroke="#ad8c58" stroke-width="2" transform="rotate('+i*32+' '+xy[0]+' '+xy[1]+')"/>'}).join('');
+   else if(['cream','yogurt','vanilla','honey','vinegar'].includes(p.id))sh='<ellipse cx="50" cy="51" rx="39" ry="31" fill="#ece4cf" stroke="#88704c" stroke-width="3"/><ellipse cx="50" cy="44" rx="32" ry="23" fill="'+color+'" stroke="#fff1cb" stroke-width="2"/><path d="M28 42Q41 28 67 36" stroke="#fff3c9" stroke-width="4" fill="none" opacity=".65"/>';
+   else if(['gelatin','yeast','bakingpowder','cocoa'].includes(p.id))sh='<ellipse cx="50" cy="63" rx="39" ry="14" fill="#aa8c64" opacity=".5"/><path d="M13 62Q28 36 44 27Q62 20 87 62Q52 78 13 62Z" fill="'+color+'" stroke="#a58b67" stroke-width="2"/><path d="M25 57Q41 36 55 35" stroke="#fff1d3" stroke-width="3" fill="none" opacity=".5"/>';
    else if(p.kind==='protein')sh='<path d="M14 35 Q8 13 37 14 Q62 4 88 31 Q86 51 65 69 Q41 74 19 63 Q9 51 14 35Z" fill="'+color+'" stroke="'+outline+'" stroke-width="3"/><path d="M21 27 Q45 13 73 29 M22 54 Q41 65 65 55" stroke="'+glow+'" stroke-width="4" opacity=".5" fill="none"/>';
    else sh='<ellipse cx="50" cy="45" rx="35" ry="25" fill="'+color+'" stroke="'+outline+'" stroke-width="2"/>';
    // Small deterministic texture highlights; no generic emoji or packaging.
@@ -101,6 +115,20 @@
    queue.forEach((p,i)=>{const xy=spiral(i,queue.length,27,16);const shape=shapeClass(p);const w=shape==='whole'?Math.min(48,88/Math.sqrt(queue.length)):shape==='fine'?6:shape==='slice'?15:12;h+=morsel(p,m.heat,xy[0],xy[1]-6,w,(i*37)%160-70,shape!=='whole')});
    return h+'<span class="cook-broth-sheen"></span>';
  }
+ function loafArt(sliced=false){
+   const crust='#a6602c',crumb='#f2d4a0';
+   let sh='<ellipse cx="50" cy="82" rx="41" ry="9" fill="#1d170e" opacity=".17"/>';
+   if(sliced){for(let i=3;i>=0;i--){let x=9+i*13,y=14+i*7;sh+='<g transform="translate('+x+' '+y+')"><path d="M4 29Q0 15 16 7Q29 -2 47 9Q58 16 54 31L53 66Q29 74 5 63Z" fill="'+crust+'" stroke="#754521" stroke-width="2"/><path d="M9 30Q5 17 19 13Q31 6 43 14Q51 20 49 34L48 60Q29 67 11 58Z" fill="'+crumb+'" stroke="#d6b37d" stroke-width="2"/><path d="M18 34l5 -3m10 8l5 3m-18 10l4 -2m20 -7l-4 -4" stroke="#bb925d" stroke-width="2" fill="none"/></g>'}}
+   else sh+='<path d="M10 46Q12 13 45 9Q79 5 90 40L89 66Q53 86 13 61Z" fill="'+crust+'" stroke="#78451f" stroke-width="3"/><path d="M16 39Q35 13 62 17Q80 20 85 39Q58 56 20 50Z" fill="#d29241"/><path d="M29 30L41 20M48 35L61 21M67 39L76 29" stroke="#f7dca0" stroke-width="5" stroke-linecap="round"/>';
+   return '<svg class="cook-material cooked-loaf" viewBox="0 0 120 100" role="img" aria-label="'+(sliced?'Sliced bread':'Baked loaf')+'">'+sh+'</svg>';
+ }
+ function gelatinArt(m){let color=m.portions.some(x=>x.id==='strawberry')?'#e35573':m.portions.some(x=>x.id==='cocoa'||x.id==='choco')?'#946039':m.hasMilk?'#f5e0ab':'#efb45e';return '<svg class="cook-material gelatin-dessert" viewBox="0 0 100 90" role="img" aria-label="Set gelatin dessert"><ellipse cx="50" cy="77" rx="39" ry="8" fill="#201509" opacity=".19"/><path d="M18 65L27 22Q50 8 73 22L82 65Q50 89 18 65Z" fill="'+color+'" fill-opacity=".88" stroke="#ad7948" stroke-width="2"/><ellipse cx="50" cy="22" rx="24" ry="9" fill="'+color+'" stroke="#fff2c0" stroke-width="2"/><path d="M32 29L27 60M45 31L43 68M58 31L60 68M70 29L75 60" stroke="#fff5d1" stroke-width="4" opacity=".52" stroke-linecap="round"/></svg>'}
+ function cutArt(inside,action){
+   const n=action==='slice'?3:action==='shred'?5:2,rows=action==='chop'?2:1;
+   let out='<span class="postcut-art" data-cut="'+esc(action)+'">';
+   for(let y=0;y<rows;y++)for(let x=0;x<n;x++){const l=x*100/n,r=100-(x+1)*100/n,t=y*100/rows,b=100-(y+1)*100/rows,dx=(x-(n-1)/2)*4,dy=(y-(rows-1)/2)*5;out+='<span class="postcut-fragment" style="clip-path:inset('+t+'% '+r+'% '+b+'% '+l+'%);transform:translate('+dx+'%,'+dy+'%)">'+inside+'</span>'}
+   return out+'</span>';
+ }
  function bakedMaterial(m){
    const variants={'pancake':'pancake','baked-batter':'sponge-cake','steamed-cake':'steamed-cake','dumpling':'dumplings','batter-curds':'egg-scrambled','custard':'egg-custard','baked-custard':'egg-custard'};
    const asset=variants[m.layout]||'sponge-cake';
@@ -108,7 +136,7 @@
    return h+m.parts.map((p,i)=>{const q=spiral(i,m.parts.length,22,19);return prepCluster(p,m.heat,q[0],q[1]-10,22,i*23)}).join('');
  }
  function seasonArt(m){
-   const season=m.season.filter(k=>['pepper','herbs','garlic','saffron'].includes(k));
+   const season=m.season.filter(k=>['pepper','herbs','garlic','saffron','rosemary','cinnamon'].includes(k));
    if(!season.length)return '';
    let html='<span class="cook-seasoning">';
    for(let i=0;i<Math.min(32,season.length*7);i++){
@@ -132,7 +160,9 @@
    }
    const m=E.dish(p),l=m.layout,phase=p?.phase||'finished';
    let inside='';
-   if(['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'].includes(l))inside=bakedMaterial(m);
+   if(l==='bread')inside='<span class="cook-baked">'+loafArt(p?.postPrep?.at(-1)==='slice')+'</span>';
+   else if(l==='gelatin')inside='<span class="cook-baked">'+gelatinArt(m)+'</span>';
+   else if(['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'].includes(l))inside=bakedMaterial(m);
    else if(l==='broth'||l==='stewed')inside=brothArt(m);
    else if(l==='mixed')inside=(m.cream&&!m.base?'<span class="cook-pool cream-broth"></span>':'')+mixtureArt(m);
    else if(l==='sauce')inside='<span class="cook-pool cream-broth sauce-pool"></span><span class="cook-drizzle"></span>';
@@ -146,7 +176,8 @@
    if(l!=='drink')inside+=seasonArt(m);
    if(m.curdled)inside+='<span class="curdled-visual"></span>';
    if(m.dirty)inside+='<span class="cook-spoiled" aria-label="Spoiled dish"></span>';
-   return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" data-outcome="'+esc(m.outcome||'ready')+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
+   const cut=p?.postPrep?.at(-1);if(['slice','chop','shred'].includes(cut)&&!(l==='bread'&&cut==='slice'))inside=cutArt(inside,cut);
+   return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" data-post-prep="'+esc(cut||'')+'" data-outcome="'+esc(m.outcome||'ready')+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
  }
  function prep(raw){
    const p=E.prepPiece(raw);if(!p)return '';if(p.id==='fish'&&p.form!=='whole')p.raw='fish-steak-raw';if(p.coated&&p.kind==='protein')return '<span class="coated-prep">'+(p.raw?img(p.raw,p.id):material(p,'raw'))+'<i></i></span>';

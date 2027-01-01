@@ -72,7 +72,30 @@
     cabbage:{kind:'veg',color:'#8dbb56'}, ginger:{kind:'aromatic',color:'#e3b866'},
     scallion:{kind:'aromatic',color:'#61aa49'}, potato:{kind:'veg',color:'#e2b25e'},
     mushroom:{kind:'veg',color:'#b78f64'}, riceflour:{kind:'binder',color:'#ede4d3'},
-    coconutmilk:{kind:'liquid',color:'#fff2d9'}, lemon:{kind:'acid',color:'#e5cc4f'}
+    coconutmilk:{kind:'liquid',color:'#fff2d9'}, lemon:{kind:'acid',color:'#e5cc4f'},
+    gelatin:{kind:'gel',color:'#e9d3a2'},
+    rosemary:{kind:'aromatic',color:'#477e3e'},
+    cheese:{kind:'dairy',color:'#e7b23e',ready:true},
+    yeast:{kind:'season',color:'#ba8854'},
+    bakingpowder:{kind:'season',color:'#eee5d6'},
+    vanilla:{kind:'season',color:'#a87740'},
+    cinnamon:{kind:'aromatic',color:'#a05c34'},
+    cocoa:{kind:'melt',color:'#764426'},
+    honey:{kind:'season',color:'#d89625'},
+    vinegar:{kind:'acid',color:'#b9ac71'},
+    cream:{kind:'liquid',color:'#fff1d1'},
+    yogurt:{kind:'liquid',color:'#f7f1dc'},
+    mozzarella:{kind:'dairy',color:'#f6e8ba',ready:true},
+    bellpepper:{kind:'veg',color:'#e35b30'},
+    spinach:{kind:'veg',color:'#478c37'},
+    broccoli:{kind:'veg',color:'#39854c'},
+    cucumber:{kind:'veg',color:'#64a34d'},
+    apple:{kind:'veg',color:'#d84b42'},
+    banana:{kind:'veg',color:'#e5c950'},
+    strawberry:{kind:'veg',color:'#e34958'},
+    oats:{kind:'grain',color:'#e4c993',ready:true},
+    chickpeas:{kind:'protein',color:'#d9bb76',ready:true},
+    corn:{kind:'veg',color:'#ecca48'}
   };
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const hasAction=(p,op)=>p.history.includes(op)||p.form===op;
@@ -148,9 +171,9 @@
       portions.push(...Object.values(buckets));
     }
     const ids=new Set(portions.map(x=>x.id)), has=x=>ids.has(x), proteins=portions.filter(x=>x.kind==='protein');
-    const solids=portions.filter(x=>['protein','veg','egg','grain'].includes(x.kind));
+    const solids=portions.filter(x=>['protein','veg','egg','grain','dairy'].includes(x.kind));
     const eggs=portions.filter(x=>x.id==='egg'), whipped=eggs.some(x=>['cracked','liquid'].includes(x.shape));
-    const modern=Number(p.engineVersion)>=2, hasBinder=has('flour')||has('riceflour'),hasMilk=has('milk')||has('coconutmilk'),hasChoc=has('choco'),haveGrain=has('rice')||has('cookedRice')||has('pasta');
+    const modern=Number(p.engineVersion)>=2, hasBinder=has('flour')||has('riceflour'),hasMilk=['milk','coconutmilk','cream','yogurt'].some(has),hasChoc=has('choco')||has('cocoa'),haveGrain=has('rice')||has('cookedRice')||has('pasta');
     const hasLiquid=portions.some(x=>x.kind==='liquid'), addedBroth=has('water')||has('broth')||hasMilk;
     const mixedBinder=portions.some(x=>x.kind==='binder'&&x.mixed),mixedLiquid=portions.some(x=>x.kind==='liquid'&&x.mixed),mixedEgg=eggs.some(x=>x.mixed&&x.form==='whisk');
     const mixedTogether=(a,b)=>portions.some(x=>a(x)&&x.mixBatch&&portions.some(y=>b(y)&&y.mixBatch===x.mixBatch));
@@ -159,15 +182,18 @@
     const yolkMix=!modern||whipped&&eggs.every(x=>x.form==='whisk');
     const sauceOnly=modern&&['boil','slow','stir'].includes(p.method)&&hasBinder&&hasMilk&&binderAndLiquid&&!solids.length;
     const wetSauce=modern&&addedBroth&&['boil','slow'].includes(p.method);
-    const hasAcid=has('lemon')||has('tomato');
+    const hasAcid=has('lemon')||has('tomato')||has('vinegar');
     const dry=rule.family==='dry', roast=rule.layout==='roasted', baked=rule.layout==='baked';
     const mixed=rule.mix||portions.some(x=>x.mixed);
+    const gelled=has('gelatin')&&hasLiquid&&mixedTogether(x=>x.id==='gelatin',x=>x.kind==='liquid')&&rule.family==='wet';
     const batter=hasBinder&&(hasLiquid||eggs.length>0)&&actualBatter&&!proteins.length&&!haveGrain&&!sauceOnly;
     const custard=!hasBinder&&eggs.length>0&&whipped&&yolkMix&&(hasMilk||rule.heat==='steamed')&&!proteins.length&&!haveGrain&&solids.every(x=>x.kind==='egg');
     const coating=hasBinder&&proteins.length>0&&dry&&(!modern||proteins.some(x=>x.coated));
     // Ingredients become sauce/binder/glaze. Don't emit their original container pictures.
     let layout=rule.layout,base=null;
-    if(sauceOnly)layout='sauce';
+    if(gelled)layout='gelatin';
+    else if(sauceOnly)layout='sauce';
+    else if(batter&&has('yeast')&&has('flour')&&(baked||roast))layout='bread';
     else if(batter)layout=rule.heat==='steamed'?'steamed-cake':baked||roast?'baked-batter':rule.heat==='seared'?'pancake':rule.heat==='stirred'?'batter-curds':'dumpling';
     else if(custard&&rule.family==='wet')layout='custard';
     else if(custard&&baked)layout='baked-custard';
@@ -180,13 +206,13 @@
     }
     const cream=hasMilk&&!batter&&!custard&&(sauceOnly||solids.length>0&&!(eggs.length&&solids.every(x=>x.kind==='egg')))&&(!modern||sauceOnly||mixedLiquid||wetSauce);
     const sauce=cream?'cream':has('soy')?'soy':has('tomato')&&has('pasta')?'tomato':rule.heat==='braised'?'braise':null;
-    const treats=['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'];
-    let parts=portions.filter(x=>!['season','binder','liquid','melt'].includes(x.kind)&&!(x.kind==='aromatic'&&solids.length));
+    const treats=['bread','gelatin','steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'];
+    let parts=portions.filter(x=>!['season','binder','liquid','melt','gel'].includes(x.kind)&&!(x.kind==='aromatic'&&solids.length));
     if(treats.includes(layout))parts=parts.filter(x=>!['egg','grain'].includes(x.kind));
     if(base)parts=parts.filter(x=>!(base!=='pasta-cooked'&&['rice','cookedRice'].includes(x.id))&&!(base==='egg-rice'&&x.id==='egg')&&!(base==='pasta-cooked'&&x.id==='pasta'));
     // Cake and custard bind ingredients into a single solid. Other additions
     // are topping/sauce; sugar and oil cannot appear as their raw containers.
-    if(!solids.length&&!batter&&!sauceOnly){layout=hasLiquid||hasChoc?'liquid':'crumbs';parts=parts.filter(x=>x.kind==='aromatic');if(hasLiquid&&!hasBinder&&!has('broth')&&portions.every(x=>['milk','coconutmilk','water','choco','sugar','lemon','salt'].includes(x.id))&&!(hasMilk&&hasAcid)&&!['bake','pastry','roast','fishroast','porkroast','beefroast'].includes(p.method))layout='drink';else if(has('broth')&&!hasBinder)layout='broth'}
+    if(!solids.length&&!batter&&!sauceOnly&&!gelled){layout=hasLiquid||hasChoc?'liquid':'crumbs';parts=parts.filter(x=>x.kind==='aromatic');if(hasLiquid&&!hasBinder&&!has('broth')&&portions.every(x=>['milk','coconutmilk','water','choco','sugar','lemon','salt'].includes(x.id))&&!(hasMilk&&hasAcid)&&!['bake','pastry','roast','fishroast','porkroast','beefroast'].includes(p.method))layout='drink';else if(has('broth')&&!hasBinder)layout='broth'}
     parts=parts.map(x=>{
       const coat=coating&&x.kind==='protein'&&(!modern||x.coated);
       let shape=x.shape, fragments=PREP[x.form]?.fragments||1;
@@ -213,7 +239,11 @@
     [['cookedRice','soy'], 'Soy adds salt and colour to rice; use a little.'],
     [['tofu','tomato'], 'Tomato adds tang to mild tofu.'],
     [['flour','milk'], 'Mixing flour and milk can thicken a sauce.'],
-    [['ginger','scallion'], 'Ginger and scallion add fresh aromatics.']
+    [['ginger','scallion'], 'Ginger and scallion add fresh aromatics.'],
+    [['flour','yeast'], 'Mix yeast with the bread dough before baking.'],
+    [['cheese','rosemary'], 'Cheese and rosemary add a savoury finish.'],
+    [['gelatin','water'], 'Gelatin dissolves in liquid and sets as it cools.'],
+    [['cream','vanilla'], 'Vanilla adds fragrance to cream.']
   ];
   function stage(input) {
     const rule=METHODS[input.method]||METHODS.fry;
@@ -229,14 +259,15 @@
     for(const raw of inputParts){
       const p=prepPiece(raw), def=defs[p.id];let status='cooked',cooked=p.cooked;
       const isRawGrain=['rice','pasta'].includes(p.id)&&!p.cooked;
-      const needsHeat=(p.kind==='protein'&&!def.ready||p.kind==='egg'||p.kind==='binder'||p.id==='potato'||isRawGrain)&&!p.cooked;
+      const needsHeat=(p.kind==='protein'&&!def.ready||p.kind==='egg'||p.kind==='binder'||p.kind==='gel'||p.id==='potato'||isRawGrain)&&!p.cooked;
       const large=p.shape==='whole'&&p.kind==='protein'&&!def.ready, small=['fine','paste','strand'].includes(p.shape);
       const minimum=large&&['stir','fry'].includes(input.method)?1:small?.45:.75;
       const priorHeat=!p.cooked&&raw.outcome==='underdone'?Math.max(0,Math.min(.99,Number(raw.heatProgress)||0)):0;let heatProgress=priorHeat;
       const max=def.kind==='veg'&&small?1.65:wet?2.3:1.85;
-      if(p.kind==='protein'||p.kind==='egg'||p.kind==='grain'||p.kind==='veg'||p.kind==='binder'){
+      if(['protein','egg','grain','veg','binder','gel','dairy'].includes(p.kind)){
         if(isRawGrain&&!['boil','steam','slow'].includes(input.method)){status='raw';issue(p.id,'grain-method','method',p.id==='rice'?'Raw rice: boil or steam first, then stir-fry.':'Raw pasta: boil first, then add to your next step.')}
         else if(p.id==='egg'&&p.form==='whole'&&!p.cooked&&!['boil','steam'].includes(input.method)){status='raw';issue(p.id,'egg-shell','prep','Egg in shell: crack it in Prep, or boil/steam it whole.')}
+        else if(p.kind==='gel'&&!p.cooked&&(!bound(raw)||!wet)){status='raw';issue(p.id,!bound(raw)?'gel-mix':'gel-method',!bound(raw)?'prep':'method',!bound(raw)?'Gelatin: mix with water or another liquid first.':'Gelatin: use gentle wet heat, then set aside to cool.')}
         else if(p.kind==='binder'&&!p.cooked&&!bound(raw)){status='raw';issue(p.id,'unbound-flour','prep',(p.id==='riceflour'?'Rice flour':'Flour')+': mix with liquid or cracked egg, or coat a protein using the mixing bowl.')}
         else if(needsHeat&&priorHeat+power/minimum<1-1e-9){status='underdone';heatProgress=priorHeat+power/minimum;issue(p.id,'low-heat','heat','Needs more heat or time; cook further at medium heat / normal time.')}
         else if(power>max){status=wet?'overdone':'burnt';cooked=true;burnt=burnt||status==='burnt';issue(p.id,wet?'overdone':'scorched','quality',wet?'Texture is very soft; use a shorter time next time.':'Scorched; use lower heat or shorter time next time.')}
@@ -245,7 +276,7 @@
       }
       if(['raw','underdone'].includes(status)){underdone=true;if(needsHeat)unsafe=true}
       if(p.dirty)dirty=true;
-      if((p.kind==='veg'||p.id==='herbs')&&(!p.clean||p.dirty)){dirty=true;issue(p.id,'unwashed','hygiene','Rinse this ingredient before prep and cooking.');}
+      if((p.kind==='veg'||['herbs','rosemary'].includes(p.id))&&(!p.clean||p.dirty)){dirty=true;issue(p.id,'unwashed','hygiene','Rinse this ingredient before prep and cooking.');}
       output.push({...raw,cooked,heatProgress,lastHeat:rule.heat,outcome:status});
     }
     for(const [pair,hint] of pairHints)if(pair.every(id=>ids.has(id)))hints.push(hint);
@@ -260,5 +291,19 @@
       outcome:list.some(c=>c.dirty)?'dirty':list.some(c=>c.unsafe)?'underdone':list.some(c=>c.burnt)?'burnt':'ready',
       warnings:[...new Set(list.flatMap(c=>c.warnings||[]))],issues:list.flatMap(c=>c.issues||[]),hints:[...new Set(list.flatMap(c=>c.hints||[]))]};
   }
-  return Object.freeze({PREP,METHODS,defs,prepPiece,transition,dish,stage,combine,SETTINGS,pairHints});
+  function cutActions(p) {
+    if(!p||p.dirty||p.unsafe||p.eaten||p.discarded||['raw','underdone','dirty'].includes(p.outcome))return [];
+    const m=dish(p);
+    if(['drink','liquid','sauce','broth','stewed','crumbs','mixed'].includes(m.layout))return [];
+    if(!['bread','gelatin','baked-batter','steamed-cake','pancake','custard','baked-custard','dumpling'].includes(m.layout)&&!m.parts.some(q=>['protein','egg','veg','dairy'].includes(q.kind)))return [];
+    return ['slice','chop',...(m.parts.some(q=>q.kind==='protein'||q.kind==='dairy')?['shred']:[])];
+  }
+  function canCutCooked(p){return cutActions(p).length>0;}
+  function cutCooked(p,action){
+    if(!cutActions(p).includes(action)||p.postPrep?.at(-1)===action)return p;
+    const history=[...(p.postPrep||[]),action],stages=(p.stages||[]).map(s=>({...s,afterPrep:[...(s.afterPrep||[])]}));
+    if(stages.length)stages.at(-1).afterPrep.push({action,name:p.name||'food'});
+    return {...p,postPrep:history,stages};
+  }
+  return Object.freeze({PREP,METHODS,defs,prepPiece,transition,dish,stage,combine,SETTINGS,pairHints,cutActions,canCutCooked,cutCooked});
 });
