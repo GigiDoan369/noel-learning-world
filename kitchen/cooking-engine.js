@@ -220,10 +220,10 @@
     const settings={heat:SETTINGS.heat[input.settings?.heat]?input.settings.heat:'medium',time:SETTINGS.time[input.settings?.time]?input.settings.time:'normal'};
     const power=SETTINGS.heat[settings.heat]*SETTINGS.time[settings.time];
     const inputParts=(input.prepDetails||[]).filter(p=>defs[p.id]);
-    const output=[], warnings=[], hints=[];
+    const output=[], warnings=[], hints=[], issues=[];
+    const issue=(id,code,action,message)=>{const prior=issues.find(i=>i.id===id&&i.code===code);if(prior)prior.count++;else issues.push({id,code,action,message,count:1});warnings.push(message)};
     const ids=new Set(inputParts.map(p=>p.id));
-    const rawBinder=inputParts.filter(p=>defs[p.id].kind==='binder'&&!p.cooked);
-    const bound=rawBinder.length>0&&rawBinder.every(p=>p.history?.includes('coat')||p.history?.includes('mix')&&p.mixBatch&&inputParts.some(q=>q.mixBatch===p.mixBatch&&['liquid','egg'].includes(defs[q.id].kind)));
+    const bound=p=>p.history?.includes('coat')&&p.mixBatch&&inputParts.some(q=>q.mixBatch===p.mixBatch&&defs[q.id].kind==='protein')||p.history?.includes('mix')&&p.mixBatch&&inputParts.some(q=>q.mixBatch===p.mixBatch&&(defs[q.id].kind==='liquid'||q.id==='egg'&&['crack','whisk'].includes(q.form)));
     const wet=['boil','steam','slow','sous'].includes(input.method);
     let dirty=!!input.dirty, unsafe=false, burnt=false, underdone=false;
     for(const raw of inputParts){
@@ -231,23 +231,26 @@
       const isRawGrain=['rice','pasta'].includes(p.id)&&!p.cooked;
       const needsHeat=(p.kind==='protein'&&!def.ready||p.kind==='egg'||p.kind==='binder'||p.id==='potato'||isRawGrain)&&!p.cooked;
       const large=p.shape==='whole'&&p.kind==='protein'&&!def.ready, small=['fine','paste','strand'].includes(p.shape);
-      const minimum=large&&['stir','fry'].includes(input.method)?1.35:small?.45:.75;
+      const minimum=large&&['stir','fry'].includes(input.method)?1:small?.45:.75;
+      const priorHeat=!p.cooked&&raw.outcome==='underdone'?Math.max(0,Math.min(.99,Number(raw.heatProgress)||0)):0;let heatProgress=priorHeat;
       const max=def.kind==='veg'&&small?1.65:wet?2.3:1.85;
       if(p.kind==='protein'||p.kind==='egg'||p.kind==='grain'||p.kind==='veg'||p.kind==='binder'){
-        if(isRawGrain&&!['boil','steam','slow'].includes(input.method)){status='raw';warnings.push(p.id==='rice'?'Cook the rice in water first.':'Boil pasta before frying.')}
-        else if(p.id==='egg'&&p.form==='whole'&&!['boil','steam'].includes(input.method)){status='raw';warnings.push('Crack the egg before pan-cooking.')}
-        else if(p.kind==='binder'&&!p.cooked&&!bound){status='raw';warnings.push('Mix flour into batter or sauce, or coat the food first.')}
-        else if(needsHeat&&power<minimum){status='underdone';warnings.push('Finish cooking '+p.id+'.')}
-        else if(power>max){status=wet?'overdone':'burnt';cooked=true;burnt=burnt||status==='burnt';warnings.push(wet?'Texture is very soft.':'Watch the heat: food is scorched.')}
+        if(isRawGrain&&!['boil','steam','slow'].includes(input.method)){status='raw';issue(p.id,'grain-method','method',p.id==='rice'?'Raw rice: boil or steam first, then stir-fry.':'Raw pasta: boil first, then add to your next step.')}
+        else if(p.id==='egg'&&p.form==='whole'&&!p.cooked&&!['boil','steam'].includes(input.method)){status='raw';issue(p.id,'egg-shell','prep','Egg in shell: crack it in Prep, or boil/steam it whole.')}
+        else if(p.kind==='binder'&&!p.cooked&&!bound(raw)){status='raw';issue(p.id,'unbound-flour','prep',(p.id==='riceflour'?'Rice flour':'Flour')+': mix with liquid or cracked egg, or coat a protein using the mixing bowl.')}
+        else if(needsHeat&&priorHeat+power/minimum<1-1e-9){status='underdone';heatProgress=priorHeat+power/minimum;issue(p.id,'low-heat','heat','Needs more heat or time; cook further at medium heat / normal time.')}
+        else if(power>max){status=wet?'overdone':'burnt';cooked=true;burnt=burnt||status==='burnt';issue(p.id,wet?'overdone':'scorched','quality',wet?'Texture is very soft; use a shorter time next time.':'Scorched; use lower heat or shorter time next time.')}
         else {cooked=true;status=wet?'tender':'cooked'}
+        if(cooked)heatProgress=1;
       }
       if(['raw','underdone'].includes(status)){underdone=true;if(needsHeat)unsafe=true}
       if(p.dirty)dirty=true;
-      output.push({...raw,cooked,lastHeat:rule.heat,outcome:status});
+      if((p.kind==='veg'||p.id==='herbs')&&(!p.clean||p.dirty)){dirty=true;issue(p.id,'unwashed','hygiene','Rinse this ingredient before prep and cooking.');}
+      output.push({...raw,cooked,heatProgress,lastHeat:rule.heat,outcome:status});
     }
     for(const [pair,hint] of pairHints)if(pair.every(id=>ids.has(id)))hints.push(hint);
     if(input.method==='slow'&&!['water','broth','milk','coconutmilk','tomato'].some(id=>ids.has(id)))hints.push('A little liquid will keep a slow-cooked dish moist.');
-    return {settings,prepDetails:output,dirty,unsafe,underdone,burnt,outcome:dirty?'dirty':unsafe?'underdone':burnt?'burnt':'ready',warnings:[...new Set(warnings)],hints};
+    return {settings,prepDetails:output,dirty,unsafe,underdone,burnt,outcome:dirty?'dirty':unsafe?'underdone':burnt?'burnt':'ready',warnings:[...new Set(warnings)],issues,hints};
   }
   function combine(components){
     const list=components.filter(Boolean),ingredients={},prepDetails=[],stages=[];
@@ -255,7 +258,7 @@
     return {engineVersion:2,components:list,ingredients,prepDetails,stages,method:list.at(-1)?.method||'fry',
       dirty:list.some(c=>c.dirty),unsafe:list.some(c=>c.unsafe),burnt:list.some(c=>c.burnt),
       outcome:list.some(c=>c.dirty)?'dirty':list.some(c=>c.unsafe)?'underdone':list.some(c=>c.burnt)?'burnt':'ready',
-      warnings:[...new Set(list.flatMap(c=>c.warnings||[]))],hints:[...new Set(list.flatMap(c=>c.hints||[]))]};
+      warnings:[...new Set(list.flatMap(c=>c.warnings||[]))],issues:list.flatMap(c=>c.issues||[]),hints:[...new Set(list.flatMap(c=>c.hints||[]))]};
   }
   return Object.freeze({PREP,METHODS,defs,prepPiece,transition,dish,stage,combine,SETTINGS,pairHints});
 });
