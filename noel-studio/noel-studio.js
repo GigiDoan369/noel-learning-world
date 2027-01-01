@@ -78,7 +78,7 @@ function el(tag, props={}, children=[]) {
 function iconButton(label,text,cls) {
  return el('button',{type:'button',class:cls,'aria-label':label,title:label,text});
 }
-function niceGame(id) {return gameLabels[id] || String(id).split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' ')}
+function niceGame(id) {return id==='general'?'General Studio':gameLabels[id] || String(id).split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' ')}
 function formatTime(iso) {
  const d=new Date(iso);
  return Number.isFinite(d.valueOf()) ? new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}).format(d) : '';
@@ -161,8 +161,8 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
  const gateText=el('p',{text:'Connecting to Studio…'});
  const signIn=el('button',{type:'button',class:'signin',text:'Sign in with Google',hidden:true});
  const gate=el('section',{class:'gate'},[gateText,signIn]);
- const filter=el('select',{'aria-label':'Filter by game'},[el('option',{value:'all',text:'All Games'}),el('option',{value:game,text:niceGame(game)})]);
- filter.value=library?'all':game;
+ const filter=el('select',{'aria-label':'Filter by game'},[el('option',{value:'general',text:'General Studio'}),el('option',{value:'all',text:'All Games · history'}),el('option',{value:game,text:niceGame(game)})]);
+ filter.value=library?'general':game;
  const signed=el('span',{class:'signed'});
  const switcher=el('button',{type:'button',class:'switch',text:'Switch account'});
  const toolbar=el('div',{class:'toolbar',hidden:true},[filter,signed,switcher]);
@@ -189,7 +189,7 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
   rows.clear();images.clear();newest=1;oldest=2;hasOlder=false;inner.replaceChildren(older);older.hidden=true;
  }
  function clearDraft(){pending=null;image=null;input.value='';previewImg.removeAttribute('src');preview.hidden=true;upload.value='';updateControls()}
- function targetGame(){const id=filter.value;return activeGameIds.includes(id)||(!library&&id===game)?id:null}
+ function targetGame(){const id=filter.value;return id==='general'||activeGameIds.includes(id)||(!library&&id===game)?id:null}
  function updateControls(){
   const chosen=targetGame();const locked=posting||!!pending||preparing||!actor||!chosen;filter.disabled=posting||!!pending;input.placeholder=chosen?'Message about '+niceGame(chosen)+'…':'Choose a game to send a message…';
   input.disabled=locked;attach.disabled=locked;remove.disabled=locked;send.disabled=locked||(!input.value.trim()&&!image);
@@ -203,8 +203,8 @@ export function mountNoelStudio({game,endpoint,connect=connectAuth,request=rpc,l
   return res;
  }
  function filterOptions(){
-  const old=filter.value;const games=new Set([...activeGameIds,...(!library?[game]:[])]);
-  filter.replaceChildren(el('option',{value:'all',text:'All Games'}),...Array.from(games).map(id=>el('option',{value:id,text:niceGame(id)})));
+  const old=filter.value;const games=new Set(['general',...activeGameIds,...(!library?[game]:[])]);
+  filter.replaceChildren(el('option',{value:'general',text:niceGame('general')}),el('option',{value:'all',text:'All Games · history'}),...Array.from(games).filter(id=>id!=='general').map(id=>el('option',{value:id,text:niceGame(id)})));
   filter.value=games.has(old)?old:'all';
  }
  function render(scroll='keep'){

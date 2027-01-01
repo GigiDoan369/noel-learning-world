@@ -1,5 +1,5 @@
 // Shared Studio entry. The approved public gateway URL is not an authorization credential.
-import { mountNoelStudio } from './noel-studio.js?v=registry4';
+import { mountNoelStudio } from './noel-studio.js?v=general1';
 import { challengeGame } from '../noel-game-registry.js?v=1';
 const requested=new URL(import.meta.url).searchParams.get('game') || 'travellers-journal';
 const game=requested==='challenge-arena'?challengeGame(new URLSearchParams(location.search).get('lang')):requested;
