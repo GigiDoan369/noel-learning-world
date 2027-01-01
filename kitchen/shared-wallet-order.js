@@ -21,18 +21,35 @@ export function createKitchenOrderJournal({uid,storage,locks,readWallet,spend,as
  function verifyWallet(w){assertOwner();if(!w||!validAmount(w.coins)||!validAmount(w.gems)||!w.claims||Array.isArray(w.claims)||typeof w.claims!=='object')throw Error('Shared wallet unavailable');return w}
  async function wallet(){assertOwner();return verifyWallet(await readWallet(uid))}
  function receipt(w,o){const key=receiptKey(o),prefix='debit:'+o.id+':';if(Object.keys(w.claims).some(k=>k.startsWith(prefix)&&k!==key))return 'conflict';if(w.claims[key]===true)return 'paid';return 'absent'}
- function result(status,record,extra={}){return {status,rev:record.rev,game:copy(record.game),pending:record.pending?{id:record.pending.id,coins:record.pending.coins,gems:record.pending.gems}:null,...extra}}
+ function result(status,record,extra={}){return {status,rev:record.rev,game:copy(record.game),pending:record.pending?{id:record.pending.id,coins:record.pending.coins,gems:record.pending.gems,attempts:record.pending.attempts,diagnostic:record.pending.diagnostic||'',diagnosticCode:record.pending.diagnosticCode||''}:null,...extra}}
+ function describeError(e,w,kind){
+  const code=String(e?.code||'').split('/').at(-1),msg=String(e?.message||'');
+  if(code==='permission-denied'||/permission.denied|missing or insufficient permissions/i.test(msg))return {code:'permission-denied',message:(kind==='read'?'The server refused the wallet read.':'The server refused the wallet debit.')+(w&&Object.keys(w.claims||{}).length>=500?' The wallet has 500+ receipts; its receipt limit may be reached.':'')+' Order saved; no confirmed new charge.'};
+  if(code==='unauthenticated'||msg==='Account changed')return {code:'account',message:'The Google wallet session changed. Sign in to the same account; saved order retained.'};
+  if(msg==='Insufficient balance')return {code:'insufficient',message:'Not enough shared Coins or Gems. No confirmed new charge; saved order retained.'};
+  if(msg==='Purchase ID conflict')return {code:'conflict',message:'Saved receipt ID conflicts with the order. Do not retry until reviewed.'};
+  if(msg==='Original wallet spending is locked')return {code:'locked-runtime',message:'Your browser loaded an older locked version. Refresh the Original Kitchen; saved order retained.'};
+  if(['unavailable','deadline-exceeded','aborted','cancelled','failed-precondition'].includes(code))return {code,message:'Wallet connection returned '+code+'. Saved order retained; check receipt or retry the same order.'};
+  if(msg==='Shared wallet not available from server')return {code:'server-read',message:'Could not verify a server-only wallet balance. Saved order retained.'};
+  return {code:'unknown',message:kind==='read'?'Could not confirm the server receipt. Saved order retained.':'The wallet did not return a confirmed result. Saved order retained.'};
+ }
+ function retain(d,diagnostic,status='pending'){
+  assertOwner();const next=write({...d,pending:{...d.pending,diagnostic:diagnostic.message,diagnosticCode:diagnostic.code}});
+  return result(status,next,{message:diagnostic.message});
+ }
  function deliver(d,w){const p=d.pending;if(!p||receipt(w,p)!=='paid')throw Error('Receipt not confirmed');const next=write({...d,rev:d.rev+1,game:copy(p.nextGame),pending:null,lastOrder:{id:p.id,coins:p.coins,gems:p.gems}});return result('delivered',next,{wallet:w})}
  async function recoverLocked(d,retry){
   if(!d.pending)return result('idle',d);
-  let w;try{w=await wallet()}catch(e){assertOwner();return result('pending',d,{message:'Wallet read unavailable; saved order retained.'})}
-  let found=receipt(w,d.pending);if(found==='paid')return deliver(d,w);if(found==='conflict')return result('blocked',d,{message:'Order ID conflict; no retry.'});if(!retry)return result('pending',d,{message:'Saved order not yet charged. Retry the same order.'});
-  if(w.coins<d.pending.coins||w.gems<d.pending.gems)return result('pending',d,{message:'Insufficient balance; saved order retained.'});
+  let w;try{w=await wallet()}catch(e){return retain(d,describeError(e,null,'read'))}
+  let found=receipt(w,d.pending);if(found==='paid')return deliver(d,w);if(found==='conflict')return retain(d,{code:'conflict',message:'Order receipt conflicts; no retry. Review in Marketplace.'},'blocked');if(!retry)return result('pending',d,{message:d.pending.diagnostic||'No confirmed debit. Check receipt or retry the same saved order.'});
+  if(w.coins<d.pending.coins||w.gems<d.pending.gems)return retain(d,{code:'insufficient',message:'Not enough shared Coins or Gems for the saved order. No confirmed new charge.'});
   // Persist the attempt before sending; exactly the same ID and amounts on retry.
   d=write({...d,pending:{...d.pending,attempts:d.pending.attempts+1}});
-  try{assertOwner();await spend(uid,{id:d.pending.id,coins:d.pending.coins,gems:d.pending.gems})}catch(e){/* Ambiguous connection failure is resolved only by fresh server receipt. */}
-  try{w=await wallet()}catch(e){assertOwner();return result('pending',d,{message:'Payment result uncertain; saved order retained.'})}
-  found=receipt(w,d.pending);if(found==='paid')return deliver(d,w);if(found==='conflict')return result('blocked',d,{message:'Order ID conflict; no retry.'});return result('pending',d,{message:'No confirmed debit; retry the same saved order.'})
+  let debitError=null;
+  try{assertOwner();await spend(uid,{id:d.pending.id,coins:d.pending.coins,gems:d.pending.gems})}catch(e){debitError=e;/* Always check server receipt even after a rejected or dropped response. */}
+  try{w=await wallet()}catch(e){return retain(d,describeError(e,null,'read'))}
+  found=receipt(w,d.pending);if(found==='paid')return deliver(d,w);if(found==='conflict')return retain(d,{code:'conflict',message:'Order receipt conflicts; no retry. Review in Marketplace.'},'blocked');
+  const diagnostic=debitError?describeError(debitError,w,'debit'):{code:'receipt-not-found',message:'No confirmed debit; retry only the same saved order.'};return retain(d,diagnostic,diagnostic.code==='conflict'?'blocked':'pending')
  }
  return {
   async open(){return withLock(async()=>{let d=load();if(storage.getItem(key)===null)d=write(d);return recoverLocked(d,false)})},

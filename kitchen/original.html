@@ -8,7 +8,7 @@
 <script src="../firebase-config.js"></script><script type="module">
 import {cleanWallet} from '../marketplace/wallet-client.js?v=4-unified';
 import {createReadOnlyWallet} from './shared-wallet-read.js?v=1';
-import {ORIGINAL_SPENDING_ENABLED} from './shared-wallet-runtime.js?v=2';
+import {ORIGINAL_SPENDING_ENABLED} from './shared-wallet-runtime.js?v=3';
 if(ORIGINAL_SPENDING_ENABLED){document.getElementById('openOriginal').textContent='Play Original Kitchen';document.getElementById('spending').textContent='Original mode uses the shared wallet. Purchases are saved before spending, and Kitchen progress is stored separately on this browser.';}
 const $=id=>document.getElementById(id), base='https://www.gstatic.com/firebasejs/11.10.0/';
 let auth,sdk,reader;const labels={'signed-out':'Sign in with the same verified Google account you use in Learning World.','checking':'Checking server balance…','ready':'✓ Connected to your shared wallet (read-only).','missing':'No existing shared wallet was found. Open Marketplace to check your account.','invalid':'Wallet data is invalid. No changes were made.','unavailable':'Could not reliably read the server wallet. No changes were made.'};
