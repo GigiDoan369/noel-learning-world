@@ -7,7 +7,7 @@ let s=nicknameMode?blank():readGuest();let world=null;let active=null,idx=0,corr
 function make(tag,txt,parent=root,cl=''){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cl)e.className=cl;parent.append(e);return e}
 function btn(txt,fn,parent=root,cl=''){let b=make('button',txt,parent,cl);b.type='button';b.onclick=fn;return b}
 let replacing=false;function save(){if(replacing||nicknameMode)return true;if(window.MMCloudSave)return window.MMCloudSave(structuredClone(s));try{localStorage.setItem(key,JSON.stringify(s));return true}catch{ $('remaining').textContent='Không thể lưu trên trình duyệt.';return false}}
-window.MM={blank,guest:readGuest,state:()=>structuredClone(s),replace(v){replacing=true;try{stopWorld();s={...blank(),...structuredClone(v)};active=null;if(document.body.classList.contains('mm-cover-view'))cover();else map()}finally{replacing=false}},nicknameMode,quests};
+window.MM={recordDrill(id,pct,scope){if(!scope||scope!==window.MMWalletScope?.()||!/^drill-(en|vi)-(0[1-9]|10)$/.test(id)||!Number.isInteger(pct)||pct<0||pct>100)return false;window.NLWNewYearRewards?.markBest(s,id,pct);s.best[id]=Math.max(s.best[id]||0,pct);return save()},blank,guest:readGuest,state:()=>structuredClone(s),replace(v){replacing=true;try{stopWorld();s={...blank(),...structuredClone(v)};active=null;if(document.body.classList.contains('mm-cover-view'))cover();else map()}finally{replacing=false}},nicknameMode,quests};
 function clearRank(){if($('nlwResult')){$('nlwResult').hidden=true;$('nlwResult').replaceChildren()}}
 function passed(q){return (s.best[q.id]||0)>=80}
 function count(){return quests.filter(q=>s.best[q.id]===100).length}

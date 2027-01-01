@@ -1,6 +1,6 @@
 import './learning-review.js?v=1';
 import { englishProgramme as P } from './english-content.js?v=3';
-import {getResultSession,createSession,stableResultId,freshResultId,waitBrief,syncDiagnostic} from './learning-results.js?v=2';
+import {getResultSession,createSession,stableResultId,freshResultId,waitBrief,syncDiagnostic} from './learning-results.js?v=4-unified';
 const normal=s=>String(s).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'');
 export function matches(q,answer){return [q.answer,...(q.alternatives||[])].some(a=>normal(a)===normal(answer));}
 

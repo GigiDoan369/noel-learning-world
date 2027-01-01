@@ -30,7 +30,7 @@ function resetPrivate(){privateEpoch++;privateRev=null;privateAPI.ready=false;pr
 async function loadPrivate(u){const epoch=privateEpoch;try{const d=await sdk.getDocFromServer(essayRef(u.uid));if(epoch!==privateEpoch||user?.uid!==u.uid)return;if(d.exists()&&!validEssay(d.data().essay))throw Error('Invalid private essay format');privateRev=d.exists()?d.data().rev:null;privateAPI.ready=true;privateAPI.status='Chỉ tài khoản Noel';const v=d.exists()?d.data().essay:null;window.NLWVanPrivateUpdate?.(v,true);if(v&&onlineReady)M.saveMapSummary?.(summary(v));}catch(e){if(epoch!==privateEpoch)return;privateAPI.ready=false;privateAPI.status=e?.code==='permission-denied'?'Tài khoản này không có quyền hoặc Rules riêng chưa kích hoạt.':'Không tải được bài riêng: '+errText(e);window.NLWVanPrivateUpdate?.(null,false)}}
 window.addEventListener('beforeunload',e=>{if(privatePending){e.preventDefault();e.returnValue=''}});
 
-const isEmpty = s => !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
+const isEmpty = s => !s.walletMigrationV4 && !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
 function cloudFailure(e){blocked=true;status('Cloud sync stopped · local copy retained');notice('Sync stopped: '+errText(e)+'. Export your Quest Journal before reloading cloud progress.');toggle('retrySync',true);}
 function push(snapshot, email=parentEmail){
  if(!user || !onlineReady || blocked)return Promise.resolve(false);
@@ -71,7 +71,7 @@ async function boot(){
  try{
   const base='https://www.gstatic.com/firebasejs/11.10.0/';
   const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
-  sdk={...a,...f};const instance=app.initializeApp(cfg);auth=a.getAuth(instance);db=f.getFirestore(instance);
+  sdk={...a,...f};const instance=app.initializeApp(cfg);auth=a.getAuth(instance);db=f.getFirestore(instance);void import('../marketplace/wallet-client.js?v=4-unified').then(m=>m.attachWallet(auth,db,sdk,["literature"])).catch(()=>{});
   $('signIn').disabled=false;$('setupNotice').textContent='Sign in with your own Google account.';
   a.onAuthStateChanged(auth,async u=>{
    resetPrivate();user=u;onlineReady=false;blocked=false;queue=Promise.resolve();$('parentReport').replaceChildren();

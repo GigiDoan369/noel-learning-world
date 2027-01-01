@@ -84,17 +84,17 @@ import('../../learning-review.js?v=1').catch(()=>{});
   document.body.append(dialog);
   function element(tag,text,parent=dialog,cls='') { const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n }
   function button(text,action,parent=dialog,cls='chip'){const n=element('button',text,parent,cls);n.type='button';n.addEventListener('click',action);return n}
-  function openQuiz(r) {
+  async function openQuiz(r) {
     if(!complete(r)||dialog.open)return;
-    let questions=makeQuestions(r),index=0,score=0,missed=[];
+    const api=await import('../../learning-results.js?v=4-unified').catch(()=>null);const session=api?await api.waitBrief(api.getResultSession()):null;if(dialog.open||!complete(r))return;let questions=makeQuestions(r),index=0,score=0,missed=[],recorded=false;
     const heading=()=>{dialog.replaceChildren();const h=element('h2',names[r]+' · Pop Quiz');h.id='journal-quiz-title'};
     function show(){
       heading();
       if(index===questions.length){
-        element('p','Quiz completed! '+score+' / '+questions.length+' correct.');window.NLWReview?.mount(dialog,missed);
+        element('p','Quiz completed! '+score+' / '+questions.length+' correct.');window.NLWReview?.mount(dialog,missed);if(!recorded&&session?.scope?.startsWith('uid:')&&session.matches()&&questions.length){recorded=true;const result={game:'travellers-journal',skill:'treasure-island-'+(r+1),setId:'treasure-quiz-v1',correct:score,total:questions.length,assisted:0,independent:true,finishedAt:Date.now(),missed:missed.map((_,i)=>'question-'+i)};const saved=session.record(api.freshResultId(),result);const status=element('p','Wallet reward · checking cloud…');session.sync().then(()=>{if(status.isConnected)status.textContent=session.confirmed(saved.id)?'Treasure quiz saved · eligible rewards sync to shared wallet.':'Cloud pending · reward not confirmed.';});}
         const footer=element('div','',dialog,'quiz-footer');
         button('Back to island',()=>dialog.close(),footer);
-        button('Try again',()=>{questions=makeQuestions(r);index=0;score=0;missed=[];show()},footer);
+        button('Try again',()=>{questions=makeQuestions(r);index=0;score=0;missed=[];recorded=false;show()},footer);
         return;
       }
       const q=questions[index];

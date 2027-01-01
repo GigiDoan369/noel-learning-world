@@ -10,7 +10,7 @@ let auth, db, sdk, pending=0;
 window.addEventListener('beforeunload',e=>{if(user&&(pending>0||blocked)){e.preventDefault();e.returnValue='';}});
 const busy = on => {window.MKBusy=on; $('reviewScores').disabled=on; $('accountBack').disabled=on; $('accountBtn').disabled=on; $('signOut').disabled=on; $('linkParent').disabled=on; $('importGuest').disabled=on;};
 const reference = uid => sdk.doc(db,'players_science',uid);
-const isEmpty = s => !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
+const isEmpty = s => !s.walletMigrationV4 && !(s.writings||[]).length && !s.log.length && !Object.keys(s.best).length && !s.coins && !s.xp && !s.world?.wood && !s.world?.stone && !Object.values(s.world?.built||{}).some(Boolean);
 function cloudFailure(e){blocked=true;status('Cloud sync stopped · local copy retained');notice('Sync stopped: '+errText(e)+'. Export your Quest Journal before reloading cloud progress.');toggle('retrySync',true);}
 function push(snapshot, email=parentEmail){
  if(!user || !onlineReady || blocked)return Promise.resolve(false);
@@ -52,7 +52,7 @@ async function boot(){
  try{
   const base='https://www.gstatic.com/firebasejs/11.10.0/';
   const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
-  sdk={...a,...f};const instance=app.initializeApp(cfg);auth=a.getAuth(instance);db=f.getFirestore(instance);
+  sdk={...a,...f};const instance=app.initializeApp(cfg);auth=a.getAuth(instance);db=f.getFirestore(instance);void import('../marketplace/wallet-client.js?v=4-unified').then(m=>m.attachWallet(auth,db,sdk,["science"])).catch(()=>{});
   $('signIn').disabled=false;$('setupNotice').textContent='Sign in with your own Google account.';
   a.onAuthStateChanged(auth,async u=>{
    user=u;onlineReady=false;blocked=false;queue=Promise.resolve();$('parentReport').replaceChildren();toggle('reviewScores',false);$('reviewNotice').textContent='';

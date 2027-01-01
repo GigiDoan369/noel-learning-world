@@ -1,5 +1,6 @@
 import './firebase-config.js';
 import { verifiedGoogleUser } from './shared-site-auth.js';
+import {attachWallet} from './marketplace/wallet-client.js?v=4-unified';
 export const RESULT_GAMES = Object.freeze(['travellers-journal','noelionaire','noel-ba-khi']);
 const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{16,100}$/.test(value);
 const token = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(value);
@@ -67,7 +68,7 @@ function connect(){
  })().catch(e=>{connection=null;throw e;});
  return connection;
 }
-export function createSession(scope, matches, cloud){
+export function createSession(scope, matches, cloud, wallet=null){
  let sessionRows=getLocal(scope), active=null, status=scope==='guest'?'guest':'local',readError=null,writeError=null;
  const report=()=>({status,readError,writeError,pending:[...sessionRows.values()].filter(x=>!x.confirmed).length});
  const refreshLocal=()=>{for(const [id,x] of getLocal(scope))if(!sessionRows.get(id)?.confirmed||x.confirmed)sessionRows.set(id,x);};
@@ -84,9 +85,9 @@ export function createSession(scope, matches, cloud){
   if(!cloud||!matches())return status;
   if(active)return active;
   active=(async()=>{
-   status='syncing';readError=null;writeError=null;refreshLocal();let failure=false;
+   status='syncing';readError=null;writeError=null;refreshLocal();let failure=false,verifiedRows=[];
    try{
-    const incoming=await cloud.list();
+    const incoming=await cloud.list();verifiedRows=incoming.slice();
     if(!matches())return status='changed';
     for(const {id,...result} of incoming){const old=sessionRows.get(id);if(old&&!equal(old.result,result)){failure=true;readError='conflict';continue;}
       const row={result,confirmed:true};sessionRows.set(id,row);putLocal(scope,id,row);}
@@ -94,10 +95,10 @@ export function createSession(scope, matches, cloud){
    for(const [id,row] of sessionRows){
     if(!matches())return status='changed';
     if(row.confirmed)continue;
-    try{await cloud.upload(id,row.result);if(!matches())return status='changed';const confirmed={...row,confirmed:true};sessionRows.set(id,confirmed);putLocal(scope,id,confirmed);}
+    try{await cloud.upload(id,row.result);if(!matches())return status='changed';verifiedRows.push({id,...row.result});const confirmed={...row,confirmed:true};sessionRows.set(id,confirmed);putLocal(scope,id,confirmed);}
     catch(error){failure=true;writeError=errorCode(error);}
    }
-   status=failure?'pending':'synced';return status;
+   if(matches()&&wallet&&verifiedRows.length)wallet.acceptResults(verifiedRows,scope.slice(4));status=failure?'pending':'synced';return status;
   })().finally(()=>{active=null;});return active;
  }
  return {scope,matches,rows,record,sync,status:()=>status,report,confirmed:id=>matches()&&sessionRows.get(id)?.confirmed===true};
@@ -108,7 +109,8 @@ export async function getResultSession(){
  const user=auth.currentUser;
  const scope=verifiedGoogleUser(user)?'uid:'+user.uid:(!user||user.isAnonymous?'guest':null);
  const matches=()=>scope===null?false:scope==='guest'?(!auth.currentUser||auth.currentUser.isAnonymous):verifiedGoogleUser(auth.currentUser)&&'uid:'+auth.currentUser.uid===scope;
- return createSession(scope,matches,scope?.startsWith('uid:')?createResultStore(db,sdk,auth,user.uid):null);
+ let wallet=null;try{if(scope?.startsWith('uid:'))wallet=attachWallet(auth,db,sdk);}catch{}
+ return createSession(scope,matches,scope?.startsWith('uid:')?createResultStore(db,sdk,auth,user.uid):null,wallet);
  }catch{return createSession(null,()=>true,null);}
 }
 export function waitBrief(promise,ms=4000){return Promise.race([promise,new Promise(resolve=>setTimeout(()=>resolve(null),ms))]);}
