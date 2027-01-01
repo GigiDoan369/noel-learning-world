@@ -119,3 +119,8 @@
 .cook-prep-pool.plain-liquid{background:radial-gradient(ellipse at 40% 32%,#fff7e5,#e5d6b7 75%,#b9a784)}
 .prep-season-fleck{position:absolute;display:block;z-index:3;border-radius:38%;pointer-events:none;box-shadow:0 1px 1px #5c3d2330}
 .prep-dry-flour{position:absolute;inset:27%;border-radius:45%;background:radial-gradient(ellipse,#f5e5c9 22%,#e3cc9e 70%,transparent 73%)}
+
+/* Beverage material stays in the pan until served in glassware. */
+.drink-glass{position:absolute;inset:1%;width:98%;height:98%;overflow:visible;filter:drop-shadow(0 4px 3px #30251a55);pointer-events:none}.drink-in-pan{display:none}.appliance-focus .drink-glass{display:none}.appliance-focus .drink-in-pan{display:block}.drink-liquid{transform-origin:60px 121px;transition:transform .35s ease,opacity .25s ease}.food-on-plate.drinking .dish-food-cluster{clip-path:none!important;opacity:1!important}.drinking.bite-progress-1 .drink-liquid{transform:scaleY(.66)}.drinking.bite-progress-2 .drink-liquid{transform:scaleY(.33)}.drinking.bite-progress-3 .drink-liquid{transform:scaleY(0);opacity:0}.drinking.sipping .dish-food-cluster{animation:lift-drink 1.8s ease-in-out 3;transform-origin:center 65%}@keyframes lift-drink{0%,100%{transform:translateY(0) rotate(0deg)}32%,57%{transform:translate(5%,18%) scale(1.35) rotate(-12deg)}78%{transform:translateY(0) rotate(0)}}
+
+.cook-prep-pool.chocolate-liquid{background:radial-gradient(ellipse at 40% 32%,#b47a4f,#87512e 68%,#4b2a1c)}

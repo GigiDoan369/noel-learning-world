@@ -186,7 +186,7 @@
     if(base)parts=parts.filter(x=>!(base!=='pasta-cooked'&&['rice','cookedRice'].includes(x.id))&&!(base==='egg-rice'&&x.id==='egg')&&!(base==='pasta-cooked'&&x.id==='pasta'));
     // Cake and custard bind ingredients into a single solid. Other additions
     // are topping/sauce; sugar and oil cannot appear as their raw containers.
-    if(!solids.length&&!batter&&!sauceOnly){layout=hasLiquid||hasChoc?'liquid':'crumbs';parts=parts.filter(x=>x.kind==='aromatic')}
+    if(!solids.length&&!batter&&!sauceOnly){layout=hasLiquid||hasChoc?'liquid':'crumbs';parts=parts.filter(x=>x.kind==='aromatic');if(hasLiquid&&!hasBinder&&!has('broth')&&portions.every(x=>['milk','coconutmilk','water','choco','sugar','lemon','salt'].includes(x.id))&&!(hasMilk&&hasAcid)&&!['bake','pastry','roast','fishroast','porkroast','beefroast'].includes(p.method))layout='drink';else if(has('broth')&&!hasBinder)layout='broth'}
     parts=parts.map(x=>{
       const coat=coating&&x.kind==='protein'&&(!modern||x.coated);
       let shape=x.shape, fragments=PREP[x.form]?.fragments||1;

@@ -117,6 +117,11 @@
    }
    return html+'</span>';
  }
+ function drinkArt(m){
+   const color=m.hasChocolate?'#80502f':m.hasMilk?'#f4e5c9':m.portions.some(p=>p.id==='lemon')?'#efda80':'#b8e1ef';
+   const label=m.hasChocolate?'Chocolate drink':m.hasMilk?'Milk drink':'Drink';
+   return '<svg class="drink-glass" viewBox="0 0 120 140" role="img" aria-label="'+label+'"><ellipse cx="60" cy="126" rx="42" ry="8" fill="#181511" opacity=".18"/><path d="M22 27L31 111Q33 126 60 127Q87 126 89 111L98 27Z" fill="#d7e7ec" fill-opacity=".31" stroke="#657e8e" stroke-width="2"/><g class="drink-liquid"><path d="M26 43L33 111Q35 122 60 122Q85 122 87 111L94 43Z" fill="'+color+'"/><ellipse cx="60" cy="43" rx="34" ry="9" fill="'+color+'" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="48" cy="40" rx="17" ry="3" fill="#fff" opacity=".22"/></g><ellipse cx="60" cy="27" rx="38" ry="11" fill="#ffffff" fill-opacity=".14" stroke="#b5cbd1" stroke-width="2.5"/><path d="M28 34L36 105M88 36L81 105" stroke="#fff" stroke-opacity=".66" stroke-width="4" stroke-linecap="round"/><path d="M35 118Q60 128 85 118" fill="none" stroke="#f2f5f4" stroke-width="3" opacity=".72"/></svg>';
+ }
  function render(p){
    if(Array.isArray(p?.components)&&p.components.length>1){
      const sauces=p.components.filter(c=>E.dish(c).layout==='sauce'||(E.dish(c).layout==='liquid'&&E.dish(c).cream));
@@ -131,13 +136,14 @@
    else if(l==='broth'||l==='stewed')inside=brothArt(m);
    else if(l==='mixed')inside=(m.cream&&!m.base?'<span class="cook-pool cream-broth"></span>':'')+mixtureArt(m);
    else if(l==='sauce')inside='<span class="cook-pool cream-broth sauce-pool"></span><span class="cook-drizzle"></span>';
+   else if(l==='drink')inside=drinkArt(m)+'<span class="drink-in-pan cook-pool '+(m.hasChocolate?'chocolate-pool':'cream-broth')+'"></span>';
    else if(l==='liquid')inside='<span class="cook-pool '+(m.hasChocolate?'chocolate-pool':'cream-broth')+'"></span>';
    else if(l==='crumbs')inside='<span class="cook-crumbs"></span>'+platedArt(m);
    else inside=(m.cream?'<span class="cook-pool cream-broth"></span>':l==='poached'?'<span class="cook-juice"></span>':'')+platedArt(m);
    if(m.sauce&&m.sauce!=='cream'&&l!=='broth'&&l!=='stewed')inside+='<span class="cook-glaze sauce-'+m.sauce+'"></span>';
    if(m.cream&&l!=='broth'&&l!=='stewed')inside+='<span class="cook-drizzle"></span>';
-   if(m.hasChocolate&&l!=='liquid'&&!['pancake','baked-batter','steamed-cake'].includes(l))inside+='<span class="cook-drizzle chocolate"></span>';
-   inside+=seasonArt(m);
+   if(m.hasChocolate&&!['liquid','drink'].includes(l)&&!['pancake','baked-batter','steamed-cake'].includes(l))inside+='<span class="cook-drizzle chocolate"></span>';
+   if(l!=='drink')inside+=seasonArt(m);
    if(m.curdled)inside+='<span class="curdled-visual"></span>';
    if(m.dirty)inside+='<span class="cook-spoiled" aria-label="Spoiled dish"></span>';
    return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" data-outcome="'+esc(m.outcome||'ready')+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
@@ -160,7 +166,7 @@
  function blendPrep(pieces,zone){
    const all=pieces.map(E.prepPiece).filter(Boolean),ids=new Set(all.map(p=>p.id)),hasLiquids=all.some(x=>x.kind==='liquid'),hasOil=ids.has('oil')||ids.has('butter'),hasSauce=ids.has('soy');
    const batter=zone==='mix'&&(ids.has('flour')||ids.has('riceflour'))&&(hasLiquids||all.some(x=>x.id==='egg'&&x.shape==='liquid'));
-   const pool=zone==='marinate'?'marinade':batter?'batter':hasSauce?'marinade':hasOil?'oilmix':hasLiquids?'plain-liquid':null;
+   const pool=zone==='marinate'?'marinade':batter?'batter':hasSauce?'marinade':hasOil?'oilmix':hasLiquids?(ids.has('choco')?'chocolate-liquid':'plain-liquid'):null;
    const h0=pool?'<span class="cook-prep-pool '+pool+'"></span>':'';
    let a=all.filter(p=>!['season','liquid','binder','melt'].includes(p.kind)&&!(batter&&p.kind==='egg')),q=[];
    for(const p of a){p.asset=p.id==='egg'&&p.form==='whisk'?'egg-whisk':p.id==='egg'&&p.form==='crack'?'egg-crack':['carrot','tomato','onion','garlic'].includes(p.id)&&['chop','slice','mince','crush'].includes(p.form)?p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form):p.raw;if(p.id==='fish'&&p.form!=='whole')p.asset='fish-steak-raw';p.fragments=E.PREP[p.form]?.fragments||1;for(let i=0;i<Math.min(10,p.fragments);i++)q.push(p)}
