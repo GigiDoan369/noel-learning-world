@@ -1,7 +1,7 @@
 import {cleanWallet,spend as walletSpend} from '../marketplace/wallet-client.js?v=4-unified';
 import {createKitchenOrderJournal} from './shared-wallet-order.js?v=1';
 // The owner must authorize this release gate directly. A URL parameter cannot enable it.
-export const ORIGINAL_SPENDING_ENABLED=false;
+export const ORIGINAL_SPENDING_ENABLED=true;
 const verified=u=>!!(u?.uid&&u.emailVerified&&!u.isAnonymous&&u.providerData?.some(p=>p.providerId==='google.com'));
 export async function connectOriginalKitchen({initialGame,onAccount,onWallet,onOpen,onError}){
  const base='https://www.gstatic.com/firebasejs/11.10.0/';
