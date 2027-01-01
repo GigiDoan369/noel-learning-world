@@ -45,6 +45,11 @@
  }
  function prepCluster(p,heat,x,y,w,rot){
    const cut=shapeClass(p)!=='whole', direct=['tomato','carrot','onion','garlic'].includes(p.id)&&p.shape!=='strand';
+   if(p.id==='fish'&&p.shape==='slice'){
+     let h='<span class="cook-layer cook-cut-cluster fish-steak-cluster" style="'+pos(x,y,w,w,rot)+'">';
+     for(let i=0;i<3;i++)h+=morsel(p,heat,[36,65,48][i],[36,49,69][i],48,(i-1)*12,false);
+     return h+'</span>';
+   }
    if(!cut||direct||p.id==='egg'||p.kind==='grain')return morsel(p,heat,x,y,w,rot,false);
    const count=clamp(p.fragments||7,3,16),shape=shapeClass(p);
    let html='<span class="cook-layer cook-cut-cluster shape-'+shape+'" style="'+pos(x,y,w,w,rot)+'">';
@@ -138,7 +143,7 @@
    return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" data-outcome="'+esc(m.outcome||'ready')+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
  }
  function prep(raw){
-   const p=E.prepPiece(raw);if(!p)return '';if(p.coated&&p.kind==='protein')return '<span class="coated-prep">'+(p.raw?img(p.raw,p.id):material(p,'raw'))+'<i></i></span>';
+   const p=E.prepPiece(raw);if(!p)return '';if(p.id==='fish'&&p.form!=='whole')p.raw='fish-steak-raw';if(p.coated&&p.kind==='protein')return '<span class="coated-prep">'+(p.raw?img(p.raw,p.id):material(p,'raw'))+'<i></i></span>';
    if(p.id==='egg'&&(p.form==='crack'||p.form==='whisk'))return img('egg-'+p.form,'Egg '+p.form);
    const exact=['carrot','tomato','onion','garlic'].includes(p.id);
    if(exact&&['chop','slice','mince','crush'].includes(p.form))return img(p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form),p.id+' '+p.form);
@@ -147,6 +152,7 @@
    else {p.asset=p.raw;p.fragments=E.PREP[p.form].fragments;}
    let h='<span class="cook-prep-result">';
    // Cropped texture chips form a mound and have distinct cut silhouettes.
+   if(p.id==='fish'&&p.shape==='slice'){let h='<span class="cook-prep-result fish-steak-cluster">';for(let i=0;i<3;i++)h+=morsel(p,'raw',[36,65,48][i],[36,49,69][i],48,(i-1)*12,false);return h+'</span>'}
    const count=clamp(p.fragments||5,3,16);
    for(let i=0;i<count;i++){const xy=spiral(i,count,30,23);h+=morsel(p,'raw',xy[0],xy[1],p.shape==='fine'?16:p.shape==='slice'?40:30,i*39,true)}
    return h+'</span>'
@@ -157,7 +163,7 @@
    const pool=zone==='marinate'?'marinade':batter?'batter':hasSauce?'marinade':hasOil?'oilmix':hasLiquids?'plain-liquid':null;
    const h0=pool?'<span class="cook-prep-pool '+pool+'"></span>':'';
    let a=all.filter(p=>!['season','liquid','binder','melt'].includes(p.kind)&&!(batter&&p.kind==='egg')),q=[];
-   for(const p of a){p.asset=p.id==='egg'&&p.form==='whisk'?'egg-whisk':p.id==='egg'&&p.form==='crack'?'egg-crack':['carrot','tomato','onion','garlic'].includes(p.id)&&['chop','slice','mince','crush'].includes(p.form)?p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form):p.raw;p.fragments=E.PREP[p.form]?.fragments||1;for(let i=0;i<Math.min(10,p.fragments);i++)q.push(p)}
+   for(const p of a){p.asset=p.id==='egg'&&p.form==='whisk'?'egg-whisk':p.id==='egg'&&p.form==='crack'?'egg-crack':['carrot','tomato','onion','garlic'].includes(p.id)&&['chop','slice','mince','crush'].includes(p.form)?p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form):p.raw;if(p.id==='fish'&&p.form!=='whole')p.asset='fish-steak-raw';p.fragments=E.PREP[p.form]?.fragments||1;for(let i=0;i<Math.min(10,p.fragments);i++)q.push(p)}
    const seasonIds=all.filter(p=>p.kind==='season'&&!['oil','butter','soy'].includes(p.id));
    let flecks=seasonIds.map((p,i)=>Array.from({length:Math.min(12,5+seasonIds.length)},(_,j)=>{const xy=spiral(j+i*8,Math.max(12,seasonIds.length*9),25,18);return '<i class="prep-season-fleck" style="'+pos(xy[0],xy[1],p.id==='pepper'?2.4:3,2,j*47)+';background:'+p.color+'"></i>'}).join('')).join('');
    let dryBinder=!pool&&!q.length&&all.some(p=>p.kind==='binder')?'<span class="prep-dry-flour"></span>':'';

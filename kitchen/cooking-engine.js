@@ -99,7 +99,7 @@
   }
   function spriteFor(part,rule,layout,coated){
     const {id,form,shape,kind}=part;
-    if(['raw','underdone'].includes(part.outcome)&&part.raw&&['protein','grain','egg'].includes(kind))return part.raw;
+    if(id!=='fish'&&['raw','underdone'].includes(part.outcome)&&part.raw&&['protein','grain','egg'].includes(kind))return part.raw;
     if(id==='egg'){
       if(layout==='custard'||layout==='batter')return null;
       if(rule.heat==='boiled'&&shape==='whole')return 'egg-boiled';
@@ -109,7 +109,13 @@
     }
     if(id==='rice'||id==='cookedRice')return 'rice-cooked';
     if(id==='pasta')return 'pasta-cooked';
-    if(id==='chicken'||id==='fish'){
+    if(id==='fish'){
+      const whole=shape==='whole',wet=['steamed','boiled','poached','braised'].includes(rule.heat),roast=['roasted','baked','pastry'].includes(rule.heat);
+      if(['raw','underdone'].includes(part.outcome))return whole?'fish':'fish-steak-raw';
+      if(whole)return coated?'fish-whole-crispy':wet?'fish-whole-steamed':roast?'fish-whole-roasted':'fish-whole-fried';
+      return wet?'fish-steak-steamed':roast?'fish-steak-roasted':'fish-steak-fried';
+    }
+    if(id==='chicken'){
       if(coated)return id+'-crispy';
       if(['steamed','boiled','poached','braised'].includes(rule.heat))return id==='chicken'?'chicken-steamed':'fish-steamed';
       return rule.heat==='roasted'||rule.heat==='baked'?id+'-cooked':id+'-seared';
