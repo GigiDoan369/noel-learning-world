@@ -143,3 +143,6 @@
 .fryer-oil i:nth-child(2){left:65%;top:54%;animation-delay:.2s}.fryer-oil i:nth-child(3){left:21%;top:67%;animation-delay:.4s}
 @media(max-width:760px) and (orientation:portrait){.cook-method-panel.seven-methods{grid-template-rows:repeat(7,minmax(0,1fr));gap:1px}.cook-caution{font-size:7px;padding:2px;top:68%;border-radius:4px}.job .job-caution{font-size:7px;padding:1px 2px}}
 @media(prefers-reduced-motion:reduce){.fryer-oil i{animation:none}}
+
+/* Fresh no-heat plating: dressing glints, no cooked/steam styling. */
+.cold-salad-bed{position:absolute;inset:13% 9%;border-radius:50%;background:radial-gradient(ellipse,#c3d99030,#90b57812 62%,transparent 75%);pointer-events:none}.cold-dressing{position:absolute;inset:24% 21%;border-radius:50%;background:radial-gradient(ellipse at 18% 35%,#fff0c67a 0 2%,transparent 3%),radial-gradient(ellipse at 57% 55%,#ffe9a95e 0 2%,transparent 3%),radial-gradient(ellipse at 75% 74%,#f5d16a73 0 2%,transparent 3%);pointer-events:none}

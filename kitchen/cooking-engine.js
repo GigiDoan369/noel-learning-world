@@ -26,6 +26,7 @@
   });
   // Distinct, explicit thermal transformations for every existing cook action.
   const METHODS = Object.freeze({
+    cold:      { family:'cold',layout:'cold-mix',heat:'cold',surface:'fresh',moisture:'dressing',mix:true },
     fry:       { family:'dry', layout:'seared',  heat:'seared',   surface:'golden', moisture:'oil',   mix:false },
     deepfry:   { family:'dry', layout:'deepfried',heat:'deepfried',surface:'crisp',  moisture:'oil',   mix:false },
     stir:      { family:'dry', layout:'mixed',   heat:'stirred',  surface:'glazed', moisture:'oil',   mix:true },
@@ -219,6 +220,7 @@
     // Cake and custard bind ingredients into a single solid. Other additions
     // are topping/sauce; sugar and oil cannot appear as their raw containers.
     if(!solids.length&&!batter&&!sauceOnly&&!gelled){layout=hasLiquid||hasChoc?'liquid':'crumbs';parts=parts.filter(x=>x.kind==='aromatic');if(hasLiquid&&!hasBinder&&!has('broth')&&portions.every(x=>['milk','coconutmilk','water','choco','sugar','lemon','salt'].includes(x.id))&&!(hasMilk&&hasAcid)&&!['bake','pastry','roast','fishroast','porkroast','beefroast'].includes(p.method))layout='drink';else if((has('broth')||has('miso')&&hasLiquid&&rule.family==='wet')&&!hasBinder)layout='broth'}
+    if(rule.family==='cold')layout=solids.length?'cold-mix':hasLiquid?'drink':'cold-mix';
     parts=parts.map(x=>{
       const coat=coating&&x.kind==='protein'&&(!modern||x.coated);
       let shape=x.shape, fragments=PREP[x.form]?.fragments||1;
@@ -254,7 +256,25 @@
     [['banhpho','broth'], 'Flat rice noodles fit a broth.'],
     [['bun','peas'], 'Rice vermicelli and peas make a colourful combination.']
   ];
+  // Game-only cold assembly: do not grant cooked status to raw food.
+  function coldStage(input){
+    const settings={heat:'none',time:'none'},issues=[],output=[],hints=[],warnings=[];
+    let dirty=!!input.dirty,unsafe=!!input.unsafe,underdone=false;
+    const issue=(id,code,action,message)=>{const prior=issues.find(x=>x.id===id&&x.code===code);if(prior)prior.count++;else issues.push({id,code,action,message,count:1});warnings.push(message)};
+    const rawParts=Array.isArray(input.prepDetails)?input.prepDetails:[];
+    for(const raw of rawParts){
+      const p=prepPiece(raw);if(!p){unsafe=true;issue(raw?.id||'food','cold-unknown','prep','Unrecognized ingredient.');continue;}
+      const rawNeedsHeat=(['protein','egg','binder','gel'].includes(p.kind)||['rice','pasta','potato','mushroom','yeast','bakingpowder'].includes(p.id))&&!p.cooked;
+      if(rawNeedsHeat||['raw','underdone'].includes(p.outcome)){unsafe=true;underdone=true;issue(p.id,'cold-needs-cooking','heat','Cook this ingredient first, then add it to your cold dish.');}
+      if(p.dirty||needsRinse(p.id)&&!p.clean){dirty=true;issue(p.id,'unwashed','hygiene','Rinse this fresh ingredient before serving.');}
+      const next=transition(raw,'mix',{group:true});next.mixBatch=input.batchId||raw.mixBatch||'cold-serve';next.cooked=p.cooked;next.outcome=rawNeedsHeat?'raw':p.outcome|| (p.cooked?'ready':'fresh');next.lastHeat=p.lastHeat||'cold';
+      if(p.clean){next.washed=true;delete next.dirtyPrep;}output.push(next);
+    }
+    const ids=new Set(output.map(p=>p.id));for(const [pair,hint] of pairHints)if(pair.every(id=>ids.has(id)))hints.push(hint);
+    return {settings,prepDetails:output,dirty,unsafe,underdone,burnt:false,overcooked:false,outcome:dirty?'dirty':unsafe?'underdone':'ready',warnings:[...new Set(warnings)],issues,hints};
+  }
   function stage(input) {
+    if(input.method==='cold')return coldStage(input);
     const rule=METHODS[input.method]||METHODS.fry;
     const settings={heat:SETTINGS.heat[input.settings?.heat]?input.settings.heat:'medium',time:SETTINGS.time[input.settings?.time]?input.settings.time:'normal'};
     const power=SETTINGS.heat[settings.heat]*SETTINGS.time[settings.time];
@@ -308,7 +328,7 @@
   function cutActions(p) {
     if(!p||p.dirty||p.unsafe||p.eaten||p.discarded||['raw','underdone','dirty'].includes(p.outcome))return [];
     const m=dish(p);
-    if(['drink','liquid','sauce','broth','stewed','crumbs','mixed'].includes(m.layout))return [];
+    if(['drink','liquid','sauce','broth','stewed','crumbs','mixed','cold-mix'].includes(m.layout))return [];
     if(!['bread','gelatin','baked-batter','steamed-cake','pancake','custard','baked-custard','dumpling'].includes(m.layout)&&!m.parts.some(q=>['protein','egg','veg','dairy'].includes(q.kind)))return [];
     return ['slice','chop',...(m.parts.some(q=>q.kind==='protein'||q.kind==='dairy')?['shred']:[])];
   }

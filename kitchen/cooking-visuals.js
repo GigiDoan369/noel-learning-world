@@ -169,6 +169,7 @@
    else if(l==='gelatin')inside='<span class="cook-baked">'+gelatinArt(m)+'</span>';
    else if(['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'].includes(l))inside=bakedMaterial(m);
    else if(l==='broth'||l==='stewed')inside=brothArt(m);
+   else if(l==='cold-mix')inside='<span class="cold-salad-bed" aria-hidden="true"></span>'+mixtureArt(m)+(m.season.includes('oil')||m.sauce?'<span class="cold-dressing" aria-hidden="true"></span>':'');
    else if(l==='mixed')inside=(m.cream&&!m.base?'<span class="cook-pool cream-broth"></span>':'')+mixtureArt(m);
    else if(l==='sauce')inside='<span class="cook-pool cream-broth sauce-pool"></span><span class="cook-drizzle"></span>';
    else if(l==='drink')inside=drinkArt(m)+'<span class="drink-in-pan cook-pool '+(m.hasChocolate?'chocolate-pool':'cream-broth')+'"></span>';
