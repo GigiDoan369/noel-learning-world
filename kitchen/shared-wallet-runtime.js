@@ -1,5 +1,5 @@
-import {cleanWallet,spend as walletSpend} from '../marketplace/wallet-client.js?v=4-unified';
-import {createKitchenOrderJournal} from './shared-wallet-order.js?v=2';
+import {cleanWallet,spend as walletSpend} from '../marketplace/wallet-client.js?v=4-unified-kitchen-receipt';
+import {createKitchenOrderJournal} from './shared-wallet-order.js?v=3';
 // The owner must authorize this release gate directly. A URL parameter cannot enable it.
 export const ORIGINAL_SPENDING_ENABLED=true;
 const verified=u=>!!(u?.uid&&u.emailVerified&&!u.isAnonymous&&u.providerData?.some(p=>p.providerId==='google.com'));

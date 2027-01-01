@@ -45,11 +45,27 @@ export function createKitchenOrderJournal({uid,storage,locks,readWallet,spend,as
   if(w.coins<d.pending.coins||w.gems<d.pending.gems)return retain(d,{code:'insufficient',message:'Not enough shared Coins or Gems for the saved order. No confirmed new charge.'});
   // Persist the attempt before sending; exactly the same ID and amounts on retry.
   d=write({...d,pending:{...d.pending,attempts:d.pending.attempts+1}});
-  let debitError=null;
-  try{assertOwner();await spend(uid,{id:d.pending.id,coins:d.pending.coins,gems:d.pending.gems})}catch(e){debitError=e;/* Always check server receipt even after a rejected or dropped response. */}
+  let debitError=null,returnedReceipt=null;
+  try{
+   assertOwner();
+   // The existing Firestore wallet transaction resolves only after a successful
+   // commit (or a server transaction read of this exact idempotent receipt).
+   const committedWallet=await spend(uid,{id:d.pending.id,coins:d.pending.coins,gems:d.pending.gems});
+   assertOwner();
+   if(committedWallet){
+    const acknowledged=verifyWallet(committedWallet);
+    const committed=receipt(acknowledged,d.pending);
+    if(committed==='conflict')return retain(d,{code:'conflict',message:'Order receipt conflicts; no retry. Review in Marketplace.'},'blocked');
+    if(committed==='paid')returnedReceipt=acknowledged;
+   }
+  }catch(e){debitError=e;/* A dropped or rejected response still requires the exact receipt on a server read. */}
+  // A matching receipt in the completed transaction result is authoritative.
+  // Do not require a second read to repeat that same acknowledgement, and do not
+  // treat a successful promise without the exact receipt as payment.
+  if(returnedReceipt)return deliver(d,returnedReceipt);
   try{w=await wallet()}catch(e){return retain(d,describeError(e,null,'read'))}
   found=receipt(w,d.pending);if(found==='paid')return deliver(d,w);if(found==='conflict')return retain(d,{code:'conflict',message:'Order receipt conflicts; no retry. Review in Marketplace.'},'blocked');
-  const diagnostic=debitError?describeError(debitError,w,'debit'):{code:'receipt-not-found',message:'No confirmed debit; retry only the same saved order.'};return retain(d,diagnostic,diagnostic.code==='conflict'?'blocked':'pending')
+  const diagnostic=debitError?describeError(debitError,w,'debit'):{code:'receipt-not-returned',message:'Wallet transaction did not return this exact receipt. No delivery or new order; retry only this saved order.'};return retain(d,diagnostic,diagnostic.code==='conflict'?'blocked':'pending')
  }
  return {
   async open(){return withLock(async()=>{let d=load();if(storage.getItem(key)===null)d=write(d);return recoverLocked(d,false)})},
