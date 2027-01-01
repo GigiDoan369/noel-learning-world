@@ -1,0 +1,144 @@
+/* Local visual compositor for cooking-engine.js.
+ * All geometry depends only on actual ingredient state, quantities and method.
+ * Existing approved transparent artwork is reused; custom combinations use
+ * deterministic cut-out textures and vector food material, never raw packaging.
+ */
+(function(root){
+ 'use strict';
+ const E=root.NLWKitchenCook;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ function img(asset,label=''){return '<img class="food-img" src="food-'+esc(asset)+'.webp" alt="'+esc(label)+'" draggable="false">'}
+ function pos(x,y,w,h=w,rot=0){return 'left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%;width:'+w.toFixed(2)+'%;height:'+h.toFixed(2)+'%;transform:translate(-50%,-50%) rotate('+rot.toFixed(1)+'deg)'}
+ function spiral(n,total,rx=30,ry=27){const radius=Math.sqrt((n+.55)/Math.max(1,total)),a=n*2.399963;return [50+Math.cos(a)*radius*rx,51+Math.sin(a)*radius*ry]}
+ // Ingredient material for premium ingredients or otherwise unavailable cutout.
+ function material(p,heat,part=false){
+   let color=p.color||'#c5a479';
+   if(p.coated)color='#c68a35';
+   const outline=heat==='roasted'||heat==='baked'?'#885025':heat==='steamed'||heat==='poached'||heat==='boiled'?'#a89777':'#97613e';
+   const glow=heat==='steamed'||heat==='poached'||heat==='boiled'?'#fff0d2':'#ffbd77';
+   let sh='';
+   if(p.id==='salmon')sh='<path d="M15 27 Q38 8 83 21 L87 50 Q66 78 18 66 Q7 48 15 27Z" fill="'+color+'" stroke="'+outline+'" stroke-width="2"/><path d="M24 30 Q29 55 25 63 M42 24 Q47 48 43 68 M60 22 Q69 45 62 61" fill="none" stroke="#ffe0b0" stroke-width="3" opacity=".8"/>';
+   else if(p.id==='lobster')sh='<path d="M19 54 Q10 8 49 12 Q86 10 80 50 Q75 78 52 75 Q29 76 19 54Z" fill="'+color+'" stroke="#8b3c21" stroke-width="3"/><path d="M22 28 Q49 45 77 27 M20 43 Q49 60 80 40 M25 58 Q49 73 74 55" fill="none" stroke="#f1a16d" stroke-width="5"/>';
+   else if(p.id==='abalone')sh='<ellipse cx="50" cy="45" rx="39" ry="31" fill="#94784e" stroke="#644c37" stroke-width="3"/><ellipse cx="49" cy="43" rx="32" ry="24" fill="'+color+'"/><ellipse cx="46" cy="35" rx="23" ry="13" fill="#f9dfab" opacity=".58"/>';
+   else if(p.id==='truffle')sh='<path d="M15 32 Q21 10 47 12 Q65 5 82 24 Q95 46 76 65 Q59 78 35 69 Q12 68 15 32Z" fill="'+color+'" stroke="#503c2b" stroke-width="2"/><path d="M25 30L47 46 69 22M47 46L66 60M47 46L31 60" stroke="#e7cb95" opacity=".6" stroke-width="2" fill="none"/>';
+   else if(p.kind==='protein')sh='<path d="M14 35 Q8 13 37 14 Q62 4 88 31 Q86 51 65 69 Q41 74 19 63 Q9 51 14 35Z" fill="'+color+'" stroke="'+outline+'" stroke-width="3"/><path d="M21 27 Q45 13 73 29 M22 54 Q41 65 65 55" stroke="'+glow+'" stroke-width="4" opacity=".5" fill="none"/>';
+   else sh='<ellipse cx="50" cy="45" rx="35" ry="25" fill="'+color+'" stroke="'+outline+'" stroke-width="2"/>';
+   // Small deterministic texture highlights; no generic emoji or packaging.
+   for(let i=0;i<17;i++){const a=i*2.399963,r=Math.sqrt((i+.5)/17),x=50+Math.cos(a)*r*28,y=44+Math.sin(a)*r*21;sh+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="1.8" ry="1.2" fill="'+(i%3?glow:outline)+'" opacity=".27"/>'}
+   return '<svg class="cook-material" viewBox="0 0 100 90" aria-hidden="true">'+sh+'</svg>';
+ }
+ function partTexture(p,heat){return p.asset?img(p.asset,p.id):material(p,heat)}
+ function shapeClass(p){return ['cube','slice','fine','paste','curds','grains'].includes(p.shape)?p.shape:'whole'}
+ function morsel(p,heat,x,y,w,rot,fragment){
+   return '<span class="cook-layer '+(fragment?'cook-fragment shape-'+shapeClass(p):'cook-intact')+(p.coated?' is-coated':'')+(p.marinated?' is-marinated':'')+'" data-ingredient="'+esc(p.id)+'" style="'+pos(x,y,w,w,rot)+'">'+partTexture(p,heat)+'</span>';
+ }
+ function prepCluster(p,heat,x,y,w,rot){
+   const cut=shapeClass(p)!=='whole', direct=['tomato','carrot','onion','garlic'].includes(p.id);
+   if(!cut||direct||p.id==='egg'||p.kind==='grain')return morsel(p,heat,x,y,w,rot,false);
+   const count=clamp(p.fragments||7,3,16),shape=shapeClass(p);
+   let html='<span class="cook-layer cook-cut-cluster shape-'+shape+'" style="'+pos(x,y,w,w,rot)+'">';
+   for(let i=0;i<count;i++){const xy=spiral(i,count,29,28),s=shape==='fine'?19:shape==='paste'?28:shape==='slice'?39:32;
+      html+=morsel(p,heat,xy[0],xy[1],s,(i*53)%180-60,true)}
+   return html+'</span>';
+ }
+ function mixtureArt(m){
+   const parts=m.parts,base=m.base;
+   if(!base&&parts.length===1&&parts[0].id==='egg')return '<span class="cook-base">'+img('egg-scrambled','Scrambled eggs')+'</span>';
+   let h=base?'<span class="cook-base '+(base==='rice-cooked'?'fried-grain':'')+'">'+img(base,'Cooked grain')+'</span>':'';
+   // For stir fry, distribute every ingredient through the same mound.
+   // Whole ingredients remain whole—mince is not silently invented.
+   const expanded=[];
+   for(const p of parts){
+      const cut=shapeClass(p)!=='whole'||p.kind==='aromatic';
+      if(!cut){const copies=clamp(p.quantity,1,3);for(let i=0;i<copies;i++)expanded.push({p,whole:true});}
+      else {let n=shapeClass(p)==='fine'?16:shapeClass(p)==='slice'?7:shapeClass(p)==='paste'?10:11;
+        n=clamp(n+Math.min(6,p.quantity-1),3,20);for(let i=0;i<n;i++)expanded.push({p,whole:false})}
+   }
+   // Interleave ingredient groups before placing. An ingredient type cannot
+   // occupy one quadrant simply because it was purchased first.
+   const by=new Map();for(const x of expanded)(by.get(x.p.id)||by.set(x.p.id,[]).get(x.p.id)).push(x);
+   const queue=[];while([...by.values()].some(a=>a.length)&&queue.length<130){for(const a of by.values())if(a.length&&queue.length<130)queue.push(a.shift())}
+   queue.forEach((x,i)=>{const xy=spiral(i,queue.length,base?26:32,base?23:28);const shape=shapeClass(x.p);let w=x.whole?(base?31:queue.length<=2?59:47):shape==='fine'?(base?6.4:9.5):shape==='slice'?(base?13:20):shape==='paste'?(base?9:15):(base?9.5:17);
+     h+=morsel(x.p,m.heat,xy[0],xy[1],w,(i*47)%180-90,!x.whole)});
+   return h;
+ }
+ function platedArt(m){
+   const parts=m.parts,expanded=[];
+   for(const p of parts)for(let i=0;i<clamp(p.quantity,1,3);i++)expanded.push(p);
+   if(expanded.length===1)return prepCluster(expanded[0],m.heat,50,50,86,0);
+   const sorted=expanded.sort((a,b)=>(b.kind==='protein'?2:b.kind==='grain'?1:0)-(a.kind==='protein'?2:a.kind==='grain'?1:0));
+   const spots=[[49,42],[31,64],[68,62],[28,30],[72,30],[49,72],[49,22],[18,45],[80,45],[47,53]];
+   return sorted.map((p,i)=>{
+     const c=sorted.length>10?spiral(i,sorted.length,37,30):spots[i%spots.length],w=sorted.length<=2?(p.kind==='protein'?66:57): sorted.length<=4?(p.kind==='protein'?56:p.kind==='grain'?47:38):sorted.length<=7?35:Math.max(13,Math.min(27,100/Math.sqrt(sorted.length)));
+     return prepCluster(p,m.heat,c[0],c[1],w,(i%3-1)*15)
+   }).join('');
+ }
+ function brothArt(m){
+   const bowl='<span class="cook-broth-bowl">'+img('broth-bowl','Clear broth')+'</span>';
+   let h=bowl+'<span class="cook-pool '+(m.cream?'cream-broth':'brown-broth')+'"></span>';
+   const parts=m.parts,queue=[];
+   for(const p of parts){
+     const n=shapeClass(p)==='whole'?clamp(p.quantity,1,3):clamp((p.fragments||5)/2|0,3,8);
+     for(let i=0;i<n;i++)queue.push(p)
+   }
+   // Preserve each component, submerged into one bowl rather than a pile on a plate.
+   queue.forEach((p,i)=>{const xy=spiral(i,queue.length,27,16);const shape=shapeClass(p);const w=shape==='whole'?Math.min(48,88/Math.sqrt(queue.length)):shape==='fine'?6:shape==='slice'?15:12;h+=morsel(p,m.heat,xy[0],xy[1]-6,w,(i*37)%160-70,shape!=='whole')});
+   return h+'<span class="cook-broth-sheen"></span>';
+ }
+ function bakedMaterial(m){
+   const variants={'pancake':'pancake','baked-batter':'sponge-cake','steamed-cake':'steamed-cake','dumpling':'dumplings','batter-curds':'egg-scrambled','custard':'egg-custard','baked-custard':'egg-custard'};
+   const asset=variants[m.layout]||'sponge-cake';
+   let h='<span class="cook-baked '+(m.hasChocolate?'chocolate-batter':'')+(m.layout==='baked-custard'?'baked-custard':'')+'">'+img(asset,'Cooked '+m.layout)+'</span>';
+   return h+m.parts.map((p,i)=>{const q=spiral(i,m.parts.length,22,19);return prepCluster(p,m.heat,q[0],q[1]-10,22,i*23)}).join('');
+ }
+ function seasonArt(m){
+   const season=m.season.filter(k=>['pepper','herbs','garlic','saffron'].includes(k));
+   if(!season.length)return '';
+   let html='<span class="cook-seasoning">';
+   for(let i=0;i<Math.min(32,season.length*7);i++){
+     const k=season[i%season.length],q=spiral(i,season.length*7,28,22),c=E.defs[k].color;
+     html+='<i style="'+pos(q[0],q[1],k==='pepper'?1.3:2.4,k==='herbs'?1.6:1.3,i*43)+';background:'+c+'"></i>'
+   }
+   return html+'</span>';
+ }
+ function render(p){
+   const m=E.dish(p),l=m.layout,phase=p?.phase||'finished';
+   let inside='';
+   if(['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'].includes(l))inside=bakedMaterial(m);
+   else if(l==='broth'||l==='stewed')inside=brothArt(m);
+   else if(l==='mixed')inside=(m.cream&&!m.base?'<span class="cook-pool cream-broth"></span>':'')+mixtureArt(m);
+   else if(l==='liquid')inside='<span class="cook-pool '+(m.hasChocolate?'chocolate-pool':'cream-broth')+'"></span>';
+   else if(l==='crumbs')inside='<span class="cook-crumbs"></span>'+platedArt(m);
+   else inside=(m.cream?'<span class="cook-pool cream-broth"></span>':l==='poached'?'<span class="cook-juice"></span>':'')+platedArt(m);
+   if(m.sauce&&m.sauce!=='cream'&&l!=='broth'&&l!=='stewed')inside+='<span class="cook-glaze sauce-'+m.sauce+'"></span>';
+   if(m.cream&&l!=='broth'&&l!=='stewed')inside+='<span class="cook-drizzle"></span>';
+   if(m.hasChocolate&&l!=='liquid'&&!['pancake','baked-batter','steamed-cake'].includes(l))inside+='<span class="cook-drizzle chocolate"></span>';
+   inside+=seasonArt(m);
+   if(m.dirty)inside+='<span class="cook-spoiled" aria-label="Spoiled dish"></span>';
+   return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
+ }
+ function prep(raw){
+   const p=E.prepPiece(raw);if(!p)return '';
+   if(p.id==='egg'&&(p.form==='crack'||p.form==='whisk'))return img('egg-'+p.form,'Egg '+p.form);
+   const exact=['carrot','tomato','onion','garlic'].includes(p.id);
+   if(exact&&['chop','slice','mince','crush'].includes(p.form))return img(p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form),p.id+' '+p.form);
+   if(p.shape==='whole')return p.raw?img(p.raw,p.id):material(p,'raw');
+   if(p.id==='herbs'){p.asset='herbs';p.fragments=E.PREP[p.form].fragments;}
+   else {p.asset=p.raw;p.fragments=E.PREP[p.form].fragments;}
+   let h='<span class="cook-prep-result">';
+   // Cropped texture chips form a mound and have distinct cut silhouettes.
+   const count=clamp(p.fragments||5,3,16);
+   for(let i=0;i<count;i++){const xy=spiral(i,count,30,23);h+=morsel(p,'raw',xy[0],xy[1],p.shape==='fine'?16:p.shape==='slice'?40:30,i*39,true)}
+   return h+'</span>'
+ }
+ function blendPrep(pieces,zone){
+   let all=pieces.map(E.prepPiece).filter(Boolean),ids=new Set(all.map(p=>p.id));
+   const batter=zone==='mix'&&ids.has('flour')&&(ids.has('milk')||all.some(x=>x.id==='egg'&&x.shape==='liquid'));
+   const h0=batter?'<span class="cook-prep-pool batter"></span>':zone==='marinate'?'<span class="cook-prep-pool marinade"></span>':ids.has('milk')?'<span class="cook-prep-pool"></span>':'';
+   let a=all.filter(p=>!['season','liquid','binder','melt'].includes(p.kind)&&!(batter&&p.kind==='egg')),q=[];
+   for(const p of a){p.asset=p.id==='egg'&&p.form==='whisk'?'egg-whisk':p.id==='egg'&&p.form==='crack'?'egg-crack':['carrot','tomato','onion','garlic'].includes(p.id)&&['chop','slice','mince','crush'].includes(p.form)?p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form):p.raw;p.fragments=E.PREP[p.form]?.fragments||1;for(let i=0;i<Math.min(10,p.fragments);i++)q.push(p)}
+   return '<span class="cook-prep-blend" aria-hidden="true">'+h0+q.map((p,i)=>{const xy=spiral(i,q.length,28,24);return morsel(p,'raw',xy[0],xy[1],shapeClass(p)==='whole'?45:shapeClass(p)==='fine'?9:21,i*47,shapeClass(p)!=='whole')}).join('')+'</span>'
+ }
+ root.NLWKitchenVisuals=Object.freeze({render,prep,blendPrep});
+})(globalThis);
