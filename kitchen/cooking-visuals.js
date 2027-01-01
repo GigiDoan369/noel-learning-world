@@ -18,7 +18,17 @@
    const outline=heat==='roasted'||heat==='baked'?'#885025':heat==='steamed'||heat==='poached'||heat==='boiled'?'#a89777':'#97613e';
    const glow=heat==='steamed'||heat==='poached'||heat==='boiled'?'#fff0d2':'#ffbd77';
    let sh='';
-   if(p.id==='salmon')sh='<path d="M15 27 Q38 8 83 21 L87 50 Q66 78 18 66 Q7 48 15 27Z" fill="'+color+'" stroke="'+outline+'" stroke-width="2"/><path d="M24 30 Q29 55 25 63 M42 24 Q47 48 43 68 M60 22 Q69 45 62 61" fill="none" stroke="#ffe0b0" stroke-width="3" opacity=".8"/>';
+   if(p.id==='shrimp')sh='<path d="M75 19Q45 -1 19 24Q-3 47 24 72Q55 94 80 55L63 42Q43 70 29 49Q20 31 43 25Q56 19 66 34Z" fill="'+color+'" stroke="#a9563b" stroke-width="3"/><path d="M22 23L33 36M16 37L31 43M18 55L34 52M33 70L45 59M50 75L58 62" stroke="#ffcf99" stroke-width="5" fill="none"/><path d="M72 19L93 9L90 32L67 34" fill="#ef8a68" stroke="#a9563b" stroke-width="2"/>';
+   else if(p.id==='tofu')sh='<path d="M12 27L67 13L89 35L37 52Z" fill="#fff6de" stroke="#c9b58c" stroke-width="2"/><path d="M12 27V66L37 84V52Z" fill="#e8d2a4"/><path d="M37 52L89 35V70L37 84Z" fill="'+(heat==='raw'?'#f4e7ca':'#dbc48e')+'" stroke="#c9b58c" stroke-width="2"/>';
+   else if(p.id==='cabbage')sh='<circle cx="50" cy="45" r="39" fill="#729b40" stroke="#50792f" stroke-width="3"/><path d="M18 41Q30 5 51 22Q76 8 83 42Q90 69 54 78Q20 72 18 41Z" fill="#aacc73"/><path d="M49 76Q52 48 29 24M49 73Q78 56 75 24M49 67Q33 53 14 45M52 47Q65 43 79 48" fill="none" stroke="#d9ebac" stroke-width="3"/>';
+   else if(p.id==='ginger')sh='<path d="M17 36L9 19Q20 6 31 19L42 37L48 12Q62 3 70 15L64 39L81 30Q96 38 84 49L65 60L70 74Q55 88 46 71L36 58L21 66Q8 60 17 36Z" fill="'+color+'" stroke="#946830" stroke-width="3"/><path d="M20 28L37 40M53 25L62 29M36 54L54 64M68 44L79 40" fill="none" stroke="#f9daa0" stroke-width="4"/>';
+   else if(p.id==='scallion')sh='<path d="M20 78Q19 38 79 5M32 79Q38 44 91 26M24 81Q8 39 51 4" fill="none" stroke="#3f7e29" stroke-width="13" stroke-linecap="round"/><path d="M20 78Q22 51 34 42M32 79Q39 56 52 46M24 81Q17 56 23 42" fill="none" stroke="#cce1a5" stroke-width="10" stroke-linecap="round"/>';
+   else if(p.id==='potato')sh='<path d="M14 29Q35 4 66 15Q95 18 90 51Q94 82 52 78Q13 77 14 29" fill="'+color+'" stroke="#a17a38" stroke-width="3"/><path d="M24 29Q45 13 61 22" stroke="#f9db9a" stroke-width="6" fill="none" opacity=".65"/>';
+   else if(p.id==='mushroom')sh='<path d="M43 42L37 77Q48 86 64 76L59 41Z" fill="#e6d5b5" stroke="#98724f" stroke-width="2"/><path d="M8 47Q8 7 50 7Q91 9 92 47Q64 60 8 47Z" fill="#b58b60" stroke="#785234" stroke-width="3"/><path d="M18 32Q36 14 55 18" stroke="#e5c298" stroke-width="5" fill="none"/>';
+   else if(p.id==='lemon')sh='<ellipse cx="50" cy="45" rx="40" ry="27" fill="#e7c43b" stroke="#b9a13b" stroke-width="3"/><ellipse cx="50" cy="43" rx="31" ry="20" fill="#fff49c"/><path d="M50 22V64M19 43H81M28 28L71 57M28 57L71 28" stroke="#fffbe0" stroke-width="2"/>';
+   else if(['water','broth','coconutmilk'].includes(p.id))sh='<ellipse cx="50" cy="49" rx="38" ry="30" fill="#e9e1ca" stroke="#987b4c" stroke-width="3"/><ellipse cx="50" cy="43" rx="32" ry="23" fill="'+color+'" stroke="#f7ead1" stroke-width="2"/><path d="M26 38Q43 27 69 34" fill="none" stroke="#fff" opacity=".65" stroke-width="3"/>';
+   else if(p.id==='riceflour')sh='<path d="M13 62Q28 25 50 20Q73 22 87 62Q52 78 13 62" fill="#f1e4c8" stroke="#cebb96" stroke-width="2"/>';
+   else if(p.id==='salmon')sh='<path d="M15 27 Q38 8 83 21 L87 50 Q66 78 18 66 Q7 48 15 27Z" fill="'+color+'" stroke="'+outline+'" stroke-width="2"/><path d="M24 30 Q29 55 25 63 M42 24 Q47 48 43 68 M60 22 Q69 45 62 61" fill="none" stroke="#ffe0b0" stroke-width="3" opacity=".8"/>';
    else if(p.id==='lobster')sh='<path d="M19 54 Q10 8 49 12 Q86 10 80 50 Q75 78 52 75 Q29 76 19 54Z" fill="'+color+'" stroke="#8b3c21" stroke-width="3"/><path d="M22 28 Q49 45 77 27 M20 43 Q49 60 80 40 M25 58 Q49 73 74 55" fill="none" stroke="#f1a16d" stroke-width="5"/>';
    else if(p.id==='abalone')sh='<ellipse cx="50" cy="45" rx="39" ry="31" fill="#94784e" stroke="#644c37" stroke-width="3"/><ellipse cx="49" cy="43" rx="32" ry="24" fill="'+color+'"/><ellipse cx="46" cy="35" rx="23" ry="13" fill="#f9dfab" opacity=".58"/>';
    else if(p.id==='truffle')sh='<path d="M15 32 Q21 10 47 12 Q65 5 82 24 Q95 46 76 65 Q59 78 35 69 Q12 68 15 32Z" fill="'+color+'" stroke="#503c2b" stroke-width="2"/><path d="M25 30L47 46 69 22M47 46L66 60M47 46L31 60" stroke="#e7cb95" opacity=".6" stroke-width="2" fill="none"/>';
@@ -29,12 +39,12 @@
    return '<svg class="cook-material" viewBox="0 0 100 90" aria-hidden="true">'+sh+'</svg>';
  }
  function partTexture(p,heat){return p.asset?img(p.asset,p.id):material(p,heat)}
- function shapeClass(p){return ['cube','slice','fine','paste','curds','grains'].includes(p.shape)?p.shape:'whole'}
+ function shapeClass(p){return ['cube','slice','fine','paste','curds','grains','strand'].includes(p.shape)?p.shape:'whole'}
  function morsel(p,heat,x,y,w,rot,fragment){
-   return '<span class="cook-layer '+(fragment?'cook-fragment shape-'+shapeClass(p):'cook-intact')+(p.coated?' is-coated':'')+(p.marinated?' is-marinated':'')+'" data-ingredient="'+esc(p.id)+'" style="'+pos(x,y,w,w,rot)+'">'+partTexture(p,heat)+'</span>';
+   return '<span class="cook-layer '+(fragment?'cook-fragment shape-'+shapeClass(p):'cook-intact')+(p.coated?' is-coated':'')+(p.marinated?' is-marinated':'')+(p.outcome==='burnt'?' cook-charred':p.outcome==='raw'||p.outcome==='underdone'?' cook-underdone':p.outcome==='overdone'?' cook-overdone':'')+'" data-ingredient="'+esc(p.id)+'" style="'+pos(x,y,w,w,rot)+'">'+partTexture(p,heat)+'</span>';
  }
  function prepCluster(p,heat,x,y,w,rot){
-   const cut=shapeClass(p)!=='whole', direct=['tomato','carrot','onion','garlic'].includes(p.id);
+   const cut=shapeClass(p)!=='whole', direct=['tomato','carrot','onion','garlic'].includes(p.id)&&p.shape!=='strand';
    if(!cut||direct||p.id==='egg'||p.kind==='grain')return morsel(p,heat,x,y,w,rot,false);
    const count=clamp(p.fragments||7,3,16),shape=shapeClass(p);
    let html='<span class="cook-layer cook-cut-cluster shape-'+shape+'" style="'+pos(x,y,w,w,rot)+'">';
@@ -103,11 +113,19 @@
    return html+'</span>';
  }
  function render(p){
+   if(Array.isArray(p?.components)&&p.components.length>1){
+     const sauces=p.components.filter(c=>E.dish(c).layout==='sauce'||(E.dish(c).layout==='liquid'&&E.dish(c).cream));
+     const solids=p.components.filter(c=>!sauces.includes(c)),shown=solids.length?solids:p.components;
+     let art=shown.map((c,i)=>'<span class="assembled-part" style="--part-i:'+i+';--part-n:'+shown.length+';--component-x:'+((i%2)*42+28)+'%;--component-y:'+(Math.floor(i/2)*28+28)+'%">'+render(c)+'</span>').join('');
+     if(sauces.length&&solids.length)art+='<span class="assembled-sauce" aria-hidden="true"></span>';
+     return '<span class="dish-food-cluster finished-recipe cook-result assembled-result '+(sauces.length&&solids.length?'has-sauce':'')+'" data-count="'+shown.length+'" data-layout="assembled" data-cook-phase="finished" aria-label="'+esc(p.name||'Assembled dish')+'"><span class="assembled-visual">'+art+'</span></span>';
+   }
    const m=E.dish(p),l=m.layout,phase=p?.phase||'finished';
    let inside='';
    if(['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'].includes(l))inside=bakedMaterial(m);
    else if(l==='broth'||l==='stewed')inside=brothArt(m);
    else if(l==='mixed')inside=(m.cream&&!m.base?'<span class="cook-pool cream-broth"></span>':'')+mixtureArt(m);
+   else if(l==='sauce')inside='<span class="cook-pool cream-broth sauce-pool"></span><span class="cook-drizzle"></span>';
    else if(l==='liquid')inside='<span class="cook-pool '+(m.hasChocolate?'chocolate-pool':'cream-broth')+'"></span>';
    else if(l==='crumbs')inside='<span class="cook-crumbs"></span>'+platedArt(m);
    else inside=(m.cream?'<span class="cook-pool cream-broth"></span>':l==='poached'?'<span class="cook-juice"></span>':'')+platedArt(m);
@@ -115,11 +133,12 @@
    if(m.cream&&l!=='broth'&&l!=='stewed')inside+='<span class="cook-drizzle"></span>';
    if(m.hasChocolate&&l!=='liquid'&&!['pancake','baked-batter','steamed-cake'].includes(l))inside+='<span class="cook-drizzle chocolate"></span>';
    inside+=seasonArt(m);
+   if(m.curdled)inside+='<span class="curdled-visual"></span>';
    if(m.dirty)inside+='<span class="cook-spoiled" aria-label="Spoiled dish"></span>';
-   return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
+   return '<span class="dish-food-cluster finished-recipe cook-result" data-method="'+esc(m.method)+'" data-layout="'+esc(l)+'" data-cook-phase="'+esc(phase)+'" data-outcome="'+esc(m.outcome||'ready')+'" aria-label="'+esc(p.name||m.method+' cooked dish')+'"><span aria-hidden="true" class="cook-visual heat-'+m.heat+' layout-'+l+'">'+inside+'</span></span>';
  }
  function prep(raw){
-   const p=E.prepPiece(raw);if(!p)return '';
+   const p=E.prepPiece(raw);if(!p)return '';if(p.coated&&p.kind==='protein')return '<span class="coated-prep">'+(p.raw?img(p.raw,p.id):material(p,'raw'))+'<i></i></span>';
    if(p.id==='egg'&&(p.form==='crack'||p.form==='whisk'))return img('egg-'+p.form,'Egg '+p.form);
    const exact=['carrot','tomato','onion','garlic'].includes(p.id);
    if(exact&&['chop','slice','mince','crush'].includes(p.form))return img(p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form),p.id+' '+p.form);

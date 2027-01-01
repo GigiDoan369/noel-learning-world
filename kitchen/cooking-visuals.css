@@ -84,3 +84,28 @@
 .raw-more{position:absolute;bottom:0;right:0;border-radius:6px;padding:2px 4px;background:#182435;color:#f5d28a;font:700 10px system-ui}
 .taste-carried .cook-broth-bowl{display:none}
 .taste-carried .layout-broth .cook-pool,.taste-carried .layout-stewed .cook-pool{display:block}
+/* Stage-preserving composition and material states */
+.cook-result[data-outcome="burnt"] .cook-visual{filter:saturate(.7) brightness(.65)}
+.cook-charred{filter:brightness(.58) saturate(.7)!important}.cook-underdone{filter:saturate(1.15) brightness(1.07)!important}.cook-overdone{filter:brightness(.92) saturate(.6)!important}
+.shape-strand{clip-path:ellipse(48% 15% at 50% 50%)}.curdled-visual{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(ellipse,#fff8dc 0 15%,transparent 18%) 0 0/17% 18%;opacity:.8;pointer-events:none}
+.assembled-result .assembled-visual{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;justify-items:center;gap:0}
+.assembled-part{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center}.assembled-part:only-child{grid-column:1/-1;width:90%}
+.assembled-part .cook-result{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}.assembled-sauce{position:absolute;inset:25% 17%;z-index:4;background:radial-gradient(ellipse at 55% 48%,#fff0c5c0 0 12%,#f5e3bac0 19%,transparent 45%),linear-gradient(22deg,transparent 28%,#f5e7c3b0 29% 36%,transparent 38% 50%,#fff0c5a0 51% 56%,transparent 58%);border-radius:50%;pointer-events:none}
+
+.coated-prep{display:inline-block;position:relative;width:100%;height:100%}.coated-prep .food-img,.coated-prep .cook-material{width:100%;height:100%;object-fit:contain}.coated-prep i{position:absolute;inset:15%;border-radius:43%;background:radial-gradient(ellipse,#fdf2cf 0 16%,transparent 19%) 0 0/12% 13%;opacity:.8;pointer-events:none}
+
+.assembled-result .assembled-visual{position:absolute;inset:0;display:block}
+.assembled-result .assembled-part{position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%);width:76%;height:76%;aspect-ratio:auto}
+.assembled-result[data-count="1"] .assembled-part{width:100%;height:100%;top:50%;left:50%}
+.assembled-result[data-count="2"] .assembled-part:nth-child(1){width:65%;height:65%;left:40%;top:44%}
+.assembled-result[data-count="2"] .assembled-part:nth-child(2){width:60%;height:60%;left:64%;top:62%}
+.assembled-result:not([data-count="1"]):not([data-count="2"]) .assembled-part{width:54%;height:54%;left:var(--component-x,50%);top:var(--component-y,50%)}
+.assembled-result .assembled-part>.cook-result{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important}
+.assembled-result .assembled-sauce{display:none}
+.assembled-result.has-sauce .cook-layer:after{content:"";position:absolute;inset:20% 13% 25%;border-radius:49% 53% 46% 58%;background:radial-gradient(ellipse at 42% 42%,#fff3cddb 0 15%,#f5e1b4ca 24%,#e9d2a588 45%,transparent 70%),radial-gradient(ellipse at 68% 59%,#f3e1b8aa 0 20%,transparent 62%);pointer-events:none}
+.assembled-result.has-sauce .cook-base:after{content:"";position:absolute;inset:26%;border-radius:45%;background:radial-gradient(ellipse,#f9e7bd99,transparent 65%)}
+.raw-tray-piece.joined-prep{max-width:100%;grid-column:1/-1;aspect-ratio:2;position:relative;height:100%;max-height:100%}.raw-tray-piece.joined-prep .cook-prep-blend{position:absolute;inset:0}
+.shopping-item .map-icon>.cook-material,.prep-ingredient .map-icon>.cook-material,.ingredient-spot .map-icon>.cook-material{display:block!important;flex:none!important;width:clamp(20px,4.7vw,65px)!important;height:clamp(20px,4.7vw,65px)!important;max-width:none!important;max-height:none!important}
+.basket-item>.cook-material,.book-ingredient>.cook-material,.idea-ingredients .cook-material,.recipe-check .cook-material{display:inline-block!important;width:clamp(17px,2.5vw,36px)!important;height:clamp(17px,2.5vw,36px)!important;max-width:none!important;max-height:none!important;flex:none!important;vertical-align:middle}
+.piece-token>.cook-material{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+.shopping-item .map-icon>.cook-material,.prep-ingredient .map-icon>.cook-material,.ingredient-spot .map-icon>.cook-material,.basket-item>.cook-material,.book-ingredient>.cook-material,.idea-ingredients .cook-material,.recipe-check .cook-material{position:static!important;inset:auto!important;transform:none!important;object-fit:contain}
