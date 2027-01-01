@@ -193,11 +193,18 @@
     const mixed=rule.mix||portions.some(x=>x.mixed);
     const gelled=has('gelatin')&&hasLiquid&&mixedTogether(x=>x.id==='gelatin',x=>x.kind==='liquid')&&rule.family==='wet';
     const batter=hasBinder&&(hasLiquid||eggs.length>0)&&actualBatter&&!proteins.length&&!haveGrain&&!sauceOnly;
+    // A sliced onion in a properly mixed batter and oil is a ring, not a generic batter cake.
+    const onionFrying=['fry','deepfry'].includes(p.method)&&has('flour')&&has('oil')&&batter;
+    const ringOnions=portions.filter(x=>x.id==='onion'&&x.form==='slice');
+    const fritterOnions=portions.filter(x=>x.id==='onion'&&['chop','mince','shred'].includes(x.form));
+    const onionRings=onionFrying&&ringOnions.length>0, onionFritters=onionFrying&&!onionRings&&fritterOnions.length>0;
     const custard=!hasBinder&&eggs.length>0&&whipped&&yolkMix&&(hasMilk||rule.heat==='steamed')&&!proteins.length&&!haveGrain&&solids.every(x=>x.kind==='egg');
     const coating=hasBinder&&proteins.length>0&&dry&&(!modern||proteins.some(x=>x.coated));
     // Ingredients become sauce/binder/glaze. Don't emit their original container pictures.
     let layout=rule.layout,base=null;
-    if(gelled)layout='gelatin';
+    if(onionRings)layout='onion-rings';
+    else if(onionFritters)layout='onion-fritters';
+    else if(gelled)layout='gelatin';
     else if(sauceOnly)layout='sauce';
     else if(batter&&has('yeast')&&has('flour')&&(baked||roast))layout='bread';
     else if(batter)layout=rule.heat==='steamed'?'steamed-cake':baked||roast?'baked-batter':rule.heat==='seared'?'pancake':rule.heat==='stirred'?'batter-curds':'dumpling';
@@ -213,9 +220,11 @@
     }
     const cream=hasMilk&&!batter&&!custard&&(sauceOnly||solids.length>0&&!(eggs.length&&solids.every(x=>x.kind==='egg')))&&(!modern||sauceOnly||mixedLiquid||wetSauce);
     const sauce=cream?'cream':has('soy')?'soy':has('tomato')&&has('pasta')?'tomato':rule.heat==='braised'?'braise':null;
-    const treats=['bread','gelatin','steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'];
+    const treats=['onion-rings','onion-fritters','bread','gelatin','steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'];
     let parts=portions.filter(x=>!['season','binder','liquid','melt','gel'].includes(x.kind)&&!(x.kind==='aromatic'&&solids.length));
     if(treats.includes(layout))parts=parts.filter(x=>!['egg','grain'].includes(x.kind));
+    if(layout==='onion-rings')parts=parts.filter(x=>!(x.id==='onion'&&x.form==='slice'));
+    if(layout==='onion-fritters')parts=parts.filter(x=>!(x.id==='onion'&&['chop','mince','shred'].includes(x.form)));
     if(base)parts=parts.filter(x=>!(base!=='pasta-cooked'&&['rice','cookedRice'].includes(x.id))&&!(base==='egg-rice'&&x.id==='egg')&&!(base==='pasta-cooked'&&x.id==='pasta'));
     // Cake and custard bind ingredients into a single solid. Other additions
     // are topping/sauce; sugar and oil cannot appear as their raw containers.
@@ -254,7 +263,8 @@
     [['cream','vanilla'], 'Vanilla adds fragrance to cream.'],
     [['miso','water'], 'Miso and water make a savoury broth.'],
     [['banhpho','broth'], 'Flat rice noodles fit a broth.'],
-    [['bun','peas'], 'Rice vermicelli and peas make a colourful combination.']
+    [['bun','peas'], 'Rice vermicelli and peas make a colourful combination.'],
+    [['onion','flour'], 'Slice the onion for rings, or chop it for savoury fritters.']
   ];
   // Game-only cold assembly: do not grant cooked status to raw food.
   function coldStage(input){

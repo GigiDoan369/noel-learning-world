@@ -134,6 +134,21 @@
    for(let y=0;y<rows;y++)for(let x=0;x<n;x++){const l=x*100/n,r=100-(x+1)*100/n,t=y*100/rows,b=100-(y+1)*100/rows,dx=(x-(n-1)/2)*4,dy=(y-(rows-1)/2)*5;out+='<span class="postcut-fragment" style="clip-path:inset('+t+'% '+r+'% '+b+'% '+l+'%);transform:translate('+dx+'%,'+dy+'%)">'+inside+'</span>'}
    return out+'</span>';
  }
+ function onionRingArt(m){
+   const rings=m.layout==='onion-rings',count=m.portions.filter(p=>p.id==='onion'&&(rings?p.form==='slice':['chop','mince','shred'].includes(p.form))).reduce((n,p)=>n+p.quantity,0);
+   const total=clamp(count*(rings?5:3),3,10),positions=[[44,43,25],[75,48,20],[24,59,18],[61,68,19],[45,76,17],[86,71,15],[31,29,16],[67,25,15],[17,39,14],[50,18,13]],out=[];
+   for(let i=0;i<total;i++){const [x,y,w]=positions[i];let art='';
+    if(rings){
+     // Golden cut-out torus with a transparent center, rather than a pancake disc.
+     art='<ellipse cx="'+x+'" cy="'+(y+3)+'" rx="'+(w+1)+'" ry="'+(w*.71)+'" fill="#4d321d" opacity=".19"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+(w*.72)+'" fill="none" stroke="#854b1f" stroke-width="10"/><ellipse cx="'+x+'" cy="'+(y-1)+'" rx="'+w+'" ry="'+(w*.72)+'" fill="none" stroke="#d99032" stroke-width="7.8"/><ellipse cx="'+x+'" cy="'+(y-2)+'" rx="'+w+'" ry="'+(w*.72)+'" fill="none" stroke="#f4bc59" stroke-width="3.4" stroke-dasharray="6 4 2 3"/>';
+     for(let k=0;k<12;k++){const a=k*2*Math.PI/12+(i*.33),cx=x+Math.cos(a)*w,cy=y+Math.sin(a)*w*.72;art+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="1.1" fill="'+(k%3===0?'#8b501d':'#f9d081')+'" opacity=".88"/>'}
+    }else{art='<ellipse cx="'+x+'" cy="'+(y+3)+'" rx="'+w+'" ry="'+(w*.72)+'" fill="#4d321d" opacity=".2"/><path d="M'+(x-w)+' '+y+'Q'+(x-w)+' '+(y-w*.65)+' '+(x-5)+' '+(y-w*.72)+'Q'+(x+w*.75)+' '+(y-w*.8)+' '+(x+w)+' '+(y-2)+'Q'+(x+w*.85)+' '+(y+w*.8)+' '+(x-w*.12)+' '+(y+w*.73)+'Q'+(x-w*.9)+' '+(y+w*.6)+' '+(x-w)+' '+y+'Z" fill="#d9983f" stroke="#985421" stroke-width="2.5"/>';
+     for(let k=0;k<7;k++){const xy=spiral(k,7,w*.63,w*.43);art+='<path d="M'+(x+xy[0]-50)+' '+(y+xy[1]-51)+'l4 2 -3 3" fill="#f8daa1" stroke="#e5b471" stroke-width="1"/>'}}
+    out.push(art);
+   }
+   let h='<span class="cook-baked onion-ring-plate"><svg class="cook-material" viewBox="0 0 118 105" role="img" aria-label="'+(rings?'Crispy onion rings':'Onion fritters')+'">'+out.join('')+'</svg></span>';
+   return h+m.parts.map((p,i)=>{const q=spiral(i,m.parts.length,21,17);return prepCluster(p,m.heat,q[0],q[1]-8,18,i*23)}).join('');
+ }
  function bakedMaterial(m){
    const variants={'pancake':'pancake','baked-batter':'sponge-cake','steamed-cake':'steamed-cake','dumpling':'dumplings','batter-curds':'egg-scrambled','custard':'egg-custard','baked-custard':'egg-custard'};
    const asset=variants[m.layout]||'sponge-cake';
@@ -165,7 +180,8 @@
    }
    const m=E.dish(p),l=m.layout,phase=p?.phase||'finished';
    let inside='';
-   if(l==='bread')inside='<span class="cook-baked">'+loafArt(p?.postPrep?.at(-1)==='slice')+'</span>';
+   if(l==='onion-rings'||l==='onion-fritters')inside=onionRingArt(m);
+   else if(l==='bread')inside='<span class="cook-baked">'+loafArt(p?.postPrep?.at(-1)==='slice')+'</span>';
    else if(l==='gelatin')inside='<span class="cook-baked">'+gelatinArt(m)+'</span>';
    else if(['steamed-cake','baked-batter','pancake','batter-curds','dumpling','custard','baked-custard'].includes(l))inside=bakedMaterial(m);
    else if(l==='broth'||l==='stewed')inside=brothArt(m);

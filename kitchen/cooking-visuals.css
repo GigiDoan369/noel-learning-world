@@ -146,3 +146,6 @@
 
 /* Fresh no-heat plating: dressing glints, no cooked/steam styling. */
 .cold-salad-bed{position:absolute;inset:13% 9%;border-radius:50%;background:radial-gradient(ellipse,#c3d99030,#90b57812 62%,transparent 75%);pointer-events:none}.cold-dressing{position:absolute;inset:24% 21%;border-radius:50%;background:radial-gradient(ellipse at 18% 35%,#fff0c67a 0 2%,transparent 3%),radial-gradient(ellipse at 57% 55%,#ffe9a95e 0 2%,transparent 3%),radial-gradient(ellipse at 75% 74%,#f5d16a73 0 2%,transparent 3%);pointer-events:none}
+
+/* Onion rings are cut-out crispy toruses; their centers stay open. */
+.layout-onion-rings .onion-ring-plate,.layout-onion-fritters .onion-ring-plate{position:absolute;inset:2%;width:96%;height:96%}.onion-ring-plate .cook-material{width:100%;height:100%;overflow:visible}
