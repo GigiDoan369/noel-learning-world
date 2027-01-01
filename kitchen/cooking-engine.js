@@ -101,6 +101,9 @@
   };
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const hasAction=(p,op)=>p.history.includes(op)||p.form===op;
+  // A completed sink rinse clears the old pre-wash marker, including older saves.
+  const isClean=p=>p?.washed===true||(Array.isArray(p?.history)&&p.history.includes('wash'));
+  const needsRinse=id=>defs[id]?.kind==='veg'||['ginger','scallion','lemon','herbs','rosemary'].includes(id);
   function prepPiece(raw) {
     const p=raw||{}, id=String(p.id||''), def=defs[id];
     if(!def)return null;
@@ -111,14 +114,14 @@
     }
     const shape=PREP[form].shape==='unchanged'?'whole':PREP[form].shape;
     return {id,kind:def.kind,color:def.color,raw:def.raw||null,form,shape,history,
-      clean:!!p.washed||history.includes('wash'),mixed:history.includes('mix'),
-      marinated:history.includes('marinate'),coated:history.includes('coat'),mixBatch:p.mixBatch||null,cooked:!!p.cooked||!!def.ready,lastHeat:p.lastHeat||null,outcome:p.outcome||null,dirty:!!p.dirtyPrep};
+      clean:isClean(p),mixed:history.includes('mix'),
+      marinated:history.includes('marinate'),coated:history.includes('coat'),mixBatch:p.mixBatch||null,cooked:!!p.cooked||!!def.ready,lastHeat:p.lastHeat||null,outcome:p.outcome||null,dirty:!!p.dirtyPrep&&!isClean(p)};
   }
   function transition(raw,action,{group=false}={}) {
     const p=prepPiece(raw);
     if(!p||!Object.hasOwn(PREP,action))return raw;
     let result={...raw,history:[...new Set([...p.history,action])]};
-    if(action==='wash')result.washed=true;
+    if(action==='wash'){result.washed=true;delete result.dirtyPrep;}
     else if(['crack','whisk'].includes(action)||(!group&&PREP[action].shape!=='unchanged'))result.form=action;
     return result;
   }
@@ -286,8 +289,8 @@
       }
       if(['raw','underdone'].includes(status)){underdone=true;if(needsHeat)unsafe=true}
       if(p.dirty)dirty=true;
-      if((p.kind==='veg'||['herbs','rosemary'].includes(p.id))&&(!p.clean||p.dirty)){dirty=true;issue(p.id,'unwashed','hygiene','Rinse this ingredient before prep and cooking.');}
-      output.push({...raw,cooked,heatProgress,lastHeat:rule.heat,outcome:status});
+      if(needsRinse(p.id)&&!p.clean){dirty=true;issue(p.id,'unwashed','hygiene','Rinse this ingredient before cooking.');}
+      const next={...raw,cooked,heatProgress,lastHeat:rule.heat,outcome:status};if(p.clean){next.washed=true;delete next.dirtyPrep;}output.push(next);
     }
     for(const [pair,hint] of pairHints)if(pair.every(id=>ids.has(id)))hints.push(hint);
     if(input.method==='slow'&&!['water','broth','milk','coconutmilk','tomato'].some(id=>ids.has(id)))hints.push('A little liquid will keep a slow-cooked dish moist.');
@@ -316,5 +319,5 @@
     if(stages.length)stages.at(-1).afterPrep.push({action,name:p.name||'food'});
     return {...p,postPrep:history,stages};
   }
-  return Object.freeze({PREP,METHODS,defs,prepPiece,transition,dish,stage,combine,SETTINGS,pairHints,cutActions,canCutCooked,cutCooked});
+  return Object.freeze({PREP,METHODS,defs,prepPiece,transition,dish,stage,combine,SETTINGS,pairHints,cutActions,canCutCooked,cutCooked,isClean,needsRinse});
 });
