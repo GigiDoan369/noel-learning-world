@@ -132,3 +132,14 @@
 .postcut-art,.postcut-fragment{display:block;position:absolute;inset:0;pointer-events:none}
 .cook-baked .cooked-loaf,.cook-baked .gelatin-dessert{width:100%;height:100%;object-fit:contain}
 .layout-bread .cook-baked,.layout-gelatin .cook-baked{position:absolute;left:7%;top:7%;width:86%;height:86%}
+
+/* Deep Fry takes its own stove slot; cooking cautions are shown in-map. */
+.cook-method-panel.seven-methods{grid-template-rows:repeat(4,minmax(0,1fr))}
+.cook-caution{position:absolute;z-index:7;left:29%;top:67%;width:42%;text-align:center;background:#4a2b13f2;border:1px solid #ffbc53;border-radius:9px;padding:4px;color:#ffe6a3;font-weight:800;font-size:clamp(8px,1vw,14px);line-height:1.12;pointer-events:none}
+.job .job-caution{color:#ffcf73;font-weight:800;border:1px solid #cf8b37;border-radius:6px;background:#402a1e;padding:3px 5px;margin:3px 0!important;text-align:center}
+.cook-result[data-method="deepfry"][data-outcome="ready"] .cook-layer{filter:saturate(1.17) sepia(.12) drop-shadow(0 1px 1px #8c4d2c66)}
+.fryer-oil{position:absolute;left:8%;top:11%;width:84%;height:78%;border-radius:50%;background:radial-gradient(ellipse at 50% 43%,#edb34b88,#ba7b31a3 70%,#4a341e80);border:2px solid #d7ac7166;box-shadow:inset 0 5px 12px #fff0b533;z-index:-1;overflow:hidden}
+.fryer-oil i{position:absolute;left:33%;top:36%;width:10%;height:10%;border:1px solid #fff2b5;border-radius:50%;animation:cook-simmer .9s ease-in-out infinite alternate}
+.fryer-oil i:nth-child(2){left:65%;top:54%;animation-delay:.2s}.fryer-oil i:nth-child(3){left:21%;top:67%;animation-delay:.4s}
+@media(max-width:760px) and (orientation:portrait){.cook-method-panel.seven-methods{grid-template-rows:repeat(7,minmax(0,1fr));gap:1px}.cook-caution{font-size:7px;padding:2px;top:68%;border-radius:4px}.job .job-caution{font-size:7px;padding:1px 2px}}
+@media(prefers-reduced-motion:reduce){.fryer-oil i{animation:none}}
