@@ -152,12 +152,17 @@
    return h+'</span>'
  }
  function blendPrep(pieces,zone){
-   let all=pieces.map(E.prepPiece).filter(Boolean),ids=new Set(all.map(p=>p.id));
-   const batter=zone==='mix'&&ids.has('flour')&&(ids.has('milk')||all.some(x=>x.id==='egg'&&x.shape==='liquid'));
-   const h0=batter?'<span class="cook-prep-pool batter"></span>':zone==='marinate'?'<span class="cook-prep-pool marinade"></span>':ids.has('milk')?'<span class="cook-prep-pool"></span>':'';
+   const all=pieces.map(E.prepPiece).filter(Boolean),ids=new Set(all.map(p=>p.id)),hasLiquids=all.some(x=>x.kind==='liquid'),hasOil=ids.has('oil')||ids.has('butter'),hasSauce=ids.has('soy');
+   const batter=zone==='mix'&&(ids.has('flour')||ids.has('riceflour'))&&(hasLiquids||all.some(x=>x.id==='egg'&&x.shape==='liquid'));
+   const pool=zone==='marinate'?'marinade':batter?'batter':hasSauce?'marinade':hasOil?'oilmix':hasLiquids?'plain-liquid':null;
+   const h0=pool?'<span class="cook-prep-pool '+pool+'"></span>':'';
    let a=all.filter(p=>!['season','liquid','binder','melt'].includes(p.kind)&&!(batter&&p.kind==='egg')),q=[];
    for(const p of a){p.asset=p.id==='egg'&&p.form==='whisk'?'egg-whisk':p.id==='egg'&&p.form==='crack'?'egg-crack':['carrot','tomato','onion','garlic'].includes(p.id)&&['chop','slice','mince','crush'].includes(p.form)?p.id+'-'+(p.form==='crush'&&p.id!=='garlic'?'mince':p.form):p.raw;p.fragments=E.PREP[p.form]?.fragments||1;for(let i=0;i<Math.min(10,p.fragments);i++)q.push(p)}
-   return '<span class="cook-prep-blend" aria-hidden="true">'+h0+q.map((p,i)=>{const xy=spiral(i,q.length,28,24);return morsel(p,'raw',xy[0],xy[1],shapeClass(p)==='whole'?45:shapeClass(p)==='fine'?9:21,i*47,shapeClass(p)!=='whole')}).join('')+'</span>'
+   const seasonIds=all.filter(p=>p.kind==='season'&&!['oil','butter','soy'].includes(p.id));
+   let flecks=seasonIds.map((p,i)=>Array.from({length:Math.min(12,5+seasonIds.length)},(_,j)=>{const xy=spiral(j+i*8,Math.max(12,seasonIds.length*9),25,18);return '<i class="prep-season-fleck" style="'+pos(xy[0],xy[1],p.id==='pepper'?2.4:3,2,j*47)+';background:'+p.color+'"></i>'}).join('')).join('');
+   let dryBinder=!pool&&!q.length&&all.some(p=>p.kind==='binder')?'<span class="prep-dry-flour"></span>':'';
+   return '<span class="cook-prep-blend" aria-hidden="true">'+h0+dryBinder+q.map((p,i)=>{const xy=spiral(i,q.length,27,23),shape=shapeClass(p);return morsel(p,'raw',xy[0],xy[1],shape==='whole'?Math.min(62,q.length<=2?63:49):shape==='fine'?10:23,i*39,shape!=='whole')}).join('')+flecks+'</span>'
  }
+
  root.NLWKitchenVisuals=Object.freeze({render,prep,blendPrep});
 })(globalThis);

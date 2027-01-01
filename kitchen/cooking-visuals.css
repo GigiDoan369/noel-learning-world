@@ -109,3 +109,13 @@
 .basket-item>.cook-material,.book-ingredient>.cook-material,.idea-ingredients .cook-material,.recipe-check .cook-material{display:inline-block!important;width:clamp(17px,2.5vw,36px)!important;height:clamp(17px,2.5vw,36px)!important;max-width:none!important;max-height:none!important;flex:none!important;vertical-align:middle}
 .piece-token>.cook-material{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
 .shopping-item .map-icon>.cook-material,.prep-ingredient .map-icon>.cook-material,.ingredient-spot .map-icon>.cook-material,.basket-item>.cook-material,.book-ingredient>.cook-material,.idea-ingredients .cook-material,.recipe-check .cook-material{position:static!important;inset:auto!important;transform:none!important;object-fit:contain}
+/* Keep a prepared group together through the station, tray and loaded cookware. */
+.raw-tray-art{grid-template-columns:repeat(var(--tray-cols,3),minmax(0,1fr))!important;grid-template-rows:repeat(var(--tray-rows,1),minmax(0,1fr))!important;min-height:36%;align-items:center}
+.raw-tray-art .joined-prep{grid-column:auto!important;display:block;width:100%;height:auto!important;aspect-ratio:1!important;max-width:100%!important;min-width:0;min-height:0;overflow:visible}
+.raw-tray-art[data-tile-count="1"] .joined-prep{width:80%;aspect-ratio:1.3!important}
+.raw-tray-art .joined-prep .cook-prep-blend{position:absolute;inset:0!important;display:block;overflow:visible}
+.raw-tray-art .joined-prep .cook-layer .food-img,.raw-tray-art .joined-prep .cook-layer .cook-material{width:100%!important;height:100%!important}
+.cook-prep-pool.oilmix{inset:13%;background:radial-gradient(ellipse at 40% 32%,#ffeb94c7,#d1a23ca6 66%,#bc922890 95%);box-shadow:inset 0 3px 5px #fff8b840}
+.cook-prep-pool.plain-liquid{background:radial-gradient(ellipse at 40% 32%,#fff7e5,#e5d6b7 75%,#b9a784)}
+.prep-season-fleck{position:absolute;display:block;z-index:3;border-radius:38%;pointer-events:none;box-shadow:0 1px 1px #5c3d2330}
+.prep-dry-flour{position:absolute;inset:27%;border-radius:45%;background:radial-gradient(ellipse,#f5e5c9 22%,#e3cc9e 70%,transparent 73%)}
